@@ -59,8 +59,13 @@ describe('neighbours', () => {
     expect([newer?.slug, older?.slug]).toEqual(['halftone', 'boids']);
   });
 
-  it('has nothing past either end, or for an unknown slug', () => {
-    expect(neighbours([boids, nebula], 'nebula').newer).toBeUndefined();
+  it('wraps around at either end', () => {
+    expect(neighbours([boids, nebula, halftone], 'halftone').newer?.slug).toBe('boids');
+    expect(neighbours([boids, nebula, halftone], 'boids').older?.slug).toBe('halftone');
+  });
+
+  it('has nothing for a lone or an unknown slug', () => {
+    expect(neighbours([boids], 'boids')).toEqual({});
     expect(neighbours([boids, nebula], 'missing')).toEqual({});
   });
 });

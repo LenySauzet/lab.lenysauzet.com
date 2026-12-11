@@ -27,7 +27,8 @@ export const collectionsIn = (entries: readonly Entry[]): Collection[] => [
 export function neighbours(entries: readonly Entry[], slug: string) {
   const ordered = byRecent(entries);
   const at = ordered.findIndex((entry) => entry.slug === slug);
-  return at === -1 ? {} : { newer: ordered[at - 1], older: ordered[at + 1] };
+  if (at === -1 || ordered.length < 2) return {};
+  return { newer: ordered.at(at - 1), older: ordered[(at + 1) % ordered.length] };
 }
 
 export const isNew = (date: string, today: string) => Date.parse(today) - Date.parse(date) < NEW_FOR_DAYS * DAY;

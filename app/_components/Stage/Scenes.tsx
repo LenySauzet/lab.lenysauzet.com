@@ -8,6 +8,7 @@ import { useCurrent } from '@/hooks/use-current';
 const PULL = { duration: 0.55, ease: [0.22, 0.61, 0.36, 1] } as const;
 const SHARP = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const SOFT = { scale: 1.015, filter: 'blur(14px)' };
+const ARRIVING = { scale: 1.03, filter: 'blur(6px)' };
 
 interface Layer {
   key: number;
@@ -33,8 +34,8 @@ export function Scenes({ id, children }: { id: string; children: ReactNode }) {
         inert={!current}
         className="absolute inset-0"
         style={{ zIndex: current ? 0 : 1 }}
-        initial={layer.key === 0 || still ? false : SOFT}
-        animate={leaving ? { ...SOFT, opacity: 0 } : current && !arrived ? SOFT : SHARP}
+        initial={layer.key === 0 || still ? false : ARRIVING}
+        animate={leaving ? { ...SOFT, opacity: 0 } : current && !arrived ? ARRIVING : SHARP}
         transition={still ? { duration: 0 } : PULL}
         onAnimationComplete={() => leaving && setLayers((all) => all.filter((each) => each.key !== layer.key))}
       >

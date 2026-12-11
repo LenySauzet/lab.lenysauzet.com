@@ -127,13 +127,6 @@
   }
 }
 
-@utility frost {
-  background:
-    linear-gradient(oklch(from var(--ink) l c h / 0.16), oklch(from var(--ink) l c h / 0.06)),
-    oklch(from var(--primary) l c h / 0.16);
-  backdrop-filter: blur(20px) saturate(2);
-}
-
 @utility halo {
   text-shadow:
     0 0 6px var(--ink-halo),

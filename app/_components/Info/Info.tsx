@@ -41,7 +41,7 @@ const SWAP: Variants = {
 const CONTENT = 'flex min-h-full flex-col gap-16 px-12 pt-52 pb-10';
 const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
-const SHIFT = { duration: 0.2, ease: 'easeOut' } as const;
+const SHIFT = { duration: 0.35, ease: [0.22, 0.61, 0.36, 1] } as const;
 
 const ITEM: Variants = {
   hidden: { opacity: 0, y: 12, filter: 'blur(8px)' },
@@ -89,6 +89,7 @@ function OutLink({ href, children }: { href: string; children: ReactNode }) {
 
 function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' | 'next' }) {
   const arrow = useRef<ArrowLeft01IconHandle & ArrowRight01IconHandle>(null);
+  const still = useReducedMotion();
   const next = direction === 'next';
   return (
     <Link
@@ -96,10 +97,23 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
       scroll={false}
       aria-label={`${next ? 'Next' : 'Previous'}: ${entry.meta.title}`}
       onPointerEnter={() => arrow.current?.startAnimation()}
-      className={`${FOCUS} flex items-center gap-1 font-mono text-sm tracking-wider text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground`}
+      className={`${FOCUS} flex items-center gap-1 font-mono text-sm tracking-wider text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground ${next ? 'col-start-2 justify-self-end' : 'justify-self-start'}`}
     >
       {!next && <ArrowLeft01Icon ref={arrow} size={16} />}
-      {entry.meta.title}
+      <span className={`relative flex ${next ? 'justify-end' : ''}`}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={entry.slug}
+            initial={still ? false : AWAY}
+            animate={HERE}
+            exit={still ? undefined : AWAY}
+            transition={SHIFT}
+            className="whitespace-nowrap"
+          >
+            {entry.meta.title}
+          </motion.span>
+        </AnimatePresence>
+      </span>
       {next && <ArrowRight01Icon ref={arrow} size={16} />}
     </Link>
   );
@@ -232,26 +246,8 @@ export function Info({ entry }: { entry: Entry }) {
       </div>
       {(newer || older) && (
         <nav aria-label="More experiments" className="mx-12 grid grid-cols-2 pt-2 pb-6">
-          {(['previous', 'next'] as const).map((direction) => {
-            const neighbour = direction === 'previous' ? newer : older;
-            return (
-              <div key={direction} className={direction === 'next' ? 'col-start-2 justify-self-end' : 'justify-self-start'}>
-                <AnimatePresence mode="wait" initial={false}>
-                  {neighbour && (
-                    <motion.div
-                      key={neighbour.slug}
-                      initial={still ? false : AWAY}
-                      animate={HERE}
-                      exit={still ? undefined : AWAY}
-                      transition={SHIFT}
-                    >
-                      <Neighbour entry={neighbour} direction={direction} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+          {newer && <Neighbour entry={newer} direction="previous" />}
+          {older && <Neighbour entry={older} direction="next" />}
         </nav>
       )}
     </article>
