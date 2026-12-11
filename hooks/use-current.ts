@@ -4,6 +4,8 @@ import { create } from 'zustand';
 interface CurrentState {
   store?: ParamStore;
   engine?: string;
+  drawn?: string;
+  heading?: string;
 }
 
 export const useCurrent = create<CurrentState>(() => ({}));

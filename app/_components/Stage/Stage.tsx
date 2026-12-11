@@ -17,23 +17,21 @@ import { Fallback } from './Fallback';
 interface StageProps {
   load: () => Promise<Loaded>;
   needs: Needs;
+  id: string;
   media?: string;
-  fade?: boolean;
-  onReady?: () => void;
 }
 
-export function Stage({ load, needs, media, fade = true, onReady }: StageProps) {
+export function Stage({ load, needs, id, media }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
   const still = useRef(reduced);
   const [failure, setFailure] = useState<Shortfall | 'error'>();
   const [shown, setShown] = useState(false);
-  const ready = useRef(onReady);
+  const [fades] = useState(() => useCurrent.getState().drawn === undefined);
 
   useEffect(() => {
     still.current = reduced;
-    ready.current = onReady;
-  }, [reduced, onReady]);
+  }, [reduced]);
 
   useEffect(() => {
     const node = canvas.current;
@@ -46,7 +44,7 @@ export function Stage({ load, needs, media, fade = true, onReady }: StageProps) 
       if (cancelled) return;
       if (shortfall) {
         setFailure(shortfall);
-        return ready.current?.();
+        return useCurrent.setState({ drawn: id });
       }
 
       const { mount, params } = await load();
@@ -59,13 +57,12 @@ export function Stage({ load, needs, media, fade = true, onReady }: StageProps) 
         still: () => still.current,
         pointer: lastPointer(),
         onMounted: ({ engine }) => {
-          useCurrent.setState({ store, engine });
+          useCurrent.setState({ store, engine, drawn: id });
           setShown(true);
-          ready.current?.();
         },
         onError: () => {
           setFailure('error');
-          ready.current?.();
+          useCurrent.setState({ drawn: id });
         },
       });
       stop = () => {
@@ -76,7 +73,7 @@ export function Stage({ load, needs, media, fade = true, onReady }: StageProps) 
     })().catch(() => {
       if (cancelled) return;
       setFailure('error');
-      ready.current?.();
+      useCurrent.setState({ drawn: id });
     });
 
     return () => {
@@ -84,15 +81,15 @@ export function Stage({ load, needs, media, fade = true, onReady }: StageProps) 
       stop?.();
       setFailure(undefined);
     };
-  }, [load, needs]);
+  }, [load, needs, id]);
 
   return (
     <div className="absolute inset-0">
       <canvas
         ref={canvas}
         className={cn(
-          'block size-full touch-none object-cover opacity-0',
-          fade && 'transition-opacity duration-700 ease-out motion-reduce:transition-none',
+          'absolute inset-y-0 left-1/2 block h-full w-screen max-w-none -translate-x-1/2 touch-none object-cover opacity-0',
+          fades && 'transition-opacity duration-700 ease-out motion-reduce:transition-none',
           shown && 'opacity-100',
         )}
       />

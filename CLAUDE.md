@@ -67,8 +67,10 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   named.
 - **The store tells a listener only about its own key**, so a slider drives a uniform
   without rendering React.
-- **`stage.tone`** decides whether the controls drawn straight on the scene are light or
-  dark: fixed, `'theme'`, or read from the values when a param changes the background.
+- **`stage.tone`** sets the page's theme while the experiment is shown (`ThemeProvider`
+  forces it; the home is dark), so the info panel never sits dark beside a pale scene:
+  fixed, `'theme'` to leave the visitor's choice, or read from the values when a param
+  changes the background. The palette offers a theme only when none is forced.
   `'theme'` is resolved in CSS (`[data-tone]` in `globals.css`), never in React: the theme
   is only known in the browser, and a server-rendered attribute is not corrected on
   hydration.
@@ -88,12 +90,14 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
 
 - **Two route groups.** `app/(stage)/layout.tsx` mounts `Shell` once for `/` and every
   `/<slug>`, so moving between experiments swaps only the stage and the
-  info panel's content: the Index, the toolbar and an open panel stay. `Wipe` keeps the
-  old layer on top and sweeps it away (down the list wipes upward), the stage's only once
-  the new scene has drawn, so no ground shows between two scenes. `app/(preview)`
+  info panel's content: the Index, the toolbar and an open panel stay. `useNavigate`
+  marks the new entry in the Index first, then sweeps the whole page with a view
+  transition (`lib/sweep.ts`, the blog's circle) that resolves only once the new scene has
+  drawn (`useCurrent().drawn`), so no ground shows between two scenes. `app/(preview)`
   holds `/<slug>/preview`, the experiment alone. All static (`dynamicParams = false`).
 - **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
-  recording), `IndexRail` (the Index, its thumbnail, the cascade), `Info`, `Toolbar`,
+  recording), `IndexRail` (the Index, opened by `IndexToggle` and kept in local storage, its
+  thumbnail, the cascade), `Info`, `Toolbar`,
   `Palette` (⌘K or Ctrl+K, cmdk on the blog's design), `Heading`, `Home` (the home scene).
 - **`components/prose/`** and **`components/ui/`** hold what is ported from the blog
   (`SectionHeading`, `Table`, the table primitive), kept identical in look: change one
@@ -102,16 +106,16 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   registry (`components.json`), driven through their ref handle, never on mount.
 - **`lib/stage/run.ts`** owns the loop: device pixels capped at 2, a delta capped so a
   resumed tab does not jump, time held under reduced motion with a redraw only when a
-  value changes, a resize applied once the size has held still (the canvas is
-  `object-cover` meanwhile, so the info panel's slide never reallocates the renderer every
-  frame), and a mount that never outlives its page.
+  value changes, a resize applied once the size has held still, and a mount that never
+  outlives its page. The canvas is as wide as the window and centred in its column, so
+  the info panel's slide moves the scene without resizing it.
 - **A mount receives `pointer`**, where the pointer last was, so a scene that follows it
   starts in place instead of waiting for the next move.
 - **Media** for an experiment lives on the CDN at `lab/<slug>/poster.jpg` and
   `preview.mp4` (`lib/cdn.ts`): the Index's thumbnail and the fallback when a browser
   cannot run it.
 - **Tokens** are the blog's, cut to what the Lab uses: `--base-hue`, three text tiers,
-  `--primary`, the glass rim. Surfaces (palette, info, thumbnail) follow the visitor's
+  `--primary`, the glass rim. Surfaces (palette, info, thumbnail) follow the page's
   theme; what sits bare on the scene uses `--ink*` from `[data-tone]`.
 
 ## Testing

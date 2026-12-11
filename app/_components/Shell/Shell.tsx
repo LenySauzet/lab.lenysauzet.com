@@ -4,32 +4,31 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { useTone } from '@/hooks/use-tone';
-import { catalogue, findEntry } from '@/lib/experiments/catalogue';
-import { byRecent } from '@/lib/experiments/order';
+import { useCurrent } from '@/hooks/use-current';
+import { findEntry } from '@/lib/experiments/catalogue';
 import { trackPointer } from '@/lib/stage/pointer';
 import { cn } from '@/lib/utils';
 
 import { Heading } from '../Heading';
 import { homeNeeds, loadHome } from '../Home/scene';
-import { IndexRail } from '../IndexRail';
+import { IndexRail, IndexToggle } from '../IndexRail';
 import { Info } from '../Info';
 import { Stage } from '../Stage';
 import { Toolbar } from '../Toolbar';
-import { Wipe, type Direction } from '../Wipe';
 
 const HOME = 'home';
-const ORDER = byRecent(catalogue).map((entry) => entry.slug);
-const directionOf = (from: string, to: string): Direction => (ORDER.indexOf(to) > ORDER.indexOf(from) ? 'up' : 'down');
 
 export function Shell({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug?: string }>();
   const entry = slug ? findEntry(slug) : undefined;
   const tone = useTone(entry);
   const [info, setInfo] = useState(false);
-  const [ready, setReady] = useState<string>();
+  const heading = useCurrent((state) => state.heading);
   const shown = entry?.slug ?? HOME;
 
   useEffect(() => trackPointer(), []);
+
+  useEffect(() => useCurrent.setState({ heading: undefined }), [shown]);
 
   useEffect(() => {
     if (!info) return;
@@ -48,25 +47,18 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
     >
       <aside aria-label="About this experiment" inert={!opened} className="flex justify-end overflow-hidden">
-        {entry && (
-          <Wipe id={entry.slug} directionOf={directionOf} className="h-full w-(--info-width) shrink-0">
-            <Info entry={entry} />
-          </Wipe>
-        )}
+        {entry && <Info key={entry.slug} entry={entry} />}
       </aside>
       <main data-tone={entry ? tone : 'dark'} className="relative min-w-0 overflow-hidden">
-        <Wipe id={shown} directionOf={directionOf} held={ready !== shown} className="absolute inset-0">
-          <Stage
-            load={entry?.load ?? loadHome}
-            needs={entry?.meta.needs ?? homeNeeds}
-            media={entry?.slug}
-            fade={ready === undefined}
-            onReady={() => setReady(shown)}
-          />
-        </Wipe>
-        {entry && <Heading meta={entry.meta} />}
+        <Stage key={shown} id={shown} load={entry?.load ?? loadHome} needs={entry?.meta.needs ?? homeNeeds} media={entry?.slug} />
+        {entry && (
+          <header className="absolute top-[1.125rem] left-3.5 z-40 flex items-center gap-2">
+            <IndexToggle />
+            <Heading meta={entry.meta} />
+          </header>
+        )}
         {children}
-        <IndexRail current={slug} pinned={!entry} />
+        <IndexRail current={heading ?? slug} pinned={!entry} />
         <Toolbar slug={entry?.slug} info={opened} onInfo={entry && (() => setInfo((open) => !open))} />
       </main>
     </div>

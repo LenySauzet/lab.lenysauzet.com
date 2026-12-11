@@ -55,16 +55,22 @@ interface EntryRowProps {
   live: boolean;
   badge?: ReactNode;
   onPoint: (pointed: boolean) => void;
+  onSelect: () => void;
   children: ReactNode;
 }
 
-export function EntryRow({ href, shown, here, live, badge, onPoint, children }: EntryRowProps) {
+export function EntryRow({ href, shown, here, live, badge, onPoint, onSelect, children }: EntryRowProps) {
   return (
     <Link
       href={href}
       scroll={false}
       aria-current={here ? 'page' : undefined}
       tabIndex={live ? undefined : -1}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        onSelect();
+      }}
       onPointerEnter={() => onPoint(true)}
       onPointerLeave={() => onPoint(false)}
       onFocus={(event) => event.currentTarget.matches(':focus-visible') && onPoint(true)}
@@ -75,18 +81,18 @@ export function EntryRow({ href, shown, here, live, badge, onPoint, children }: 
       )}
     >
       <span className="flex h-3.5 items-center gap-3 pl-5">
-      <Tick className={cn(here && 'w-5 bg-primary')} />
-      <Title
-        shown={shown}
-        className={cn(
-          'ml-1 flex items-center gap-2',
-          EASE,
-          here ? 'text-primary' : 'text-ink-muted group-hover/entry:translate-x-1 group-hover/entry:text-primary',
-        )}
-      >
-        {children}
-        {badge}
-      </Title>
+        <Tick className={cn(here && 'w-5 bg-primary')} />
+        <Title
+          shown={shown}
+          className={cn(
+            'ml-1 flex items-center gap-2',
+            EASE,
+            here ? 'translate-x-1 text-primary' : 'text-ink-muted group-hover/entry:translate-x-1 group-hover/entry:text-primary',
+          )}
+        >
+          {children}
+          {badge}
+        </Title>
       </span>
       <Gap className="group-last/entry:hidden" />
     </Link>

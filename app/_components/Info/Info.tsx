@@ -12,6 +12,7 @@ import { Table } from '@/components/prose/Table';
 import { TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { edgeRamp, useEdgeFade } from '@/hooks/use-edge-fade';
 import { useCurrent } from '@/hooks/use-current';
+import { useNavigate } from '@/hooks/use-navigate';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { isNew, neighbours } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
@@ -55,21 +56,25 @@ function Detail({ icon, label, children }: { icon: IconSvgElement; label: string
 
 function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' | 'next' }) {
   const arrow = useRef<ArrowLeft01IconHandle & ArrowRight01IconHandle>(null);
+  const navigate = useNavigate();
   const next = direction === 'next';
   return (
     <Link
       href={`/${entry.slug}`}
       scroll={false}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        navigate(entry.slug);
+      }}
       onPointerEnter={() => arrow.current?.startAnimation()}
       className={`${FOCUS} group flex flex-col gap-2 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
     >
-      <span className="flex items-center gap-1 text-sm text-subtle-foreground transition-colors group-hover:text-muted-foreground">
+      <span className="flex items-center gap-1 text-sm text-subtle-foreground transition-colors group-hover:text-foreground">
         {next ? 'Next' : <ArrowLeft01Icon ref={arrow} size={16} />}
         {next ? <ArrowRight01Icon ref={arrow} size={16} /> : 'Previous'}
       </span>
-      <span className="font-mono text-sm tracking-wider text-muted-foreground uppercase transition-colors group-hover:text-foreground">
-        {entry.meta.title}
-      </span>
+      <span className="font-mono text-sm tracking-wider text-foreground uppercase">{entry.meta.title}</span>
     </Link>
   );
 }
@@ -80,7 +85,6 @@ export function Info({ entry }: { entry: Entry }) {
   const { watch, blur } = useEdgeFade();
   const { meta } = entry;
 
-
   const { newer, older } = neighbours(catalogue, entry.slug);
   const links = [
     meta.links?.post && { label: 'Read the article', href: `${site.blog}/posts/${meta.links.post}` },
@@ -89,104 +93,108 @@ export function Info({ entry }: { entry: Entry }) {
   ].filter((link) => !!link);
 
   return (
-    <article className="relative h-full w-(--info-width) shrink-0 border-r bg-background">
-      <div ref={watch} className="h-full overflow-y-auto [scrollbar-width:none]">
-        <div
-          className="flex min-h-full flex-col gap-16 px-12 pt-40 pb-12"
-        >
-          <header className="flex flex-col gap-5">
-            <h1 className="font-serif text-5xl leading-tight tracking-tight text-balance text-foreground">{meta.title}</h1>
-            <div className="flex flex-wrap items-center gap-3">
-              <time dateTime={meta.date} className="font-mono text-sm text-subtle-foreground uppercase">
-                <ScrambledText delay={SCRAMBLE_DELAY}>{`${dateOf(meta.date)} · ${meta.collection}`}</ScrambledText>
-              </time>
-              {today && isNew(meta.date, today) && <NewBadge hold={BADGE_HOLD} />}
-            </div>
-            <p className="text-lg leading-relaxed text-muted-foreground">{meta.description}</p>
-          </header>
+    <article className="flex h-full w-(--info-width) shrink-0 flex-col border-r bg-background">
+      <div className="relative min-h-0 flex-1">
+        <div ref={watch} className="h-full overflow-y-auto [scrollbar-width:none]">
+          <div className="flex min-h-full flex-col gap-16 px-12 pt-40 pb-12">
+            <header className="flex flex-col gap-5">
+              <h1 className="font-serif text-5xl leading-tight tracking-tight text-balance text-foreground">{meta.title}</h1>
+              <div className="flex flex-wrap items-center gap-3">
+                <time dateTime={meta.date} className="font-mono text-sm text-subtle-foreground uppercase">
+                  <ScrambledText delay={SCRAMBLE_DELAY}>{`${dateOf(meta.date)} · ${meta.collection}`}</ScrambledText>
+                </time>
+                {today && isNew(meta.date, today) && <NewBadge hold={BADGE_HOLD} />}
+              </div>
+              <p className="text-lg leading-relaxed text-muted-foreground">{meta.description}</p>
+            </header>
 
-          <Section label="Built with">
-            <ul className="flex flex-wrap gap-2">
-              {meta.stack.map((tool) => (
-                <li key={tool} className="rounded-md bg-foreground/5 px-2 py-1 font-mono text-xs text-muted-foreground">
-                  {tool}
-                </li>
-              ))}
-            </ul>
-          </Section>
+            <Section label="Built with">
+              <ul className="flex flex-wrap gap-2">
+                {meta.stack.map((tool) => (
+                  <li key={tool} className="rounded-md bg-foreground/5 px-2 py-1 font-mono text-xs text-muted-foreground">
+                    {tool}
+                  </li>
+                ))}
+              </ul>
+            </Section>
 
-          <Section label="Details">
-            <Table>
-              <TableBody>
-              {meta.updated && (
-                <Detail icon={RefreshIcon} label="Updated">
-                  {dateOf(meta.updated)}
-                </Detail>
-              )}
-              <Detail icon={CpuIcon} label="Running on">
-                {engine ?? '-'}
-              </Detail>
-              <Detail icon={SmartPhone01Icon} label="Phones">
-                {meta.needs.mobile ? 'Supported' : 'Recording only'}
-              </Detail>
-              </TableBody>
-            </Table>
-          </Section>
+            <Section label="Details">
+              <Table>
+                <TableBody>
+                  {meta.updated && (
+                    <Detail icon={RefreshIcon} label="Updated">
+                      {dateOf(meta.updated)}
+                    </Detail>
+                  )}
+                  <Detail icon={CpuIcon} label="Running on">
+                    {engine ?? '-'}
+                  </Detail>
+                  <Detail icon={SmartPhone01Icon} label="Phones">
+                    {meta.needs.mobile ? 'Supported' : 'Recording only'}
+                  </Detail>
+                </TableBody>
+              </Table>
+            </Section>
 
-          {meta.credits?.length ? (
-            <Section label="Credits">
+            {meta.credits?.length ? (
+              <Section label="Credits">
+                <ul className="flex flex-col gap-2">
+                  {meta.credits.map((credit) => (
+                    <li key={credit.href}>
+                      <a
+                        href={credit.href}
+                        target="_blank"
+                        rel="noopener"
+                        className={`${FOCUS} text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline`}
+                      >
+                        {credit.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+
+            <Section label="Links">
               <ul className="flex flex-col gap-2">
-                {meta.credits.map((credit) => (
-                  <li key={credit.href}>
+                {links.map(({ label, href }) => (
+                  <li key={href}>
                     <a
-                      href={credit.href}
+                      href={href}
                       target="_blank"
                       rel="noopener"
-                      className={`${FOCUS} text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline`}
+                      className={`${FOCUS} group inline-flex items-center gap-1.5 text-base text-muted-foreground hover:text-foreground`}
                     >
-                      {credit.label}
+                      <span className="underline-offset-4 group-hover:underline">{label}</span>
+                      <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-4 text-subtle-foreground" />
                     </a>
                   </li>
                 ))}
               </ul>
             </Section>
-          ) : null}
-
-          <Section label="Links">
-            <ul className="flex flex-col gap-2">
-              {links.map(({ label, href }) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener"
-                    className={`${FOCUS} group inline-flex items-center gap-1.5 text-base text-muted-foreground hover:text-foreground`}
-                  >
-                    <span className="underline-offset-4 group-hover:underline">{label}</span>
-                    <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-4 text-subtle-foreground" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          {(newer || older) && (
-            <nav aria-label="More experiments" className="mt-auto grid grid-cols-2 border-t border-border/70 pt-6">
-              {newer && <Neighbour entry={newer} direction="previous" />}
-              {older && <Neighbour entry={older} direction="next" />}
-            </nav>
-          )}
+          </div>
         </div>
+        {(['top', 'bottom'] as const).map((edge, index) => (
+          <div
+            key={edge}
+            ref={blur(index as 0 | 1)}
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-0 h-20 opacity-0 ${edge === 'top' ? 'top-0' : 'bottom-0'}`}
+            style={{
+              backdropFilter: 'blur(4px)',
+              WebkitBackdropFilter: 'blur(4px)',
+              maskImage: edgeRamp(edge),
+              WebkitMaskImage: edgeRamp(edge),
+            }}
+          />
+        ))}
       </div>
-      {(['top', 'bottom'] as const).map((edge, index) => (
-        <div
-          key={edge}
-          ref={blur(index as 0 | 1)}
-          aria-hidden
-          className={`pointer-events-none absolute inset-x-0 h-20 opacity-0 ${edge === 'top' ? 'top-0' : 'bottom-0'}`}
-          style={{ backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', maskImage: edgeRamp(edge), WebkitMaskImage: edgeRamp(edge) }}
-        />
-      ))}
+      {(newer || older) && (
+        <nav aria-label="More experiments" className="mx-12 grid grid-cols-2 border-t border-border/70 py-6">
+          {newer && <Neighbour entry={newer} direction="previous" />}
+          {older && <Neighbour entry={older} direction="next" />}
+        </nav>
+      )}
     </article>
   );
 }

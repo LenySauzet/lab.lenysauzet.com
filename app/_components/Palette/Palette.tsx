@@ -15,6 +15,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useTheme } from 'next-themes';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
+import { flushSync } from 'react-dom';
 
 import {
   Command,
@@ -26,13 +27,14 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 import { useCurrent } from '@/hooks/use-current';
+import { useNavigate } from '@/hooks/use-navigate';
 import { usePalette } from '@/hooks/use-palette';
 import { catalogue, findEntry } from '@/lib/experiments/catalogue';
 import { byRecent } from '@/lib/experiments/order';
 import { chordKey, platformOf, TOGGLE_KEY } from '@/lib/keys';
 import { site, sourceOf } from '@/lib/site';
 import { slugOf } from '@/lib/slug';
-import { withThemeTransition } from '@/lib/theme/theme-transition';
+import { sweep } from '@/lib/sweep';
 
 import { FadingList } from './FadingList';
 
@@ -56,7 +58,8 @@ export function Palette() {
   const slug = slugOf(usePathname());
   const current = slug ? findEntry(slug) : undefined;
   const store = useCurrent((state) => state.store);
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, forcedTheme } = useTheme();
+  const navigate = useNavigate();
   const experiments = useMemo(() => byRecent(catalogue), []);
 
   useEffect(() => {
@@ -111,7 +114,7 @@ export function Palette() {
               <CommandItem
                 key={entry.slug}
                 value={`${entry.meta.title} ${entry.meta.collection}`}
-                onSelect={run(() => router.push(`/${entry.slug}`))}
+                onSelect={run(() => navigate(entry.slug))}
               >
                 <HugeiconsIcon icon={PlayIcon} />
                 {entry.meta.title}
@@ -120,14 +123,21 @@ export function Palette() {
             ))}
           </CommandGroup>
 
-          <CommandGroup heading="Theme">
-            {THEMES.map(({ id, label, icon }) => (
-              <CommandItem key={id} value={`Theme ${label}`} data-checked={theme === id} onSelect={() => withThemeTransition(() => setTheme(id))}>
-                <HugeiconsIcon icon={icon} />
-                {label}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+          {!forcedTheme && (
+            <CommandGroup heading="Theme">
+              {THEMES.map(({ id, label, icon }) => (
+                <CommandItem
+                  key={id}
+                  value={`Theme ${label}`}
+                  data-checked={theme === id}
+                  onSelect={() => sweep(() => flushSync(() => setTheme(id)))}
+                >
+                  <HugeiconsIcon icon={icon} />
+                  {label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
 
           <CommandGroup heading="Elsewhere">
             {ELSEWHERE.map(({ label, href }) => (

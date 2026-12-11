@@ -1,3 +1,3 @@
 import { specimenParams } from '@lab/specimen/params';
 
-export const params = specimenParams('#5b7bb5');
+export const params = specimenParams('#2f5bff');

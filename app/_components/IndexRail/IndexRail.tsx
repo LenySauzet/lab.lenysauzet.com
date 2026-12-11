@@ -5,6 +5,8 @@ import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } 
 
 import { ArrowDownDoubleIcon, type ArrowDownDoubleIconHandle } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
+import { useIndexShown } from '@/hooks/use-index-shown';
+import { useNavigate } from '@/hooks/use-navigate';
 import { useStored } from '@/hooks/use-stored';
 import { mediaOf } from '@/lib/cdn';
 import { catalogue } from '@/lib/experiments/catalogue';
@@ -18,12 +20,11 @@ import { Thumbnail } from './Thumbnail';
 import { useCascade, walkDuration } from './use-cascade';
 
 const SORTS = ['recent', 'collection'] as const;
-const OPEN_DELAY = 120;
 const VEIL_BLUR = 6;
 const VEIL_MARGIN = 160;
 const RAMP = fadeRamp('to right', 0);
-const EDGES = 'linear-gradient(to bottom, transparent, black 12%, black 86%, transparent)';
-const EDGE_BLUR = `linear-gradient(to bottom, black, transparent 12%, transparent 86%, black), ${RAMP}`;
+const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 86%, transparent)';
+const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: [0.22, 0.61, 0.36, 1] } as const;
 const AT_ONCE = { duration: 0 } as const;
 
@@ -51,20 +52,20 @@ interface IndexRailProps {
 
 export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const [sort, setSort] = useStored('lab:index-sort', SORTS, 'recent');
-  const [near, setNear] = useState(false);
+  const [shown] = useIndexShown();
+  const navigate = useNavigate();
   const [focused, setFocused] = useState(false);
   const [pointed, setPointed] = useState<Entry>();
   const [widest, setWidest] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const arrows = useRef<ArrowDownDoubleIconHandle>(null);
-  const timer = useRef<number>(undefined);
   const still = Boolean(useReducedMotion());
   const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
 
   const sortable = collectionsIn(catalogue).length > 1;
   const lines = useMemo(() => linesOf(sort, sortable), [sort, sortable]);
   const keys = useMemo(() => [...(sortable ? ['sort'] : []), ...lines.map((line) => line.key)], [lines, sortable]);
-  const opened = pinned || near || focused;
+  const opened = pinned || shown || focused;
   const cascade = useCascade(keys, opened, still);
   const sortShown = cascade.get('sort');
 
@@ -87,8 +88,6 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
     return () => cancelAnimationFrame(frame);
   }, [lines]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
   useEffect(() => {
     if (!opened) return;
     for (const { slug } of catalogue) new Image().src = mediaOf(slug).poster;
@@ -96,8 +95,6 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => {
     const away = () => {
-      clearTimeout(timer.current);
-      setNear(false);
       setFocused(false);
       setPointed(undefined);
     };
@@ -105,20 +102,10 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
     return () => window.removeEventListener('blur', away);
   }, []);
 
-  const approach = () => {
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    setNear(false);
-    setPointed(undefined);
-  };
-
   return (
     <nav
       aria-label="Experiments"
-      onPointerLeave={leave}
+      onPointerLeave={() => setPointed(undefined)}
       onFocus={(event) => event.target.matches(':focus-visible') && setFocused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -137,8 +124,6 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
         className="absolute inset-0 bg-ink-ground/35"
         style={{ opacity: veil, maskImage: RAMP, WebkitMaskImage: RAMP }}
       />
-
-      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-24" />
 
       <div
         ref={list}
@@ -186,6 +171,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
                 shown={shown}
                 here={entry.slug === current}
                 live={opened}
+                onSelect={() => navigate(entry.slug)}
                 onPoint={(on) => setPointed((was) => (on ? entry : was === entry ? undefined : was))}
                 badge={
                   today && isNew(entry.meta.date, today) ? (

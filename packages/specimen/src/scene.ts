@@ -40,7 +40,8 @@ import { approach, fitScale, pointerAt } from './framing';
 import type { SpecimenSchema } from './params';
 
 const DISTANCE = 6.5;
-const SWAY = { x: 0.4, y: 0.27 };
+const SWAY = { x: 0.16, y: 0.1 };
+const TURN = { x: 0.3, y: 0.18 };
 const AIM = 0.45;
 const FOLLOW = 2.5;
 const HALO_CENTRE = vec2(0.45, 0.55);
@@ -60,8 +61,8 @@ interface Staging {
 }
 
 const GROUNDS = {
-  dark: { base: vec3(0.006, 0.006, 0.01), halo: 0.14, surface: '#0b0b10', edge: '#ffffff', environment: 0.5, bloom: 0.3 },
-  light: { base: vec3(0.8, 0.8, 0.82), halo: 0.12, surface: '#f2f2f5', edge: '#000000', environment: 1.4, bloom: 0.06 },
+  dark: { base: vec3(0.006, 0.006, 0.01), halo: 0.14, surface: undefined, edge: '#ffffff', rim: 0.5, environment: 0.5, bloom: 0.3 },
+  light: { base: vec3(0.86, 0.86, 0.88), halo: 0.1, surface: 1, edge: '#000000', rim: 0.12, environment: 1.8, bloom: 0.04 },
 };
 
 export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], light = false }: Staging = {}) =>
@@ -105,13 +106,13 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], ligh
     const geometry = shape();
     geometry.computeBoundingSphere();
     const surface = new MeshPhysicalNodeMaterial({
-      color: ground.surface,
+      color: '#0b0b10',
       roughness: 0.32,
       clearcoat: 1,
       clearcoatRoughness: 0.02,
     });
     const facing = normalView.dot(positionViewDirection).abs();
-    surface.emissiveNode = tint.mul(facing.oneMinus().pow(3).mul(0.5).add(facing.pow(2).mul(0.05))).mul(glow);
+    surface.emissiveNode = tint.mul(facing.oneMinus().pow(3).mul(ground.rim).add(facing.pow(2).mul(0.05))).mul(glow);
 
     const outline = new LineSegmentsGeometry().fromEdgesGeometry(new EdgesGeometry(geometry, 25));
     const ink = new Line2NodeMaterial({ linewidth: EDGE_WIDTH, transparent: true, opacity: 0.85 });
@@ -124,7 +125,6 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], ligh
     scene.add(specimen);
 
     const camera = new PerspectiveCamera(30, 1, 0.1, 50);
-    camera.position.set(0, 0, DISTANCE);
 
     const pipeline = new RenderPipeline(renderer);
     const scenePass = pass(scene, camera);
@@ -141,6 +141,7 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], ligh
     const apply = () => {
       const values = params.get();
       tint.value.set(values.tint);
+      if (ground.surface) surface.color.set(values.tint).multiplyScalar(ground.surface);
       fill.color.set(values.tint);
       ink.color.set(values.tint).lerp(new Color(ground.edge), 0.35);
       glow.value = values.glow;
@@ -162,7 +163,18 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], ligh
     resize(size);
 
     const pointer = start ? pointerAt(start.x, start.y, innerWidth, innerHeight) : { x: 0, y: 0 };
-    if (params.get().parallax) camera.position.set(pointer.x * SWAY.x, -pointer.y * SWAY.y, DISTANCE);
+    const view = params.get().parallax ? { ...pointer } : { x: 0, y: 0 };
+    const place = () => {
+      const yaw = view.x * TURN.x;
+      const pitch = -view.y * TURN.y;
+      camera.position.set(
+        Math.sin(yaw) * Math.cos(pitch) * DISTANCE + view.x * SWAY.x,
+        Math.sin(pitch) * DISTANCE - view.y * SWAY.y,
+        Math.cos(yaw) * Math.cos(pitch) * DISTANCE,
+      );
+      camera.lookAt(view.x * SWAY.x * AIM, -view.y * SWAY.y * AIM, 0);
+    };
+    place();
     window.addEventListener(
       'pointermove',
       (event) => Object.assign(pointer, pointerAt(event.clientX, event.clientY, innerWidth, innerHeight)),
@@ -174,9 +186,9 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], ligh
       resize,
       frame: ({ delta }) => {
         const target = params.get().parallax ? pointer : { x: 0, y: 0 };
-        camera.position.x = approach(camera.position.x, target.x * SWAY.x, FOLLOW, delta);
-        camera.position.y = approach(camera.position.y, -target.y * SWAY.y, FOLLOW, delta);
-        camera.lookAt(camera.position.x * AIM, camera.position.y * AIM, 0);
+        view.x = approach(view.x, target.x, FOLLOW, delta);
+        view.y = approach(view.y, target.y, FOLLOW, delta);
+        place();
         pipeline.render();
       },
       dispose: () => {
