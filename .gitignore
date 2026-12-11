@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# agent tooling
+.playwright-mcp/
+
+# design specs and implementation plans, never committed
+/docs/superpowers/
