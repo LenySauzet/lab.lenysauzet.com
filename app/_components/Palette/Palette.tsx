@@ -27,7 +27,6 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 import { useCurrent } from '@/hooks/use-current';
-import { useNavigate } from '@/hooks/use-navigate';
 import { usePalette } from '@/hooks/use-palette';
 import { catalogue, findEntry } from '@/lib/experiments/catalogue';
 import { byRecent } from '@/lib/experiments/order';
@@ -59,7 +58,6 @@ export function Palette() {
   const current = slug ? findEntry(slug) : undefined;
   const store = useCurrent((state) => state.store);
   const { theme, setTheme, forcedTheme } = useTheme();
-  const navigate = useNavigate();
   const experiments = useMemo(() => byRecent(catalogue), []);
 
   useEffect(() => {
@@ -114,7 +112,7 @@ export function Palette() {
               <CommandItem
                 key={entry.slug}
                 value={`${entry.meta.title} ${entry.meta.collection}`}
-                onSelect={run(() => navigate(entry.slug))}
+                onSelect={run(() => router.push(`/${entry.slug}`))}
               >
                 <HugeiconsIcon icon={PlayIcon} />
                 {entry.meta.title}

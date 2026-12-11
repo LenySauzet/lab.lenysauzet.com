@@ -90,15 +90,15 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
 
 - **Two route groups.** `app/(stage)/layout.tsx` mounts `Shell` once for `/` and every
   `/<slug>`, so moving between experiments swaps only the stage and the
-  info panel's content: the Index, the toolbar and an open panel stay. `useNavigate`
-  marks the new entry in the Index first, then sweeps the whole page with a view
-  transition (`lib/sweep.ts`, the blog's circle) that resolves only once the new scene has
-  drawn (`useCurrent().drawn`), so no ground shows between two scenes. `app/(preview)`
+  info panel's content: the Index, the toolbar and an open panel stay. `Scenes` keeps the
+  old stage over the new one and pulls it out of focus once the new scene has drawn
+  (`useCurrent().drawn`), and the page takes the new tone at that moment
+  (`useShownEntry`), so no ground shows between two scenes. The panel's content leaves and
+  cascades in while it scrolls back to the top. `app/(preview)`
   holds `/<slug>/preview`, the experiment alone. All static (`dynamicParams = false`).
 - **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
-  recording), `IndexRail` (the Index, opened by approaching the edge; `IndexToggle` removes it
-  altogether, kept in local storage; its
-  thumbnail, the cascade), `Info`, `Toolbar`,
+  recording), `IndexRail` (the Index, opened by approaching the edge; `IndexToggle` fades it out
+  altogether, kept in local storage; its thumbnail, the cascade), `Info`, `Toolbar`,
   `Palette` (⌘K or Ctrl+K, cmdk on the blog's design), `Heading`, `Home` (the home scene).
 - **`components/prose/`** and **`components/ui/`** hold what is ported from the blog
   (`SectionHeading`, `Table`, the table primitive), kept identical in look: change one

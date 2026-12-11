@@ -3,8 +3,8 @@
 import { useParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 
+import { HOME, useShownEntry } from '@/hooks/use-shown-entry';
 import { useTone } from '@/hooks/use-tone';
-import { useCurrent } from '@/hooks/use-current';
 import { findEntry } from '@/lib/experiments/catalogue';
 import { trackPointer } from '@/lib/stage/pointer';
 import { cn } from '@/lib/utils';
@@ -13,22 +13,17 @@ import { Heading } from '../Heading';
 import { homeNeeds, loadHome } from '../Home/scene';
 import { IndexRail, IndexToggle } from '../IndexRail';
 import { Info } from '../Info';
-import { Stage } from '../Stage';
+import { Scenes, Stage } from '../Stage';
 import { Toolbar } from '../Toolbar';
-
-const HOME = 'home';
 
 export function Shell({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug?: string }>();
   const entry = slug ? findEntry(slug) : undefined;
-  const tone = useTone(entry);
   const [info, setInfo] = useState(false);
-  const heading = useCurrent((state) => state.heading);
-  const shown = entry?.slug ?? HOME;
+  const shown = useShownEntry();
+  const tone = useTone(shown.entry);
 
   useEffect(() => trackPointer(), []);
-
-  useEffect(() => useCurrent.setState({ heading: undefined }), [shown]);
 
   useEffect(() => {
     if (!info) return;
@@ -47,10 +42,17 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
     >
       <aside aria-label="About this experiment" inert={!opened} className="flex justify-end overflow-hidden">
-        {entry && <Info key={entry.slug} entry={entry} />}
+        {entry && <Info entry={entry} />}
       </aside>
-      <main data-tone={entry ? tone : 'dark'} className="relative min-w-0 overflow-hidden">
-        <Stage key={shown} id={shown} load={entry?.load ?? loadHome} needs={entry?.meta.needs ?? homeNeeds} media={entry?.slug} />
+      <main data-tone={shown.entry ? tone : 'dark'} className="relative min-w-0 overflow-hidden">
+        <Scenes id={entry?.slug ?? HOME}>
+          <Stage
+            id={entry?.slug ?? HOME}
+            load={entry?.load ?? loadHome}
+            needs={entry?.meta.needs ?? homeNeeds}
+            media={entry?.slug}
+          />
+        </Scenes>
         {entry && (
           <header className="absolute top-[1.125rem] left-3.5 z-40 flex items-center gap-2">
             <IndexToggle />
@@ -58,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </header>
         )}
         {children}
-        <IndexRail current={heading ?? slug} pinned={!entry} />
+        <IndexRail current={slug} pinned={!entry} />
         <Toolbar slug={entry?.slug} info={opened} onInfo={entry && (() => setInfo((open) => !open))} />
       </main>
     </div>

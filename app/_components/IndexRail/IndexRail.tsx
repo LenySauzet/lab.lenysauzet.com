@@ -5,9 +5,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } 
 
 import { ArrowDownDoubleIcon, type ArrowDownDoubleIconHandle } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
-import { useCurrent } from '@/hooks/use-current';
 import { useIndexShown } from '@/hooks/use-index-shown';
-import { useNavigate } from '@/hooks/use-navigate';
 import { useStored } from '@/hooks/use-stored';
 import { mediaOf } from '@/lib/cdn';
 import { catalogue } from '@/lib/experiments/catalogue';
@@ -23,6 +21,7 @@ import { useCascade, walkDuration } from './use-cascade';
 const SORTS = ['recent', 'collection'] as const;
 const OPEN_DELAY = 120;
 const VEIL_BLUR = 6;
+const REST_BLUR = 3;
 const VEIL_MARGIN = 160;
 const RAMP = fadeRamp('to right', 0);
 const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 86%, transparent)';
@@ -34,9 +33,7 @@ const PRESENCE = { duration: 0.45, ease: [0.22, 0.61, 0.36, 1] } as const;
 const unsubscribed = () => () => {};
 const todayOf = () => new Date().toISOString().slice(0, 10);
 
-type Line =
-  | { key: string; kind: 'collection'; label: string; first: boolean }
-  | { key: string; kind: 'entry'; entry: Entry };
+type Line = { key: string; kind: 'collection'; label: string; first: boolean } | { key: string; kind: 'entry'; entry: Entry };
 
 function linesOf(sort: (typeof SORTS)[number], sortable: boolean): Line[] {
   if (!sortable || sort === 'recent') {
@@ -58,13 +55,11 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const [shown] = useIndexShown();
   const present = pinned || shown;
   const [near, setNear] = useState(false);
-  const navigate = useNavigate();
   const [focused, setFocused] = useState(false);
   const [pointed, setPointed] = useState<Entry>();
   const [widest, setWidest] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(undefined);
-  const nav = useRef<HTMLElement>(null);
   const arrows = useRef<ArrowDownDoubleIconHandle>(null);
   const still = Boolean(useReducedMotion());
   const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
@@ -75,6 +70,15 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const opened = pinned || (shown && (near || focused));
   const cascade = useCascade(keys, opened, still);
   const sortShown = cascade.get('sort');
+
+  const presence = useMotionValue(present ? 1 : 0);
+  const rested = useTransform(presence, (shown) => (shown === 0 ? 'none' : `blur(${(shown * REST_BLUR).toFixed(2)}px)`));
+  const shift = useTransform(presence, (shown) => (shown - 1) * 12);
+
+  useEffect(() => {
+    const running = animate(presence, present ? 1 : 0, still ? AT_ONCE : PRESENCE);
+    return () => running.stop();
+  }, [present, still, presence]);
 
   const veil = useMotionValue(0);
   const backdrop = useTransform(veil, (shown) => (shown === 0 ? 'none' : `blur(${(shown * VEIL_BLUR).toFixed(2)}px)`));
@@ -113,36 +117,20 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  useEffect(
-    () =>
-      useCurrent.subscribe((state, was) => {
-        if (!was.sweeping || state.sweeping || nav.current?.matches(':hover')) return;
-        clearTimeout(timer.current);
-        setNear(false);
-        setPointed(undefined);
-      }),
-    [],
-  );
-
   const approach = () => {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
   };
   const leave = () => {
-    if (useCurrent.getState().sweeping) return;
     clearTimeout(timer.current);
     setNear(false);
     setPointed(undefined);
   };
 
   return (
-    <motion.nav
-      ref={nav}
+    <nav
       aria-label="Experiments"
       inert={!present}
-      initial={false}
-      animate={present ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
-      transition={still ? AT_ONCE : PRESENCE}
       onPointerLeave={leave}
       onFocus={(event) => event.target.matches(':focus-visible') && setFocused(true)}
       onBlur={(event) => {
@@ -151,7 +139,11 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
       style={{ width: widest ? widest + VEIL_MARGIN : undefined }}
       className="pointer-events-none absolute inset-y-0 left-0 z-30"
     >
-      <div aria-hidden className="absolute inset-y-0 left-0 w-16 backdrop-blur-[3px]" style={{ maskImage: RAMP, WebkitMaskImage: RAMP }} />
+      <motion.div
+        aria-hidden
+        className="absolute inset-y-0 left-0 w-16"
+        style={{ backdropFilter: rested, WebkitBackdropFilter: rested, maskImage: RAMP, WebkitMaskImage: RAMP }}
+      />
       <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-24" />
 
       <motion.div
@@ -165,9 +157,9 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
         style={{ opacity: veil, maskImage: RAMP, WebkitMaskImage: RAMP }}
       />
 
-      <div
+      <motion.div
         ref={list}
-        style={{ maskImage: EDGES, WebkitMaskImage: EDGES, width: widest ? widest + 48 : undefined }}
+        style={{ opacity: presence, x: shift, maskImage: EDGES, WebkitMaskImage: EDGES, width: widest ? widest + 48 : undefined }}
         className={cn(
           'absolute inset-y-0 left-0 overflow-y-auto overscroll-contain [scrollbar-width:none]',
           opened ? 'pointer-events-auto' : 'pointer-events-none',
@@ -211,7 +203,6 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
                 shown={shown}
                 here={entry.slug === current}
                 live={opened}
-                onSelect={() => navigate(entry.slug)}
                 onPoint={(on) => setPointed((was) => (on ? entry : was === entry ? undefined : was))}
                 badge={
                   today && isNew(entry.meta.date, today) ? (
@@ -226,15 +217,22 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
             );
           })}
         </div>
-      </div>
+      </motion.div>
 
-      <div
+      <motion.div
         aria-hidden
-        style={{ maskImage: EDGE_BLUR, WebkitMaskImage: EDGE_BLUR, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' }}
-        className="absolute inset-0 backdrop-blur-[3px]"
+        style={{
+          backdropFilter: rested,
+          WebkitBackdropFilter: rested,
+          maskImage: EDGE_BLUR,
+          WebkitMaskImage: EDGE_BLUR,
+          maskComposite: 'intersect',
+          WebkitMaskComposite: 'source-in',
+        }}
+        className="absolute inset-0"
       />
 
       <Thumbnail entry={opened ? pointed : undefined} />
-    </motion.nav>
+    </nav>
   );
 }

@@ -64,7 +64,7 @@ interface Staging {
 
 const GROUNDS = {
   dark: { base: vec3(0.006, 0.006, 0.01), halo: 0.14, wash: 0, surface: undefined, edge: '#ffffff', rim: 0.5, environment: 0.5, bloom: 0.3 },
-  light: { base: vec3(0.86, 0.86, 0.88), halo: 0, wash: 0.65, surface: 1, edge: '#000000', rim: 0.12, environment: 1.8, bloom: 0.04 },
+  light: { base: vec3(0.86, 0.86, 0.88), halo: 0, wash: 0.95, surface: 1, edge: '#000000', rim: 0.12, environment: 1.8, bloom: 0.04 },
 };
 
 export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], light = false }: Staging = {}) =>

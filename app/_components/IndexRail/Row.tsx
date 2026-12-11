@@ -55,22 +55,16 @@ interface EntryRowProps {
   live: boolean;
   badge?: ReactNode;
   onPoint: (pointed: boolean) => void;
-  onSelect: () => void;
   children: ReactNode;
 }
 
-export function EntryRow({ href, shown, here, live, badge, onPoint, onSelect, children }: EntryRowProps) {
+export function EntryRow({ href, shown, here, live, badge, onPoint, children }: EntryRowProps) {
   return (
     <Link
       href={href}
       scroll={false}
       aria-current={here ? 'page' : undefined}
       tabIndex={live ? undefined : -1}
-      onClick={(event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-        event.preventDefault();
-        onSelect();
-      }}
       onPointerEnter={() => onPoint(true)}
       onPointerLeave={() => onPoint(false)}
       onFocus={(event) => event.currentTarget.matches(':focus-visible') && onPoint(true)}

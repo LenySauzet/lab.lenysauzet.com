@@ -1,23 +1,36 @@
 'use client';
 
-import { useRef } from 'react';
+import { LayoutLeftIcon, PanelLeftDashedIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
-import { PanelLeftIcon, type PanelLeftIconHandle } from '@/components/icons/panel-left';
 import { useIndexShown } from '@/hooks/use-index-shown';
+
+const SWAP = { duration: 0.18, ease: 'easeOut' } as const;
 
 export function IndexToggle() {
   const [shown, setShown] = useIndexShown();
-  const icon = useRef<PanelLeftIconHandle>(null);
+  const still = useReducedMotion();
   return (
     <button
       type="button"
       aria-label={shown ? 'Hide the index' : 'Show the index'}
       aria-pressed={shown}
-      onPointerEnter={() => icon.current?.startAnimation()}
       onClick={() => setShown(!shown)}
-      className="pointer-events-auto grid size-7 cursor-pointer place-items-center rounded-md text-ink-muted outline-none transition-[color,scale] hover:text-ink focus-visible:ring-2 focus-visible:ring-ring active:scale-95 aria-pressed:text-ink"
+      className="pointer-events-auto grid size-8 cursor-pointer place-items-center rounded-full text-ink-muted outline-none transition-[scale,background-color,color] duration-150 ease-out hover:bg-ink/10 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
     >
-      <PanelLeftIcon ref={icon} size={16} />
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={shown ? 'shown' : 'hidden'}
+          initial={still ? false : { opacity: 0, scale: 0.6, filter: 'blur(3px)' }}
+          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          exit={still ? undefined : { opacity: 0, scale: 0.6, filter: 'blur(3px)' }}
+          transition={SWAP}
+          className="grid"
+        >
+          <HugeiconsIcon icon={shown ? LayoutLeftIcon : PanelLeftDashedIcon} strokeWidth={1.75} className="size-4" />
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }
