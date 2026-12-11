@@ -1,18 +1,24 @@
 'use client';
 
-import { createParamStore } from '@lab/kit';
+import { createParamStore, type Needs } from '@lab/kit';
 import { useEffect, useRef, useState } from 'react';
 
 import { useCurrent } from '@/hooks/use-current';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
-import type { Entry } from '@/lib/experiments/types';
+import type { Loaded } from '@/lib/experiments/types';
 import { read, write } from '@/lib/stage/address';
 import { shortfallOf, type Shortfall } from '@/lib/stage/capabilities';
 import { run } from '@/lib/stage/run';
 
 import { Fallback } from './Fallback';
 
-export function Stage({ entry }: { entry: Entry }) {
+interface StageProps {
+  load: () => Promise<Loaded>;
+  needs: Needs;
+  media?: string;
+}
+
+export function Stage({ load, needs, media }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
   const still = useRef(reduced);
@@ -29,11 +35,11 @@ export function Stage({ entry }: { entry: Entry }) {
     let stop: (() => void) | undefined;
 
     (async () => {
-      const shortfall = await shortfallOf(entry.meta.needs);
+      const shortfall = await shortfallOf(needs);
       if (cancelled) return;
       if (shortfall) return setFailure(shortfall);
 
-      const { mount, params } = await entry.load();
+      const { mount, params } = await load();
       if (cancelled) return;
       const store = createParamStore(params, read(params, location.search));
       const unwatch = store.subscribe(() => write(params, store.get()));
@@ -57,12 +63,12 @@ export function Stage({ entry }: { entry: Entry }) {
       useCurrent.setState({ store: undefined, engine: undefined });
       setFailure(undefined);
     };
-  }, [entry]);
+  }, [load, needs]);
 
   return (
     <div className="absolute inset-0">
       <canvas ref={canvas} className="block size-full touch-none" />
-      {failure && <Fallback slug={entry.slug} reason={failure} />}
+      {failure && <Fallback media={media} reason={failure} />}
     </div>
   );
 }

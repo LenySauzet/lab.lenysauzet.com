@@ -24,7 +24,7 @@ function Command({ className, onKeyDown, onPointerDown, ...props }: ComponentPro
         setKeyed(false);
         onPointerDown?.(event);
       }}
-      className={cn('flex size-full flex-col overflow-hidden bg-transparent text-popover-foreground', className)}
+      className={cn('flex size-full flex-col overflow-hidden rounded-xl! bg-transparent text-popover-foreground', className)}
       {...props}
     />
   );
@@ -53,7 +53,7 @@ function CommandDialog({ open, onOpenChange, title, description, children, class
           <DialogPrimitive.Portal forceMount>
             <DialogPrimitive.Overlay forceMount asChild>
               <motion.div
-                className="fixed inset-0 z-110 touch-pinch-zoom bg-background/70"
+                className="fixed inset-0 isolate z-110 touch-pinch-zoom bg-background/80"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -74,7 +74,7 @@ function CommandDialog({ open, onOpenChange, title, description, children, class
             >
               <Panel
                 className={cn(
-                  'glass-rim fixed top-[20%] left-1/2 z-110 w-[600px] max-w-[95vw] -translate-x-1/2 touch-pinch-zoom overflow-hidden rounded-xl bg-card/75 text-sm text-popover-foreground outline-none backdrop-blur-(--dialog-blur) backdrop-saturate-[115%]',
+                  'glass-rim fixed top-[20%] left-1/2 z-110 w-[600px] max-w-[95vw] -translate-x-1/2 touch-pinch-zoom overflow-hidden rounded-xl border border-muted-foreground/15 bg-card/75 text-sm text-popover-foreground outline-none backdrop-blur-(--dialog-blur) backdrop-saturate-[115%] supports-[color:oklch(from_red_l_c_h)]:border-0 [--rim-highlight:0.16] [--rim-ink:var(--foreground)]',
                   className,
                 )}
                 initial={away}

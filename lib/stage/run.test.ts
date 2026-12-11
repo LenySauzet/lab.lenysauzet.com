@@ -64,6 +64,34 @@ describe('run', () => {
     stop();
   });
 
+  it('resizes in the frame that draws, never between frames', async () => {
+    const calls: string[] = [];
+    let observed: ResizeObserverCallback = () => {};
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observed = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { clock, step } = manualClock();
+    const stop = run(
+      () => ({ resize: () => calls.push('resize'), frame: () => calls.push('frame') }),
+      { canvas: canvasOf(10, 10), params: createParamStore(params), still: () => true, clock },
+    );
+    await settle();
+    step(0);
+    observed([], {} as ResizeObserver);
+    expect(calls).toEqual(['frame']);
+    step(16);
+    expect(calls).toEqual(['frame', 'resize', 'frame']);
+    stop();
+    vi.unstubAllGlobals();
+  });
+
   it('disposes once stopped, even when the mount resolves after the stop', async () => {
     const dispose = vi.fn();
     let resolve: (mounted: Mounted) => void = () => {};

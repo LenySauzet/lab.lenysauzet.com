@@ -1,5 +1,5 @@
 {
-  "name": "@lab/calibration",
+  "name": "@lab/dodecahedron",
   "private": true,
   "type": "module",
   "exports": {
@@ -8,6 +8,8 @@
     "./experiment": "./experiment.ts"
   },
   "dependencies": {
-    "@lab/kit": "workspace:*"
+    "@lab/kit": "workspace:*",
+    "@lab/specimen": "workspace:*",
+    "three": "0.187.0"
   }
 }

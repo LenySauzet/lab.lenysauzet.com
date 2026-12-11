@@ -1,54 +1,62 @@
 'use client';
 
+import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
-import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { mediaOf } from '@/lib/cdn';
 import type { Entry } from '@/lib/experiments/types';
-import { cn } from '@/lib/utils';
 
-const OFFSET = { x: 40, y: -64 };
-const SMOOTHING = 0.2;
+const OFFSET = { x: 32, y: -64 };
+const FOLLOW = 14;
+const APPEAR = { duration: 0.15, ease: 'easeOut' } as const;
+const AT_ONCE = { duration: 0 } as const;
 
-export function Thumbnail({ entry }: { entry: Entry | undefined }) {
+export function Thumbnail({ entry, clearOf }: { entry: Entry | undefined; clearOf: () => number }) {
   const node = useRef<HTMLDivElement>(null);
-  const still = usePrefersReducedMotion();
+  const still = Boolean(useReducedMotion());
   const [missing, setMissing] = useState<string>();
+  const shown = Boolean(entry);
+
+  const pointer = useRef<{ x: number; y: number }>(undefined);
 
   useEffect(() => {
-    let target: { x: number; y: number } | undefined;
-    let at: { x: number; y: number } | undefined;
+    const follow = (event: PointerEvent) => {
+      pointer.current = { x: event.clientX, y: event.clientY };
+    };
+    window.addEventListener('pointermove', follow);
+    return () => window.removeEventListener('pointermove', follow);
+  }, []);
+
+  useEffect(() => {
+    if (!shown) return;
+    let at = pointer.current;
+    let last = performance.now();
     let frame = 0;
 
-    const draw = () => {
+    const draw = (now: number) => {
+      const target = pointer.current;
+      const step = 1 - Math.exp(-FOLLOW * Math.min(0.1, (now - last) / 1000));
+      last = now;
       if (target && node.current) {
-        at = !at || still ? target : { x: at.x + (target.x - at.x) * SMOOTHING, y: at.y + (target.y - at.y) * SMOOTHING };
-        node.current.style.translate = `${at.x + OFFSET.x}px ${at.y + OFFSET.y}px`;
+        at = !at || still ? target : { x: at.x + (target.x - at.x) * step, y: at.y + (target.y - at.y) * step };
+        node.current.style.translate = `${Math.max(at.x + OFFSET.x, clearOf())}px ${at.y + OFFSET.y}px`;
       }
       frame = requestAnimationFrame(draw);
     };
-    const follow = (event: PointerEvent) => {
-      target = { x: event.clientX, y: event.clientY };
-    };
-
-    window.addEventListener('pointermove', follow);
-    frame = requestAnimationFrame(draw);
-    return () => {
-      window.removeEventListener('pointermove', follow);
-      cancelAnimationFrame(frame);
-    };
-  }, [still]);
+    draw(last);
+    return () => cancelAnimationFrame(frame);
+  }, [shown, still, clearOf]);
 
   const media = entry && mediaOf(entry.slug);
 
   return (
-    <div
+    <motion.div
       ref={node}
       aria-hidden
-      className={cn(
-        'glass-rim pointer-events-none fixed top-0 left-0 z-40 aspect-video w-56 overflow-hidden rounded-lg bg-card shadow-lg',
-        entry ? 'opacity-100 transition-opacity duration-150 motion-reduce:transition-none' : 'opacity-0',
-      )}
+      initial={false}
+      animate={{ opacity: shown ? 1 : 0 }}
+      transition={shown && !still ? APPEAR : AT_ONCE}
+      className="glass-rim pointer-events-none fixed top-0 left-0 z-40 aspect-video w-56 overflow-hidden rounded-lg bg-card shadow-lg"
     >
       {entry && media && missing !== entry.slug && (
         <video
@@ -68,6 +76,6 @@ export function Thumbnail({ entry }: { entry: Entry | undefined }) {
           {entry.meta.title}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

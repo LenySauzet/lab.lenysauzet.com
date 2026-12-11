@@ -24,7 +24,6 @@ import {
   CommandHint,
   CommandInput,
   CommandItem,
-  CommandList,
 } from '@/components/ui/command';
 import { useCurrent } from '@/hooks/use-current';
 import { usePalette } from '@/hooks/use-palette';
@@ -33,6 +32,8 @@ import { byRecent } from '@/lib/experiments/order';
 import { chordKey, platformOf, TOGGLE_KEY } from '@/lib/keys';
 import { site, sourceOf } from '@/lib/site';
 import { slugOf } from '@/lib/slug';
+
+import { FadingList } from './FadingList';
 
 const THEMES = [
   { id: 'light', label: 'Light', icon: Sun03Icon },
@@ -77,7 +78,7 @@ export function Palette() {
     <CommandDialog open={open} onOpenChange={setOpen} title="Commands" description="Search the Lab and act on the current experiment.">
       <Command loop>
         <CommandInput placeholder="Type a command or search…" />
-        <CommandList>
+        <FadingList>
           <CommandEmpty>Nothing matches.</CommandEmpty>
 
           {current && (
@@ -136,7 +137,7 @@ export function Palette() {
               </CommandItem>
             ))}
           </CommandGroup>
-        </CommandList>
+        </FadingList>
       </Command>
     </CommandDialog>
   );

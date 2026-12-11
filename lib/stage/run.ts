@@ -38,6 +38,7 @@ export function run(mount: Mount, { canvas, params, still, onMounted, onError, c
   let last: number | undefined;
   let time = 0;
   let dirty = true;
+  let resizing = false;
 
   const unsubscribe = params.subscribe(() => {
     dirty = true;
@@ -46,6 +47,11 @@ export function run(mount: Mount, { canvas, params, still, onMounted, onError, c
   const tick = (now: number) => {
     const delta = last === undefined ? 0 : Math.min(MAX_DELTA, (now - last) / 1000);
     last = now;
+    if (resizing) {
+      resizing = false;
+      mounted?.resize?.(measure(canvas, devicePixelRatio));
+      dirty = true;
+    }
     const moving = !still();
     if (moving) time += delta;
     if (moving || dirty) {
@@ -56,9 +62,7 @@ export function run(mount: Mount, { canvas, params, still, onMounted, onError, c
   };
 
   const resized = new ResizeObserver(() => {
-    const size = measure(canvas, devicePixelRatio);
-    mounted?.resize?.(size);
-    dirty = true;
+    resizing = true;
   });
 
   Promise.resolve()
