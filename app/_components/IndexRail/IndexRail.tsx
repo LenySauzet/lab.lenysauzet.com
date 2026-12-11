@@ -1,8 +1,9 @@
 'use client';
 
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { ArrowDownDoubleIcon, type ArrowDownDoubleIconHandle } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
 import { useStored } from '@/hooks/use-stored';
 import { catalogue } from '@/lib/experiments/catalogue';
@@ -11,17 +12,17 @@ import type { Entry } from '@/lib/experiments/types';
 import { fadeRamp } from '@/lib/fade';
 import { cn } from '@/lib/utils';
 
-import { rowTicks, tickCount, tickTop } from './rail';
-import { EntryRow, Row, Title } from './Row';
+import { CollectionRow, EntryRow, Gap, Title } from './Row';
 import { Thumbnail } from './Thumbnail';
 import { useCascade, walkDuration } from './use-cascade';
 
 const SORTS = ['recent', 'collection'] as const;
 const OPEN_DELAY = 120;
-const VEIL_BLUR = 14;
-const VEIL_MARGIN = 120;
-const THUMBNAIL_GAP = 24;
-const RAMP = fadeRamp('to right', 28);
+const VEIL_BLUR = 6;
+const VEIL_MARGIN = 160;
+const RAMP = fadeRamp('to right', 0);
+const EDGES = 'linear-gradient(to bottom, transparent 6%, black 30%, black 72%, transparent 94%)';
+const EDGE_BLUR = `linear-gradient(to bottom, black 8%, transparent 30%, transparent 72%, black 92%), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: [0.22, 0.61, 0.36, 1] } as const;
 const AT_ONCE = { duration: 0 } as const;
 
@@ -29,22 +30,17 @@ const unsubscribed = () => () => {};
 const todayOf = () => new Date().toISOString().slice(0, 10);
 
 type Line =
-  | { key: string; kind: 'sort' }
-  | { key: string; kind: 'collection'; label: string }
-  | { key: string; kind: 'entry'; entry: Entry; nested: boolean };
+  | { key: string; kind: 'collection'; label: string; first: boolean }
+  | { key: string; kind: 'entry'; entry: Entry };
 
 function linesOf(sort: (typeof SORTS)[number], sortable: boolean): Line[] {
-  const head: Line[] = sortable ? [{ key: 'sort', kind: 'sort' }] : [];
   if (!sortable || sort === 'recent') {
-    return [...head, ...byRecent(catalogue).map((entry): Line => ({ key: entry.slug, kind: 'entry', entry, nested: false }))];
+    return byRecent(catalogue).map((entry): Line => ({ key: entry.slug, kind: 'entry', entry }));
   }
-  return [
-    ...head,
-    ...byCollection(catalogue).flatMap(({ collection, entries }): Line[] => [
-      { key: `collection:${collection}`, kind: 'collection', label: collection },
-      ...entries.map((entry): Line => ({ key: entry.slug, kind: 'entry', entry, nested: true })),
-    ]),
-  ];
+  return byCollection(catalogue).flatMap(({ collection, entries }, index): Line[] => [
+    { key: `collection:${collection}`, kind: 'collection', label: collection, first: index === 0 },
+    ...entries.map((entry): Line => ({ key: entry.slug, kind: 'entry', entry })),
+  ]);
 }
 
 interface IndexRailProps {
@@ -57,22 +53,19 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const [near, setNear] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pointed, setPointed] = useState<Entry>();
-  const [height, setHeight] = useState(0);
   const [widest, setWidest] = useState(0);
-  const field = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const arrows = useRef<ArrowDownDoubleIconHandle>(null);
   const timer = useRef<number>(undefined);
   const still = Boolean(useReducedMotion());
   const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
 
   const sortable = collectionsIn(catalogue).length > 1;
   const lines = useMemo(() => linesOf(sort, sortable), [sort, sortable]);
-  const keys = useMemo(() => lines.map((line) => line.key), [lines]);
+  const keys = useMemo(() => [...(sortable ? ['sort'] : []), ...lines.map((line) => line.key)], [lines, sortable]);
   const opened = pinned || near || focused;
   const cascade = useCascade(keys, opened, still);
-
-  const count = tickCount(height);
-  const placed = rowTicks(count, lines.length);
-  const taken = new Set(placed);
+  const sortShown = cascade.get('sort');
 
   const veil = useMotionValue(0);
   const backdrop = useTransform(veil, (shown) => (shown === 0 ? 'none' : `blur(${(shown * VEIL_BLUR).toFixed(2)}px)`));
@@ -83,28 +76,15 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   }, [opened, still, veil, keys.length]);
 
   useEffect(() => {
-    const node = field.current;
-    if (!node) return;
-    const resized = new ResizeObserver(([entry]) => setHeight(entry.contentRect.height));
-    resized.observe(node);
-    return () => resized.disconnect();
-  }, []);
-
-  useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const node = field.current;
+      const node = list.current;
       if (!node) return;
       const left = node.getBoundingClientRect().left;
       const reaches = [...node.querySelectorAll('[data-title]')].map((title) => title.getBoundingClientRect().right - left);
       setWidest(reaches.length ? Math.round(Math.max(...reaches)) : 0);
     });
     return () => cancelAnimationFrame(frame);
-  }, [lines, height]);
-
-  const clearOf = useCallback(
-    () => (field.current?.getBoundingClientRect().left ?? 0) + widest + THUMBNAIL_GAP,
-    [widest],
-  );
+  }, [lines]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -129,68 +109,55 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
       style={{ width: widest ? widest + VEIL_MARGIN : undefined }}
       className="pointer-events-none absolute inset-y-0 left-0 z-30"
     >
-      <div aria-hidden className="absolute inset-y-0 left-0 w-20">
-        <div className="absolute inset-0 backdrop-blur-[6px]" style={{ maskImage: RAMP, WebkitMaskImage: RAMP }} />
-        <div className="absolute inset-0 bg-ink-ground/40" style={{ maskImage: RAMP, WebkitMaskImage: RAMP }} />
-      </div>
-      <div aria-hidden className="absolute inset-0">
-        <motion.div
-          className="absolute inset-0"
-          style={{ backdropFilter: backdrop, WebkitBackdropFilter: backdrop, maskImage: RAMP, WebkitMaskImage: RAMP }}
-        />
-        <motion.div className="absolute inset-0 bg-ink-ground" style={{ opacity: veil, maskImage: RAMP, WebkitMaskImage: RAMP }} />
-      </div>
-
-      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-12" />
-      <div
-        style={{ width: widest || undefined }}
-        className={cn('absolute inset-y-0 left-0', opened ? 'pointer-events-auto' : 'pointer-events-none')}
+      <div aria-hidden className="absolute inset-y-0 left-0 w-16 backdrop-blur-[3px]" style={{ maskImage: RAMP, WebkitMaskImage: RAMP }} />
+      <motion.div
+        aria-hidden
+        className="absolute inset-0"
+        style={{ backdropFilter: backdrop, WebkitBackdropFilter: backdrop, maskImage: RAMP, WebkitMaskImage: RAMP }}
+      />
+      <motion.div
+        aria-hidden
+        className="absolute inset-0 bg-ink-ground/35"
+        style={{ opacity: veil, maskImage: RAMP, WebkitMaskImage: RAMP }}
       />
 
-      <div ref={field} className="absolute inset-x-0 inset-y-24">
-        {Array.from({ length: count }, (_, tick) =>
-          taken.has(tick) ? null : (
-            <span
-              key={tick}
-              aria-hidden
-              style={{ top: tickTop(tick, count, height) }}
-              className="absolute left-5 h-px w-2 -translate-y-1/2 bg-ink-faint"
-            />
-          ),
+      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-12" />
+
+      <div
+        ref={list}
+        style={{ maskImage: EDGES, WebkitMaskImage: EDGES, width: widest ? widest + 48 : undefined }}
+        className={cn(
+          'absolute inset-y-0 left-0 overflow-y-auto overscroll-contain [scrollbar-width:none]',
+          opened ? 'pointer-events-auto' : 'pointer-events-none',
         )}
+      >
+        <div className="flex flex-col pt-[38vh] pb-[50vh]">
+          {sortShown && (
+            <button
+              type="button"
+              tabIndex={opened ? undefined : -1}
+              onPointerEnter={() => arrows.current?.startAnimation()}
+              onClick={() => setSort(sort === 'recent' ? 'collection' : 'recent')}
+              className="group/sort mb-5 flex w-fit items-center gap-1.5 rounded-sm pl-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Title shown={sortShown} className="flex items-center gap-1.5 text-ink-muted group-hover/sort:text-ink">
+                Sorted by {sort}
+                <ArrowDownDoubleIcon ref={arrows} size={13} />
+              </Title>
+            </button>
+          )}
 
-        {height > 0 &&
-          lines.map((line, index) => {
-            const tick = placed[index];
+          {lines.map((line) => {
             const shown = cascade.get(line.key);
-            if (!shown || tick === undefined) return null;
-            const top = tickTop(tick, count, height);
-
-            if (line.kind === 'sort') {
-              return (
-                <button
-                  key={line.key}
-                  type="button"
-                  onClick={() => setSort(sort === 'recent' ? 'collection' : 'recent')}
-                  style={{ top }}
-                  className={cn(
-                    'group/sort absolute left-0 flex h-7 -translate-y-1/2 items-center gap-3 rounded-sm pr-3 pl-5 outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    opened ? 'pointer-events-auto' : 'pointer-events-none',
-                  )}
-                >
-                  <span className="h-px w-4 shrink-0 bg-ink-faint" />
-                  <Title shown={shown} className="text-ink-muted group-hover/sort:text-ink">
-                    Sorted by {sort}
-                  </Title>
-                </button>
-              );
-            }
+            if (!shown) return null;
 
             if (line.kind === 'collection') {
               return (
-                <Row key={line.key} top={top} shown={shown} tick="w-4 bg-ink">
-                  <span className="text-ink-muted">{line.label}</span>
-                </Row>
+                <Fragment key={line.key}>
+                  {!line.first && <Gap />}
+                  {!line.first && <Gap />}
+                  <CollectionRow shown={shown}>{line.label}</CollectionRow>
+                </Fragment>
               );
             }
 
@@ -199,16 +166,15 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
               <EntryRow
                 key={line.key}
                 href={`/${entry.slug}`}
-                top={top}
                 shown={shown}
                 here={entry.slug === current}
-                pointed={pointed === entry}
-                nested={line.nested}
                 live={opened}
                 onPoint={(on) => setPointed((was) => (on ? entry : was === entry ? undefined : was))}
                 badge={
                   today && isNew(entry.meta.date, today) ? (
-                    <Badge className="h-[1.125rem] rounded-md px-1.5 font-mono text-[0.5625rem] [text-shadow:none]">New</Badge>
+                    <Badge className="h-4 rounded-md px-1.5 font-display text-[0.625rem] tracking-normal normal-case [text-shadow:none]">
+                      New
+                    </Badge>
                   ) : undefined
                 }
               >
@@ -216,9 +182,16 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
               </EntryRow>
             );
           })}
+        </div>
       </div>
 
-      <Thumbnail entry={opened ? pointed : undefined} clearOf={clearOf} />
+      <div
+        aria-hidden
+        style={{ maskImage: EDGE_BLUR, WebkitMaskImage: EDGE_BLUR, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' }}
+        className="absolute inset-0 backdrop-blur-[3px]"
+      />
+
+      <Thumbnail entry={opened ? pointed : undefined} />
     </nav>
   );
 }

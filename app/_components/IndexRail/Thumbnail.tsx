@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { mediaOf } from '@/lib/cdn';
 import type { Entry } from '@/lib/experiments/types';
 
-const OFFSET = { x: 32, y: -64 };
+const OFFSET = { x: 24, y: -20 };
 const FOLLOW = 14;
 const APPEAR = { duration: 0.15, ease: 'easeOut' } as const;
 const AT_ONCE = { duration: 0 } as const;
 
-export function Thumbnail({ entry, clearOf }: { entry: Entry | undefined; clearOf: () => number }) {
+export function Thumbnail({ entry }: { entry: Entry | undefined }) {
   const node = useRef<HTMLDivElement>(null);
   const still = Boolean(useReducedMotion());
   const [missing, setMissing] = useState<string>();
@@ -39,13 +39,13 @@ export function Thumbnail({ entry, clearOf }: { entry: Entry | undefined; clearO
       last = now;
       if (target && node.current) {
         at = !at || still ? target : { x: at.x + (target.x - at.x) * step, y: at.y + (target.y - at.y) * step };
-        node.current.style.translate = `${Math.max(at.x + OFFSET.x, clearOf())}px ${at.y + OFFSET.y}px`;
+        node.current.style.translate = `${at.x + OFFSET.x}px ${at.y + OFFSET.y}px`;
       }
       frame = requestAnimationFrame(draw);
     };
     draw(last);
     return () => cancelAnimationFrame(frame);
-  }, [shown, still, clearOf]);
+  }, [shown, still]);
 
   const media = entry && mediaOf(entry.slug);
 

@@ -3,7 +3,7 @@
 import { useTone } from '@/hooks/use-tone';
 import { findEntry } from '@/lib/experiments/catalogue';
 
-import { Stage } from '../../_components/Stage';
+import { Stage } from '../../../_components/Stage';
 
 export function Preview({ slug }: { slug: string }) {
   const entry = findEntry(slug);

@@ -12,6 +12,7 @@
 @theme inline {
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -70,7 +71,7 @@
   --ink-muted: oklch(0.97 0.01 var(--base-hue) / 0.6);
   --ink-faint: oklch(0.97 0.01 var(--base-hue) / 0.25);
   --ink-halo: oklch(0 0 0 / 0.5);
-  --ink-ground: oklch(0.1 0.006 var(--base-hue));
+  --ink-ground: oklch(0 0 0);
 }
 
 :root:not(.dark) [data-tone='theme'],

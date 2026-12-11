@@ -1,6 +1,4 @@
 import { catalogue } from '@/lib/experiments/catalogue';
-
-import { Shell } from '../_components/Shell';
 import { entryOrNotFound, metadataOf } from '@/lib/experiments/metadata';
 
 export const dynamicParams = false;
@@ -11,6 +9,6 @@ export const generateMetadata = async ({ params }: { params: Promise<{ slug: str
   metadataOf((await params).slug, false);
 
 export default async function ExperimentPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await entryOrNotFound(params);
-  return <Shell slug={slug} />;
+  const { meta } = await entryOrNotFound(params);
+  return <h1 className="sr-only">{meta.title}</h1>;
 }

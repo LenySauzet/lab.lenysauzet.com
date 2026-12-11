@@ -5,6 +5,7 @@ import { MARK } from '@/lib/mark';
 
 const TINT = '#5a78ff';
 const DEPTH = 6;
+const POSE = [0.22, -0.42] as const;
 
 export const homeNeeds: Needs = { gpu: 'webgl2', mobile: true };
 
@@ -14,5 +15,5 @@ export async function loadHome(): Promise<Loaded> {
     import('@lab/specimen/shapes'),
     import('@lab/specimen/params'),
   ]);
-  return loaded(specimen(() => extrude(MARK, DEPTH)), specimenParams(TINT, { edges: false }));
+  return loaded(specimen(() => extrude(MARK, DEPTH), { pose: POSE }), specimenParams(TINT, { edges: false, glow: 0.6 }));
 }

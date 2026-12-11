@@ -44,6 +44,9 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   It ships TypeScript source and **depends on nothing**, three.js least of all: an
   experiment creates its own renderer, so each one pins its own version and a kit change
   never upgrades them.
+- **`packages/specimen`** is the placeholder scene (a shape under a camera that follows
+  the pointer, depth of field, bloom, animated grain) shared by the stand-in experiments
+  and the home page, until real ones replace them.
 - **`experiments/<slug>/`** is one workspace package per experiment, with its own
   `package.json`. An experiment never imports another one, only `@lab/kit`.
 
@@ -83,12 +86,15 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
 
 ### The site
 
-- **`/`** is the shell with the Index open; **`/<slug>`** the experiment with the Index,
-  the toolbar and the info panel; **`/<slug>/preview`** the experiment alone. Both are
-  static (`dynamicParams = false`).
-- **`app/_components/`**: `Shell` (the page), `Stage` (canvas, capability check,
-  fallback to the recording), `IndexRail` (the Index and its hover thumbnail), `Info`,
-  `Toolbar`, `Palette` (⌘K or Ctrl+K, cmdk on the blog's design).
+- **Two route groups.** `app/(stage)/layout.tsx` mounts `Shell` once for `/` and every
+  `/<slug>`, so moving between experiments swaps only the `Stage` (keyed by slug) and the
+  info panel's content: the Index, the toolbar and an open panel stay. `app/(preview)`
+  holds `/<slug>/preview`, the experiment alone. All static (`dynamicParams = false`).
+- **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
+  recording), `IndexRail` (the Index, its thumbnail, the cascade), `Info`, `Toolbar`,
+  `Palette` (⌘K or Ctrl+K, cmdk on the blog's design), `Heading`, `Home` (the home scene).
+- **`components/icons/`** holds the animated icons from the `@hugeicons-animated`
+  registry (`components.json`), driven through their ref handle, never on mount.
 - **`lib/stage/run.ts`** owns the loop: device pixels capped at 2, a delta capped so a
   resumed tab does not jump, time held under reduced motion with a redraw only when a
   value changes, and a mount that never outlives its page.

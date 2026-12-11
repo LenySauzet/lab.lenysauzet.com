@@ -1,31 +1,31 @@
 'use client';
 
-import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  ArrowUpRight01Icon,
-  Calendar03Icon,
-  CpuIcon,
-  Folder01Icon,
-  RefreshIcon,
-  SmartPhone01Icon,
-} from '@hugeicons/core-free-icons';
+import { ArrowUpRight01Icon, CpuIcon, RefreshIcon, SmartPhone01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 import { edgeRamp, useEdgeFade } from '@/hooks/use-edge-fade';
 import { useCurrent } from '@/hooks/use-current';
 import { catalogue } from '@/lib/experiments/catalogue';
-import { neighbours } from '@/lib/experiments/order';
+import { isNew, neighbours } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
 import { site, sourceOf } from '@/lib/site';
 
+import { NewBadge } from './NewBadge';
+import { ScrambledText } from './ScrambledText';
+
 const LABEL = 'font-mono text-[0.6875rem] tracking-wider text-subtle-foreground uppercase';
 const FOCUS = 'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const SCRAMBLE_DELAY = 0.35;
+const BADGE_HOLD = 1;
+
+const unsubscribed = () => () => {};
+const todayOf = () => new Date().toISOString().slice(0, 10);
 
 const dateOf = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -38,18 +38,39 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 
 function Detail({ icon, label, children }: { icon: IconSvgElement; label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[1.25rem_7rem_1fr] items-center gap-3 border-b border-border/70 py-3 text-sm">
+    <div className="grid grid-cols-[1.25rem_8rem_1fr] items-center gap-3 border-b border-border/70 py-3 text-sm">
       <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-4 text-subtle-foreground" />
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-foreground">{children}</dd>
+      <dt className="text-subtle-foreground">{label}</dt>
+      <dd className="text-muted-foreground">{children}</dd>
     </div>
+  );
+}
+
+function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' | 'next' }) {
+  const next = direction === 'next';
+  return (
+    <Link
+      href={`/${entry.slug}`}
+      scroll={false}
+      className={`${FOCUS} group flex flex-col gap-1.5 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
+    >
+      <span className={`${LABEL} transition-colors group-hover:text-muted-foreground`}>{next ? 'Next >' : '< Previous'}</span>
+      <span className="text-base text-muted-foreground transition-colors group-hover:text-primary">{entry.meta.title}</span>
+    </Link>
   );
 }
 
 export function Info({ entry }: { entry: Entry }) {
   const engine = useCurrent((state) => state.engine);
+  const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
+  const still = useReducedMotion();
   const { watch, blur } = useEdgeFade();
+  const scroller = useRef<HTMLDivElement>(null);
   const { meta } = entry;
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [entry.slug]);
   const { newer, older } = neighbours(catalogue, entry.slug);
   const links = [
     meta.links?.post && { label: 'Read the article', href: `${site.blog}/posts/${meta.links.post}` },
@@ -58,94 +79,102 @@ export function Info({ entry }: { entry: Entry }) {
   ].filter((link) => !!link);
 
   return (
-    <article className="relative h-full w-[28rem] border-r bg-background">
-      <div ref={watch} className="flex h-full flex-col gap-14 overflow-y-auto px-8 pt-24 pb-12 [scrollbar-width:none]">
-        <header className="flex flex-col gap-4">
-          <h1 className={LABEL}>{meta.title}</h1>
-          <p className="text-lg leading-relaxed text-foreground">{meta.description}</p>
-        </header>
+    <article className="relative h-full w-(--info-width) shrink-0 border-r bg-background">
+      <div
+        ref={(node) => {
+          scroller.current = node;
+          return watch(node);
+        }}
+        className="h-full overflow-y-auto [scrollbar-width:none]"
+      >
+        <motion.div
+          key={entry.slug}
+          initial={still ? false : { opacity: 0, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 0.45, ease: [0.22, 0.61, 0.36, 1] }}
+          className="flex min-h-full flex-col gap-14 px-10 pt-24 pb-12"
+        >
+          <header className="flex flex-col gap-5">
+            <h1 className="font-serif text-5xl leading-tight tracking-tight text-balance text-foreground">{meta.title}</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <time dateTime={meta.date} className="font-mono text-sm text-subtle-foreground uppercase">
+                <ScrambledText delay={SCRAMBLE_DELAY}>{`${dateOf(meta.date)} · ${meta.collection}`}</ScrambledText>
+              </time>
+              {today && isNew(meta.date, today) && <NewBadge hold={BADGE_HOLD} />}
+            </div>
+            <p className="text-lg leading-relaxed text-muted-foreground">{meta.description}</p>
+          </header>
 
-        <Section label="Built with">
-          <ul className="flex flex-wrap gap-2">
-            {meta.stack.map((tool) => (
-              <li key={tool} className="rounded-md bg-foreground/5 px-2 py-1 font-mono text-xs text-muted-foreground">
-                {tool}
-              </li>
-            ))}
-          </ul>
-        </Section>
+          <Section label="Built with">
+            <ul className="flex flex-wrap gap-2">
+              {meta.stack.map((tool) => (
+                <li key={tool} className="rounded-md bg-foreground/5 px-2 py-1 font-mono text-xs text-muted-foreground">
+                  {tool}
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-        <Section label="Details">
-          <dl className="border-t border-border/70">
-            <Detail icon={Folder01Icon} label="Collection">
-              <span className="capitalize">{meta.collection}</span>
-            </Detail>
-            <Detail icon={Calendar03Icon} label="Published">
-              {dateOf(meta.date)}
-            </Detail>
-            {meta.updated && (
-              <Detail icon={RefreshIcon} label="Updated">
-                {dateOf(meta.updated)}
+          <Section label="Details">
+            <dl className="border-t border-border/70">
+              {meta.updated && (
+                <Detail icon={RefreshIcon} label="Updated">
+                  {dateOf(meta.updated)}
+                </Detail>
+              )}
+              <Detail icon={CpuIcon} label="Running on">
+                {engine ?? '-'}
               </Detail>
-            )}
-            <Detail icon={CpuIcon} label="Running on">
-              {engine ?? '-'}
-            </Detail>
-            <Detail icon={SmartPhone01Icon} label="Phones">
-              {meta.needs.mobile ? 'Supported' : 'Recording only'}
-            </Detail>
-          </dl>
-        </Section>
+              <Detail icon={SmartPhone01Icon} label="Phones">
+                {meta.needs.mobile ? 'Supported' : 'Recording only'}
+              </Detail>
+            </dl>
+          </Section>
 
-        {meta.credits?.length ? (
-          <Section label="Credits">
+          {meta.credits?.length ? (
+            <Section label="Credits">
+              <ul className="flex flex-col gap-2">
+                {meta.credits.map((credit) => (
+                  <li key={credit.href}>
+                    <a
+                      href={credit.href}
+                      target="_blank"
+                      rel="noopener"
+                      className={`${FOCUS} text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline`}
+                    >
+                      {credit.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+
+          <Section label="Links">
             <ul className="flex flex-col gap-2">
-              {meta.credits.map((credit) => (
-                <li key={credit.href}>
-                  <a href={credit.href} target="_blank" rel="noopener" className={`${FOCUS} text-base text-foreground underline-offset-4 hover:underline`}>
-                    {credit.label}
+              {links.map(({ label, href }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                    className={`${FOCUS} group inline-flex items-center gap-1.5 text-base text-muted-foreground hover:text-foreground`}
+                  >
+                    <span className="underline-offset-4 group-hover:underline">{label}</span>
+                    <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-4 text-subtle-foreground" />
                   </a>
                 </li>
               ))}
             </ul>
           </Section>
-        ) : null}
 
-        <Section label="Links">
-          <ul className="flex flex-col gap-2">
-            {links.map(({ label, href }) => (
-              <li key={href}>
-                <a href={href} target="_blank" rel="noopener" className={`${FOCUS} group inline-flex items-center gap-1.5 text-base text-foreground`}>
-                  <span className="underline-offset-4 group-hover:underline">{label}</span>
-                  <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-4 text-subtle-foreground" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        {(newer || older) && (
-          <nav aria-label="More experiments" className="mt-auto grid grid-cols-2 border-t border-border/70 pt-6">
-            {newer && (
-              <Link href={`/${newer.slug}`} className={`${FOCUS} group flex flex-col items-start gap-1`}>
-                <span className={`${LABEL} inline-flex items-center gap-1`}>
-                  <HugeiconsIcon icon={ArrowLeft01Icon} className="size-3" />
-                  Newer
-                </span>
-                <span className="text-sm text-foreground group-hover:text-primary">{newer.meta.title}</span>
-              </Link>
-            )}
-            {older && (
-              <Link href={`/${older.slug}`} className={`${FOCUS} group col-start-2 flex flex-col items-end gap-1`}>
-                <span className={`${LABEL} inline-flex items-center gap-1`}>
-                  Older
-                  <HugeiconsIcon icon={ArrowRight01Icon} className="size-3" />
-                </span>
-                <span className="text-sm text-foreground group-hover:text-primary">{older.meta.title}</span>
-              </Link>
-            )}
-          </nav>
-        )}
+          {(newer || older) && (
+            <nav aria-label="More experiments" className="mt-auto grid grid-cols-2 border-t border-border/70 pt-6">
+              {newer && <Neighbour entry={newer} direction="previous" />}
+              {older && <Neighbour entry={older} direction="next" />}
+            </nav>
+          )}
+        </motion.div>
       </div>
       {(['top', 'bottom'] as const).map((edge, index) => (
         <div

@@ -7,8 +7,9 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 const BLUR = 6;
+const EASE = 'transition-[width,background-color,color,translate] duration-300 ease-out motion-reduce:transition-none';
 
-const TITLE =
+export const TITLE =
   'font-mono text-[0.6875rem] tracking-wider whitespace-nowrap uppercase [text-shadow:0_0_5px_var(--ink-halo),0_0_10px_var(--ink-halo),0_0_18px_var(--ink-halo)]';
 
 export function Title({ shown, children, className }: { shown: MotionValue<number>; children: ReactNode; className?: string }) {
@@ -21,62 +22,73 @@ export function Title({ shown, children, className }: { shown: MotionValue<numbe
   );
 }
 
-interface RowProps {
-  top: number;
-  shown: MotionValue<number>;
-  tick: string;
-  children: ReactNode;
+export function Tick({ className }: { className?: string }) {
+  return <span aria-hidden className={cn('h-px w-3 shrink-0 bg-ink-faint', EASE, className)} />;
 }
 
-export function Row({ top, shown, tick, children }: RowProps) {
+export function Gap() {
   return (
-    <div style={{ top }} className="absolute left-0 flex -translate-y-1/2 items-center gap-3 pl-5">
-      <span className={cn('h-px shrink-0', tick)} />
-      <Title shown={shown}>{children}</Title>
+    <span aria-hidden className="flex h-3.5 items-center pl-5">
+      <Tick />
+    </span>
+  );
+}
+
+export function CollectionRow({ shown, children }: { shown: MotionValue<number>; children: ReactNode }) {
+  return (
+    <div>
+      <div className="flex h-3.5 items-center gap-3 pl-5">
+        <Tick className="w-4 bg-ink" />
+        <Title shown={shown} className="text-ink">
+          {children}
+        </Title>
+      </div>
+      <Gap />
     </div>
   );
 }
 
 interface EntryRowProps {
   href: string;
-  top: number;
   shown: MotionValue<number>;
   here: boolean;
-  pointed: boolean;
-  nested: boolean;
   live: boolean;
   badge?: ReactNode;
   onPoint: (pointed: boolean) => void;
   children: ReactNode;
 }
 
-export function EntryRow({ href, top, shown, here, pointed, nested, live, badge, onPoint, children }: EntryRowProps) {
+export function EntryRow({ href, shown, here, live, badge, onPoint, children }: EntryRowProps) {
   return (
     <Link
       href={href}
+      scroll={false}
       aria-current={here ? 'page' : undefined}
-      style={{ top }}
+      tabIndex={live ? undefined : -1}
       onPointerEnter={() => onPoint(true)}
       onPointerLeave={() => onPoint(false)}
       onFocus={() => onPoint(true)}
       onBlur={() => onPoint(false)}
       className={cn(
-        'absolute left-0 flex h-7 -translate-y-1/2 items-center gap-3 rounded-sm pr-3 pl-5 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'group/entry block w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
         live ? 'pointer-events-auto' : 'pointer-events-none',
       )}
     >
-      <span className={cn('h-px shrink-0', nested ? 'w-3' : 'w-4', here ? 'bg-primary' : 'bg-ink-muted')} />
+      <span className="flex h-3.5 items-center gap-3 pl-5">
+      <Tick className={cn(here && 'w-5 bg-primary')} />
       <Title
         shown={shown}
         className={cn(
-          'flex items-center gap-2 transition-[translate] duration-200 motion-reduce:transition-none',
-          here || pointed ? 'text-primary' : 'text-ink',
-          pointed && 'translate-x-1',
+          'ml-1 flex items-center gap-2',
+          EASE,
+          here ? 'text-primary' : 'text-ink-muted group-hover/entry:translate-x-1 group-hover/entry:text-primary',
         )}
       >
         {children}
         {badge}
       </Title>
+      </span>
+      <Gap />
     </Link>
   );
 }
