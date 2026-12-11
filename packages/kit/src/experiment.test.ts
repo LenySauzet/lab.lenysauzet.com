@@ -27,10 +27,11 @@ describe('defineExperiment', () => {
 });
 
 describe('toneOf', () => {
-  it('reads a fixed tone, follows the theme, or asks the values', () => {
-    expect(toneOf(meta, { background: '#000' }, 'light')).toBe('dark');
-    expect(toneOf({ ...meta, stage: { tone: 'theme' } }, { background: '#000' }, 'light')).toBe('light');
+  it('reads a fixed tone, leaves the theme to the page, or asks the values', () => {
+    expect(toneOf(meta, { background: '#000' })).toBe('dark');
+    expect(toneOf({ ...meta, stage: { tone: 'theme' } })).toBe('theme');
     const fromValues = { ...meta, stage: { tone: (v: { background: string }) => (v.background === '#fff' ? 'light' as const : 'dark' as const) } };
-    expect(toneOf(fromValues, { background: '#fff' }, 'dark')).toBe('light');
+    expect(toneOf(fromValues, { background: '#fff' })).toBe('light');
+    expect(toneOf(fromValues)).toBe('theme');
   });
 });

@@ -12,14 +12,21 @@ export interface Frame {
   delta: number;
 }
 
+export interface Pointer {
+  x: number;
+  y: number;
+}
+
 export interface MountContext<S extends Schema = Schema> {
   canvas: HTMLCanvasElement;
   size: Size;
   params: ParamStore<S>;
+  pointer?: Pointer;
   signal: AbortSignal;
 }
 
 export interface Mounted {
+  engine?: string;
   frame?(frame: Frame): void;
   resize?(size: Size): void;
   dispose?(): void;

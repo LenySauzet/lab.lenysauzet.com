@@ -5,5 +5,21 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  {
+    files: ['experiments/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@lab/*', '!@lab/kit', '!@lab/kit/*', '!@lab/specimen', '!@lab/specimen/*'],
+              message: 'An experiment never imports another one.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'lib/experiments/registry.generated.ts']),
 ]);

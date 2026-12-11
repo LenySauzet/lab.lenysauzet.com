@@ -1,16 +1,21 @@
 # CLAUDE.md
 
-Guidance for Claude Code and every other agent working in this repo.
+Guidance for Claude Code and every other agent working in this repo. `AGENTS.md` points
+here. This file holds what every task needs; the rules in `.claude/rules/` hold the traps
+of one part of the code. **Before touching a path, read the rule that covers it.**
 
 ## Commands
 
 ```bash
-bun dev              # Development server
+bun dev              # Development server (writes the registry first)
 portless             # The same, at https://lab.lenysauzet.localhost
 bun run build        # Production build
+bun start            # Serve the production build
 bun lint             # ESLint (eslint-config-next)
 bun run type-check   # Route types (next typegen), then tsc --noEmit
 bun run test         # Vitest, single run
+bun run test:watch
+bun run registry     # Regenerate lib/experiments/registry.generated.ts
 ```
 
 `bun test` runs Bun's own runner and will **not** work. Always `bun run test`.
@@ -32,43 +37,38 @@ straight to `main`, never stack branches. Design specs and plans are never commi
 
 Code, comments and file names in **English**. **Comments are the exception**: only where
 a plausible fix would reintroduce a bug, in one short line. Never use an em dash. Single
-quotes; never run `prettier` on a directory.
+quotes; never run `prettier` on a directory, only with `--single-quote --print-width 130`
+on exact paths.
 
 ## Architecture
 
 A **Bun workspaces monorepo** around one **Next.js 16 App Router** app at the root. This
 Next.js has breaking changes from what you know: read `node_modules/next/dist/docs/`
-before using an API. Turbopack compiles workspace packages itself: no `transpilePackages`.
+before using an API.
 
-- **`packages/kit`** (`@lab/kit`) is the contract every experiment is written against.
-  It ships TypeScript source and **depends on nothing**, three.js least of all: an
-  experiment creates its own renderer, so each one pins its own version and a kit change
-  never upgrades them.
-- **`experiments/<slug>/`** is one workspace package per experiment, with its own
-  `package.json`. An experiment never imports another one, only `@lab/kit`.
-
-### The contract
-
-| File | What it declares |
+| Path | What it holds |
 |---|---|
-| `meta.ts` | `defineExperiment`: title, summary, description, date, collection, stack, `needs` (gpu, mobile, pointer, audio), `controls`, `stage.tone`, links, credits, `draft` |
-| `params.ts` | `defineParams`: `slider`, `color`, `select`, `toggle`, `vector2`, `button`, `group`, and presets |
-| `experiment.ts` | `defineMount`: renders into a canvas, returns `frame`, `resize`, `dispose` |
-| `Experiment.tsx` | Or a React component, for React Three Fiber and interface pieces |
-
-- **Param keys are unique across groups**: values are one flat object, and the URL writes
-  them by name.
-- **A value is always normalised**: sliders clamp and snap to their step, an unreadable
-  value is dropped. `defineParams` throws on a bad default or preset, so a mistake shows
-  at the first render, not in a visitor's URL.
-- **The URL holds only what differs** from the defaults, or from `?preset=` when one is
-  named.
-- **The store tells a listener only about its own key**, so a slider drives a uniform
-  without rendering React.
-- **`stage.tone`** decides whether the controls drawn straight on the scene are light or
-  dark: fixed, `'theme'`, or read from the values when a param changes the background.
+| `app/(stage)/` | `/` and every `/<slug>`, under one `Shell` mounted once |
+| `app/(preview)/` | `/<slug>/preview`, the experiment alone |
+| `app/_components/` | The shell's parts: `Shell`, `Stage`, `IndexRail`, `Info`, `Toolbar`, `Palette`, `Home` (the home scene), `ThemeProvider`, `document.ts` (fonts and body classes) |
+| `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/` |
+| `hooks/` | Zustand stores and React hooks: `use-stage` (what the stage shows), `use-tone`, `use-palette`, `use-index-shown`, … |
+| `lib/` | Logic by domain: `experiments/` (catalogue, order, metadata), `stage/` (the loop, the address bar, capabilities, the pointer), `motion.ts`, `keys.ts`, `site.ts`, `cdn.ts` |
+| `packages/kit` | `@lab/kit`, the contract every experiment is written against |
+| `packages/specimen` | `@lab/specimen`, the placeholder scene the stand-in experiments and the home share |
+| `experiments/<slug>/` | One workspace package per experiment |
+| `scripts/` | The registry, generated from `experiments/` before every run |
 
 ## Testing
 
-Vitest, colocated as `name.test.ts`. Logic worth testing lives in pure modules. Prove a
-test by breaking the code it guards.
+Vitest, colocated as `name.test.ts` anywhere under the folders above. Logic worth testing
+lives in pure modules; a component is not tested in jsdom. Prove a test by breaking the
+code it guards.
+
+## Rules by path
+
+| Working in | Read |
+|---|---|
+| `experiments/`, `packages/`, `scripts/`, `lib/experiments/` | `.claude/rules/experiments.md` |
+| `app/_components/Stage`, `Shell`, `lib/stage/`, `hooks/use-stage.ts`, `hooks/use-tone.ts` | `.claude/rules/stage.md` |
+| `app/_components/IndexRail`, `Info`, `Palette`, `Toolbar`, `components/`, `app/globals.css` | `.claude/rules/interface.md` |

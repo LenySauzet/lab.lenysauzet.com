@@ -1,0 +1,33 @@
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { isSlug, registrySource } from './registry-source';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const EXPERIMENTS = join(ROOT, 'experiments');
+const OUT = join(ROOT, 'lib/experiments/registry.generated.ts');
+const ENTRIES = ['meta', 'params', 'experiment'] as const;
+
+const linked = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).dependencies ?? {};
+
+const slugs = existsSync(EXPERIMENTS)
+  ? readdirSync(EXPERIMENTS, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+  : [];
+
+for (const slug of slugs) {
+  if (!isSlug(slug)) throw new Error(`experiments/${slug}: a slug is kebab-case and starts with a letter`);
+  const path = join(EXPERIMENTS, slug, 'package.json');
+  if (!existsSync(path)) throw new Error(`experiments/${slug}: package.json is missing`);
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  if (manifest.name !== `@lab/${slug}`) throw new Error(`experiments/${slug}: package name must be @lab/${slug}`);
+  if (!linked[`@lab/${slug}`]) throw new Error(`experiments/${slug}: run \`bun add '@lab/${slug}@workspace:*'\``);
+  for (const entry of ENTRIES) {
+    if (!manifest.exports?.[`./${entry}`]) throw new Error(`experiments/${slug}: exports "./${entry}" is missing`);
+  }
+}
+
+writeFileSync(OUT, registrySource(slugs));

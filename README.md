@@ -16,9 +16,14 @@ bun dev
 ## Layout
 
 ```
-app/              the site
+app/              the site: the shell, the stage, the Index, the info panel, the palette
+components/       ui primitives, prose and animated icons
+hooks/            stores and React hooks
+lib/              the catalogue, the render loop, motion and keys
 packages/kit/     what every experiment is written against: meta, params, the store, mount
+packages/specimen/ the placeholder scene the first experiments and the home page share
 experiments/      one workspace package per experiment, with its own dependencies
+scripts/          the registry, generated from experiments/ before every run
 ```
 
 ## License
