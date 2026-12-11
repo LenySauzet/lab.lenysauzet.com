@@ -98,8 +98,7 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   holds `/<slug>/preview`, the experiment alone. All static (`dynamicParams = false`).
 - **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
   recording), `IndexRail` (the Index, opened by approaching the edge; `IndexToggle` fades it out
-  altogether, kept in local storage; its thumbnail, the cascade; `Glass` blurs behind the
-  badges from outside the list, whose fade mask stops any backdrop-filter within it), `Info`, `Toolbar`,
+  altogether, kept in local storage; its thumbnail, the cascade), `Info`, `Toolbar`,
   `Palette` (⌘K or Ctrl+K, cmdk on the blog's design), `Heading`, `Home` (the home scene).
 - **`components/prose/`** and **`components/ui/`** hold what is ported from the blog
   (`SectionHeading` without its dotted rule, `Table`, the table primitive) and the
