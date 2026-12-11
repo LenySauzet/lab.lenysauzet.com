@@ -38,7 +38,10 @@ const SWAP: Variants = {
   shown: { transition: { staggerChildren: 0.05 } },
   gone: { opacity: 0, y: -8, filter: 'blur(6px)', transition: { duration: 0.2, ease: 'easeIn' } },
 };
-const CONTENT = 'flex min-h-full flex-col gap-16 px-12 pt-40 pb-12';
+const CONTENT = 'flex min-h-full flex-col gap-16 px-12 pt-52 pb-10';
+const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)' };
+const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
+const SHIFT = { duration: 0.2, ease: 'easeOut' } as const;
 
 const ITEM: Variants = {
   hidden: { opacity: 0, y: 12, filter: 'blur(8px)' },
@@ -93,7 +96,7 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
       scroll={false}
       aria-label={`${next ? 'Next' : 'Previous'}: ${entry.meta.title}`}
       onPointerEnter={() => arrow.current?.startAnimation()}
-      className={`${FOCUS} flex items-center gap-1 font-mono text-sm tracking-wider text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground ${next ? 'col-start-2 justify-self-end' : 'justify-self-start'}`}
+      className={`${FOCUS} flex items-center gap-1 font-mono text-sm tracking-wider text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground`}
     >
       {!next && <ArrowLeft01Icon ref={arrow} size={16} />}
       {entry.meta.title}
@@ -215,25 +218,40 @@ export function Info({ entry }: { entry: Entry }) {
             </motion.div>
           </AnimatePresence>
         </div>
-        {(['top', 'bottom'] as const).map((edge, index) => (
-          <div
-            key={edge}
-            ref={blur(index as 0 | 1)}
-            aria-hidden
-            className={`pointer-events-none absolute inset-x-0 h-20 opacity-0 ${edge === 'top' ? 'top-0' : 'bottom-0'}`}
-            style={{
-              backdropFilter: 'blur(4px)',
-              WebkitBackdropFilter: 'blur(4px)',
-              maskImage: edgeRamp(edge),
-              WebkitMaskImage: edgeRamp(edge),
-            }}
-          />
-        ))}
+        <div
+          ref={blur(0)}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-20 opacity-0"
+          style={{
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
+            maskImage: edgeRamp('top'),
+            WebkitMaskImage: edgeRamp('top'),
+          }}
+        />
       </div>
       {(newer || older) && (
-        <nav aria-label="More experiments" className="mx-12 grid grid-cols-2 py-6">
-          {newer && <Neighbour entry={newer} direction="previous" />}
-          {older && <Neighbour entry={older} direction="next" />}
+        <nav aria-label="More experiments" className="mx-12 grid grid-cols-2 pt-2 pb-6">
+          {(['previous', 'next'] as const).map((direction) => {
+            const neighbour = direction === 'previous' ? newer : older;
+            return (
+              <div key={direction} className={direction === 'next' ? 'col-start-2 justify-self-end' : 'justify-self-start'}>
+                <AnimatePresence mode="wait" initial={false}>
+                  {neighbour && (
+                    <motion.div
+                      key={neighbour.slug}
+                      initial={still ? false : AWAY}
+                      animate={HERE}
+                      exit={still ? undefined : AWAY}
+                      transition={SHIFT}
+                    >
+                      <Neighbour entry={neighbour} direction={direction} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </nav>
       )}
     </article>
