@@ -1,19 +1,19 @@
 'use client';
 
-import { ArrowUpRight01Icon, CpuIcon, RefreshIcon, SmartPhone01Icon } from '@hugeicons/core-free-icons';
+import { CpuIcon, RefreshIcon, SmartPhone01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import Link from 'next/link';
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type Variants } from 'motion/react';
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
+import { useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ArrowLeft01Icon, type ArrowLeft01IconHandle } from '@/components/icons/arrow-left-01';
 import { ArrowRight01Icon, type ArrowRight01IconHandle } from '@/components/icons/arrow-right-01';
+import { ArrowUpRight01Icon, type ArrowUpRight01IconHandle } from '@/components/icons/arrow-up-right-01';
 import { SectionHeading } from '@/components/prose/SectionHeading';
 import { Table } from '@/components/prose/Table';
 import { TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { edgeRamp, useEdgeFade } from '@/hooks/use-edge-fade';
 import { useCurrent } from '@/hooks/use-current';
-import { usePanelSwap } from '@/hooks/use-panel-swap';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { isNew, neighbours } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
@@ -38,8 +38,6 @@ const SWAP: Variants = {
   shown: { transition: { staggerChildren: 0.05 } },
   gone: { opacity: 0, y: -8, filter: 'blur(6px)', transition: { duration: 0.2, ease: 'easeIn' } },
 };
-const WIPE = { duration: 0.7, ease: [0.45, 0, 0.2, 1] } as const;
-const WIPE_SOFTNESS = 25;
 const CONTENT = 'flex min-h-full flex-col gap-16 px-12 pt-40 pb-12';
 
 const ITEM: Variants = {
@@ -70,6 +68,22 @@ function Detail({ icon, label, children }: { icon: IconSvgElement; label: string
   );
 }
 
+function OutLink({ href, children }: { href: string; children: ReactNode }) {
+  const arrow = useRef<ArrowUpRight01IconHandle>(null);
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      onPointerEnter={() => arrow.current?.startAnimation()}
+      className={`${FOCUS} group inline-flex items-center gap-1.5 text-base text-muted-foreground transition-colors duration-200 hover:text-foreground`}
+    >
+      <span className={`${LINK} group-hover:decoration-current`}>{children}</span>
+      <ArrowUpRight01Icon ref={arrow} size={16} className="text-subtle-foreground" />
+    </a>
+  );
+}
+
 function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' | 'next' }) {
   const arrow = useRef<ArrowLeft01IconHandle & ArrowRight01IconHandle>(null);
   const next = direction === 'next';
@@ -78,11 +92,11 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
       href={`/${entry.slug}`}
       scroll={false}
       onPointerEnter={() => arrow.current?.startAnimation()}
-      className={`${FOCUS} group flex flex-col gap-2 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
+      className={`${FOCUS} group flex flex-col gap-1.5 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
     >
-      <span className="flex items-center gap-1 text-sm text-subtle-foreground transition-colors group-hover:text-foreground">
-        {next ? 'Next' : <ArrowLeft01Icon ref={arrow} size={16} />}
-        {next ? <ArrowRight01Icon ref={arrow} size={16} /> : 'Previous'}
+      <span className="flex items-center gap-0.5 text-xs text-subtle-foreground transition-colors duration-200 group-hover:text-muted-foreground">
+        {next ? 'Next' : <ArrowLeft01Icon ref={arrow} size={14} />}
+        {next ? <ArrowRight01Icon ref={arrow} size={14} /> : 'Previous'}
       </span>
       <span className="font-mono text-sm tracking-wider text-foreground uppercase">{entry.meta.title}</span>
     </Link>
@@ -163,15 +177,7 @@ function Body({ entry }: { entry: Entry }) {
         <ul className="flex flex-col gap-2">
           {links.map(({ label, href }) => (
             <li key={href}>
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener"
-                className={`${FOCUS} group inline-flex items-center gap-1.5 text-base text-muted-foreground transition-colors duration-200 hover:text-foreground`}
-              >
-                <span className={`${LINK} group-hover:decoration-current`}>{label}</span>
-                <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-4 text-subtle-foreground" />
-              </a>
+              <OutLink href={href}>{label}</OutLink>
             </li>
           ))}
         </ul>
@@ -180,64 +186,10 @@ function Body({ entry }: { entry: Entry }) {
   );
 }
 
-function Leaving({ entry, from, onDone }: { entry: Entry; from: () => number; onDone: () => void }) {
-  const frame = useRef<HTMLDivElement>(null);
-  const progress = useMotionValue(0);
-  const mask = useTransform(progress, (done) => {
-    const edge = done * (100 + WIPE_SOFTNESS);
-    return `linear-gradient(to bottom, transparent ${edge - WIPE_SOFTNESS}%, black ${edge}%)`;
-  });
-
-  useLayoutEffect(() => {
-    const node = frame.current;
-    if (!node) return;
-    const top = from();
-    node.scrollTop = top;
-    const rising = animate(top, 0, { ...WIPE, onUpdate: (top) => (node.scrollTop = top) });
-    const wiping = animate(progress, 1, { ...WIPE, onComplete: onDone });
-    return () => {
-      rising.stop();
-      wiping.stop();
-    };
-  }, [from, progress, onDone]);
-
-  return (
-    <motion.div
-      ref={frame}
-      aria-hidden
-      inert
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-background"
-      style={{ maskImage: mask, WebkitMaskImage: mask }}
-    >
-      <motion.div initial={false} animate="shown" variants={SWAP} className={CONTENT}>
-        <Body entry={entry} />
-      </motion.div>
-    </motion.div>
-  );
-}
-
 export function Info({ entry }: { entry: Entry }) {
   const { watch, blur } = useEdgeFade();
   const still = useReducedMotion();
-  const [swap] = usePanelSwap();
   const scroller = useRef<HTMLDivElement>(null);
-  const offset = useRef(0);
-  const [shown, setShown] = useState(entry);
-  const [leaving, setLeaving] = useState<{ entry: Entry; from: () => number }>();
-  const wipes = swap === 'wipe' && !still;
-  const left = useCallback(() => setLeaving(undefined), []);
-
-  if (shown.slug !== entry.slug) {
-    setShown(entry);
-    if (wipes) setLeaving({ entry: shown, from: () => offset.current });
-  }
-
-  useLayoutEffect(() => {
-    const node = scroller.current;
-    if (!node) return;
-    if (wipes) node.scrollTop = 0;
-    else node.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
-  }, [entry.slug, wipes, still]);
 
   const { newer, older } = neighbours(catalogue, entry.slug);
 
@@ -249,23 +201,21 @@ export function Info({ entry }: { entry: Entry }) {
             scroller.current = node;
             return watch(node);
           }}
-          onScroll={(event) => (offset.current = event.currentTarget.scrollTop)}
           className="h-full overflow-y-auto [scrollbar-width:none]"
         >
-          <AnimatePresence mode={wipes ? 'sync' : 'wait'} initial={false}>
+          <AnimatePresence mode="wait" initial={false} onExitComplete={() => scroller.current?.scrollTo({ top: 0 })}>
             <motion.div
               key={entry.slug}
               variants={SWAP}
               initial={still ? false : 'hidden'}
               animate="shown"
-              exit={wipes ? undefined : 'gone'}
+              exit="gone"
               className={CONTENT}
             >
               <Body entry={entry} />
             </motion.div>
           </AnimatePresence>
         </div>
-        {leaving && <Leaving key={leaving.entry.slug} entry={leaving.entry} from={leaving.from} onDone={left} />}
         {(['top', 'bottom'] as const).map((edge, index) => (
           <div
             key={edge}

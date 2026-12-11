@@ -28,7 +28,6 @@ import {
 } from '@/components/ui/command';
 import { useCurrent } from '@/hooks/use-current';
 import { usePalette } from '@/hooks/use-palette';
-import { PANEL_SWAPS, usePanelSwap } from '@/hooks/use-panel-swap';
 import { catalogue, findEntry } from '@/lib/experiments/catalogue';
 import { byRecent } from '@/lib/experiments/order';
 import { chordKey, platformOf, TOGGLE_KEY } from '@/lib/keys';
@@ -53,7 +52,6 @@ const ELSEWHERE = [
 const hostOf = (href: string) => new URL(href).host;
 
 export function Palette() {
-  const [swap, setSwap] = usePanelSwap();
   const { open, setOpen } = usePalette();
   const router = useRouter();
   const slug = slugOf(usePathname());
@@ -143,14 +141,6 @@ export function Palette() {
               ))}
             </CommandGroup>
           )}
-
-          <CommandGroup heading="Panel transition">
-            {PANEL_SWAPS.map((id) => (
-              <CommandItem key={id} value={`Panel transition ${id}`} data-checked={swap === id} onSelect={run(() => setSwap(id))}>
-                {id === 'wipe' ? 'Wipe' : 'Cascade'}
-              </CommandItem>
-            ))}
-          </CommandGroup>
 
           <CommandGroup heading="Elsewhere">
             {ELSEWHERE.map(({ label, href }) => (
