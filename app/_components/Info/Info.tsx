@@ -91,14 +91,13 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
     <Link
       href={`/${entry.slug}`}
       scroll={false}
+      aria-label={`${next ? 'Next' : 'Previous'}: ${entry.meta.title}`}
       onPointerEnter={() => arrow.current?.startAnimation()}
-      className={`${FOCUS} group flex flex-col gap-1.5 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
+      className={`${FOCUS} flex items-center gap-1 font-mono text-sm tracking-wider text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground ${next ? 'col-start-2 justify-self-end' : 'justify-self-start'}`}
     >
-      <span className="flex items-center gap-0.5 text-xs text-subtle-foreground transition-colors duration-200 group-hover:text-muted-foreground">
-        {next ? 'Next' : <ArrowLeft01Icon ref={arrow} size={14} />}
-        {next ? <ArrowRight01Icon ref={arrow} size={14} /> : 'Previous'}
-      </span>
-      <span className="font-mono text-sm tracking-wider text-foreground uppercase">{entry.meta.title}</span>
+      {!next && <ArrowLeft01Icon ref={arrow} size={16} />}
+      {entry.meta.title}
+      {next && <ArrowRight01Icon ref={arrow} size={16} />}
     </Link>
   );
 }
