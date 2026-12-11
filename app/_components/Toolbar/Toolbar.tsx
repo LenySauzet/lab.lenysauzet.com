@@ -29,7 +29,9 @@ function useGlyph(Icon: AnimatedIcon) {
 function Tip({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipTrigger asChild onFocus={(event) => !event.currentTarget.matches(':focus-visible') && event.preventDefault()}>
+        {children}
+      </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={10} collisionPadding={16}>
         {label}
       </TooltipContent>
