@@ -29,11 +29,13 @@ export function useNavigate() {
       if (useCurrent.getState().drawn === slug) return;
       useCurrent.setState({ heading: slug });
       setTimeout(
-        () =>
+        () => {
+          useCurrent.setState({ sweeping: true });
           sweep(async () => {
             router.push(`/${slug}`, { scroll: false });
             await drawn(slug);
-          }),
+          }).finally(() => useCurrent.setState({ sweeping: false }));
+        },
         SETTLE,
       );
     },

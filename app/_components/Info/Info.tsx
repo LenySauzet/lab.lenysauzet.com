@@ -190,7 +190,7 @@ export function Info({ entry }: { entry: Entry }) {
         ))}
       </div>
       {(newer || older) && (
-        <nav aria-label="More experiments" className="mx-12 grid grid-cols-2 border-t border-border/70 py-6">
+        <nav aria-label="More experiments" className="mx-12 grid grid-cols-2 py-6">
           {newer && <Neighbour entry={newer} direction="previous" />}
           {older && <Neighbour entry={older} direction="next" />}
         </nav>

@@ -5,6 +5,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } 
 
 import { ArrowDownDoubleIcon, type ArrowDownDoubleIconHandle } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
+import { useCurrent } from '@/hooks/use-current';
 import { useIndexShown } from '@/hooks/use-index-shown';
 import { useNavigate } from '@/hooks/use-navigate';
 import { useStored } from '@/hooks/use-stored';
@@ -20,6 +21,7 @@ import { Thumbnail } from './Thumbnail';
 import { useCascade, walkDuration } from './use-cascade';
 
 const SORTS = ['recent', 'collection'] as const;
+const OPEN_DELAY = 120;
 const VEIL_BLUR = 6;
 const VEIL_MARGIN = 160;
 const RAMP = fadeRamp('to right', 0);
@@ -27,6 +29,7 @@ const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 8
 const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: [0.22, 0.61, 0.36, 1] } as const;
 const AT_ONCE = { duration: 0 } as const;
+const PRESENCE = { duration: 0.45, ease: [0.22, 0.61, 0.36, 1] } as const;
 
 const unsubscribed = () => () => {};
 const todayOf = () => new Date().toISOString().slice(0, 10);
@@ -53,11 +56,15 @@ interface IndexRailProps {
 export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const [sort, setSort] = useStored('lab:index-sort', SORTS, 'recent');
   const [shown] = useIndexShown();
+  const present = pinned || shown;
+  const [near, setNear] = useState(false);
   const navigate = useNavigate();
   const [focused, setFocused] = useState(false);
   const [pointed, setPointed] = useState<Entry>();
   const [widest, setWidest] = useState(0);
   const list = useRef<HTMLDivElement>(null);
+  const timer = useRef<number>(undefined);
+  const nav = useRef<HTMLElement>(null);
   const arrows = useRef<ArrowDownDoubleIconHandle>(null);
   const still = Boolean(useReducedMotion());
   const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
@@ -65,7 +72,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const sortable = collectionsIn(catalogue).length > 1;
   const lines = useMemo(() => linesOf(sort, sortable), [sort, sortable]);
   const keys = useMemo(() => [...(sortable ? ['sort'] : []), ...lines.map((line) => line.key)], [lines, sortable]);
-  const opened = pinned || shown || focused;
+  const opened = pinned || (shown && (near || focused));
   const cascade = useCascade(keys, opened, still);
   const sortShown = cascade.get('sort');
 
@@ -95,6 +102,8 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => {
     const away = () => {
+      clearTimeout(timer.current);
+      setNear(false);
       setFocused(false);
       setPointed(undefined);
     };
@@ -102,10 +111,39 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
     return () => window.removeEventListener('blur', away);
   }, []);
 
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(
+    () =>
+      useCurrent.subscribe((state, was) => {
+        if (!was.sweeping || state.sweeping || nav.current?.matches(':hover')) return;
+        clearTimeout(timer.current);
+        setNear(false);
+        setPointed(undefined);
+      }),
+    [],
+  );
+
+  const approach = () => {
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
+  };
+  const leave = () => {
+    if (useCurrent.getState().sweeping) return;
+    clearTimeout(timer.current);
+    setNear(false);
+    setPointed(undefined);
+  };
+
   return (
-    <nav
+    <motion.nav
+      ref={nav}
       aria-label="Experiments"
-      onPointerLeave={() => setPointed(undefined)}
+      inert={!present}
+      initial={false}
+      animate={present ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
+      transition={still ? AT_ONCE : PRESENCE}
+      onPointerLeave={leave}
       onFocus={(event) => event.target.matches(':focus-visible') && setFocused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -114,6 +152,8 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
       className="pointer-events-none absolute inset-y-0 left-0 z-30"
     >
       <div aria-hidden className="absolute inset-y-0 left-0 w-16 backdrop-blur-[3px]" style={{ maskImage: RAMP, WebkitMaskImage: RAMP }} />
+      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-24" />
+
       <motion.div
         aria-hidden
         className="absolute inset-0"
@@ -195,6 +235,6 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
       />
 
       <Thumbnail entry={opened ? pointed : undefined} />
-    </nav>
+    </motion.nav>
   );
 }

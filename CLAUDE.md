@@ -96,7 +96,8 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   drawn (`useCurrent().drawn`), so no ground shows between two scenes. `app/(preview)`
   holds `/<slug>/preview`, the experiment alone. All static (`dynamicParams = false`).
 - **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
-  recording), `IndexRail` (the Index, opened by `IndexToggle` and kept in local storage, its
+  recording), `IndexRail` (the Index, opened by approaching the edge; `IndexToggle` removes it
+  altogether, kept in local storage; its
   thumbnail, the cascade), `Info`, `Toolbar`,
   `Palette` (⌘K or Ctrl+K, cmdk on the blog's design), `Heading`, `Home` (the home scene).
 - **`components/prose/`** and **`components/ui/`** hold what is ported from the blog

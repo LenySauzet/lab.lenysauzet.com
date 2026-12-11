@@ -6,6 +6,7 @@ import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
 import {
   convertToTexture,
   hash,
+  mix,
   mx_fractal_noise_float,
   normalView,
   pass,
@@ -49,6 +50,7 @@ const EDGE_WIDTH = 1.75;
 const MAX_GRAIN = 0.035;
 const MAX_BOKEH = 9;
 const FOCAL_LENGTH = 0.9;
+const SOFTNESS = 0.08;
 const STRIPS = [
   { at: [-6, 0.5, -1.5], size: [0.12, 7, 0.12], tilt: 0.15 },
   { at: [6, 1, -2], size: [0.1, 6, 0.1], tilt: -0.2 },
@@ -61,8 +63,8 @@ interface Staging {
 }
 
 const GROUNDS = {
-  dark: { base: vec3(0.006, 0.006, 0.01), halo: 0.14, surface: undefined, edge: '#ffffff', rim: 0.5, environment: 0.5, bloom: 0.3 },
-  light: { base: vec3(0.86, 0.86, 0.88), halo: 0.1, surface: 1, edge: '#000000', rim: 0.12, environment: 1.8, bloom: 0.04 },
+  dark: { base: vec3(0.006, 0.006, 0.01), halo: 0.14, wash: 0, surface: undefined, edge: '#ffffff', rim: 0.5, environment: 0.5, bloom: 0.3 },
+  light: { base: vec3(0.86, 0.86, 0.88), halo: 0, wash: 0.65, surface: 1, edge: '#000000', rim: 0.12, environment: 1.8, bloom: 0.04 },
 };
 
 export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], light = false }: Staging = {}) =>
@@ -82,7 +84,7 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], ligh
     const drift = mx_fractal_noise_float(vec3(screenUV.mul(1.4), time.mul(0.05)), 3).mul(0.22);
     const reach = screenUV.sub(HALO_CENTRE).mul(vec2(aspect, 1)).length().add(drift);
     const halo = reach.mul(reach).mul(-6).exp();
-    scene.backgroundNode = ground.base.add(tint.mul(halo).mul(glow).mul(ground.halo));
+    scene.backgroundNode = mix(ground.base, tint, halo.mul(glow).mul(ground.wash)).add(tint.mul(halo).mul(glow).mul(ground.halo));
 
     const studio = new Scene();
     const strip = new MeshBasicNodeMaterial({ color: new Color(6, 6, 6) });
@@ -93,7 +95,7 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], ligh
       studio.add(light);
     }
     const pmrem = new PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(studio, 0).texture;
+    const environment = pmrem.fromScene(studio, SOFTNESS).texture;
     scene.environment = environment;
     scene.environmentIntensity = ground.environment;
 
