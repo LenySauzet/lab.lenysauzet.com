@@ -5,8 +5,6 @@
 @custom-variant data-selected (&:where([data-selected='true']));
 
 @theme {
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.05);
-  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.08), 0 1px 3px oklch(0 0 0 / 0.06);
   --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.08);
 }
 
@@ -17,8 +15,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle-foreground: var(--subtle-foreground);
@@ -33,7 +29,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
 }
 
 :root {
@@ -47,7 +42,6 @@
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 var(--base-hue));
   --card: oklch(0.98 0.004 var(--base-hue));
-  --popover: oklch(1 0 0);
   --primary: oklch(0.615 0.168 var(--base-hue));
   --muted-foreground: oklch(0.4047 0.038 var(--base-hue));
   --subtle-foreground: oklch(0.5013 0.047 var(--base-hue));
@@ -60,7 +54,6 @@
   --background: oklch(14.68% 0.01 var(--base-hue));
   --foreground: oklch(93.66% 0.027 var(--base-hue));
   --card: oklch(0.1675 0.011 var(--base-hue));
-  --popover: oklch(0.21 0.006 var(--base-hue));
   --muted-foreground: oklch(77.16% 0.028 var(--base-hue));
   --subtle-foreground: oklch(66.65% 0.04 var(--base-hue));
   --border: oklch(24.84% 0.018 var(--base-hue));
@@ -134,13 +127,13 @@
     0 0 14px var(--ink-halo);
 }
 
-/* The circle sits at the mask's origin, or a growing mask-size drags it off the corner. */
 @keyframes theme-sweep {
   to {
     mask-size: 350vmax;
   }
 }
 
+/* The circle sits at the mask's origin, or a growing mask-size drags it off the corner. */
 ::view-transition-new(root) {
   mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><filter id="b"><feGaussianBlur stdDeviation="2"/></filter></defs><circle cx="0" cy="0" r="18" fill="white" filter="url(%23b)"/></svg>') top left / 0 no-repeat;
   mask-origin: content-box;
@@ -163,9 +156,11 @@
   }
 }
 
-[data-retint],
-[data-retint] * {
-  transition-property: color, background-color, border-color, text-decoration-color;
-  transition-duration: 550ms;
-  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+@layer base {
+  [data-retint],
+  [data-retint] * {
+    transition-property: color, background-color, border-color, text-decoration-color;
+    transition-duration: 550ms;
+    transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
 }

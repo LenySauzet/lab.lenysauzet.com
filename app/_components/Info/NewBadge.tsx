@@ -1,22 +1,24 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 
 import { Badge } from '@/components/ui/badge';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
+import { AT_ONCE } from '@/lib/motion';
 
 const LABEL = 'New';
-const AT_ONCE = { duration: 0, delay: 0 };
+const HOLD = 1;
 
-export function NewBadge({ hold }: { hold: number }) {
-  const still = useReducedMotion();
+export function NewBadge() {
+  const still = usePrefersReducedMotion();
 
   const badge = {
     hidden: { opacity: 0, filter: 'blur(8px)' },
-    visible: { opacity: 1, filter: 'blur(0px)', transition: still ? AT_ONCE : { delay: hold, duration: 0.55 } },
+    visible: { opacity: 1, filter: 'blur(0px)', transition: still ? AT_ONCE : { delay: HOLD, duration: 0.55 } },
   };
   const sweep = {
     hidden: {},
-    visible: { transition: still ? AT_ONCE : { delayChildren: hold, staggerChildren: 0.05 } },
+    visible: { transition: still ? AT_ONCE : { delayChildren: HOLD, staggerChildren: 0.05 } },
   };
   const letter = {
     hidden: { opacity: 0, filter: 'blur(6px)' },

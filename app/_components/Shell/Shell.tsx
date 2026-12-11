@@ -3,18 +3,19 @@
 import { useParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { HOME, useShownEntry } from '@/hooks/use-shown-entry';
-import { useTone } from '@/hooks/use-tone';
+import { HOME } from '@/hooks/use-shown-entry';
+import { useShownTone } from '@/hooks/use-tone';
 import { findEntry } from '@/lib/experiments/catalogue';
 import { trackPointer } from '@/lib/stage/pointer';
 import { cn } from '@/lib/utils';
 
-import { Heading } from '../Heading';
 import { homeNeeds, loadHome } from '../Home/scene';
 import { IndexRail, IndexToggle } from '../IndexRail';
 import { Info } from '../Info';
 import { Scenes, Stage } from '../Stage';
 import { Toolbar } from '../Toolbar';
+
+import { Heading } from './Heading';
 
 const CORNER = 'radial-gradient(ellipse 100% 100% at 0 0, black 20%, transparent 100%)';
 
@@ -22,8 +23,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug?: string }>();
   const entry = slug ? findEntry(slug) : undefined;
   const [info, setInfo] = useState(false);
-  const shown = useShownEntry();
-  const tone = useTone(shown.entry);
+  const tone = useShownTone();
 
   useEffect(() => trackPointer(), []);
 
@@ -46,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside aria-label="About this experiment" inert={!opened} className="flex justify-end overflow-hidden">
         {entry && <Info entry={entry} />}
       </aside>
-      <main data-tone={shown.entry ? tone : 'dark'} className="relative min-w-0 overflow-hidden">
+      <main data-tone={tone} className="relative min-w-0 overflow-hidden">
         <Scenes id={entry?.slug ?? HOME}>
           <Stage
             id={entry?.slug ?? HOME}

@@ -1,0 +1,35 @@
+---
+paths:
+  - "app/_components/IndexRail/**"
+  - "app/_components/Info/**"
+  - "app/_components/Palette/**"
+  - "app/_components/Toolbar/**"
+  - "components/**"
+  - "hooks/**"
+  - "app/globals.css"
+---
+
+# The interface
+
+- **Tokens are the blog's**, cut to what the Lab uses: `--base-hue`, three text tiers,
+  `--primary`, the glass rim. Surfaces (palette, panel, thumbnail, tooltips) follow the
+  page's theme; what sits bare on the scene uses `--ink*` from `[data-tone]`.
+- **Ported, not shared yet.** `components/prose/` (`SectionHeading` without its dotted
+  rule, `Table`) and `components/ui/` (`badge`, `command`, `table` from the blog, `tooltip`
+  from the portfolio): change one in every repo until a shared package replaces them.
+- **Animated icons** in `components/icons/` come from the `@hugeicons-animated` registry
+  (`components.json`), reshaped on arrival: plain components taking `ref`, driven through
+  `useIconAnimation`'s handle, never on mount or hover of their own.
+- **Reduced motion is read live** with `usePrefersReducedMotion`, never Motion's
+  `useReducedMotion`, which reads once at mount. `EASE` and `AT_ONCE` live in
+  `lib/motion.ts`.
+- **A list's fade mask stops any `backdrop-filter` inside it**: a blur under one of its
+  rows cannot see the scene.
+- **The Index** opens by approaching the edge; `IndexToggle` hides it altogether, kept in
+  local storage. Its thumbnail keeps the last frame until the next poster is ready
+  (`thumbnail-layers.ts`).
+- **The panel's content** leaves where it stands and cascades in at the top; `data-retint`
+  eases its colours with the scene's tone, in the base layer so a component's own
+  transition still wins.
+- **Tooltips open on keyboard focus only**, or returning to the tab reopens the last one
+  clicked.

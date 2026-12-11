@@ -13,9 +13,17 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useTheme } from 'next-themes';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { flushSync } from 'react-dom';
+
+import { usePalette } from '@/hooks/use-palette';
+import { useStage } from '@/hooks/use-stage';
+import { catalogue, findEntry } from '@/lib/experiments/catalogue';
+import { byRecent } from '@/lib/experiments/order';
+import { chordKey, platformOf, TOGGLE_KEY } from '@/lib/keys';
+import { sweep } from '@/lib/motion';
+import { previewOf, site, sourceOf } from '@/lib/site';
 
 import {
   Command,
@@ -26,14 +34,6 @@ import {
   CommandInput,
   CommandItem,
 } from '@/components/ui/command';
-import { useCurrent } from '@/hooks/use-current';
-import { usePalette } from '@/hooks/use-palette';
-import { catalogue, findEntry } from '@/lib/experiments/catalogue';
-import { byRecent } from '@/lib/experiments/order';
-import { chordKey, platformOf, TOGGLE_KEY } from '@/lib/keys';
-import { site, sourceOf } from '@/lib/site';
-import { slugOf } from '@/lib/slug';
-import { sweep } from '@/lib/sweep';
 
 import { FadingList } from './FadingList';
 
@@ -49,16 +49,18 @@ const ELSEWHERE = [
   { label: 'Source of the Lab', href: site.repository },
 ] as const;
 
+const EXPERIMENTS = byRecent(catalogue);
+
 const hostOf = (href: string) => new URL(href).host;
 
 export function Palette() {
   const { open, setOpen } = usePalette();
   const router = useRouter();
-  const slug = slugOf(usePathname());
+  const { slug } = useParams<{ slug?: string }>();
+  const previewing = usePathname().endsWith('/preview');
   const current = slug ? findEntry(slug) : undefined;
-  const store = useCurrent((state) => state.store);
+  const store = useStage((state) => state.store);
   const { theme, setTheme, forcedTheme } = useTheme();
-  const experiments = useMemo(() => byRecent(catalogue), []);
 
   useEffect(() => {
     const platform = platformOf(navigator.userAgent);
@@ -94,10 +96,12 @@ export function Palette() {
                 <HugeiconsIcon icon={Link01Icon} />
                 Copy link with its settings
               </CommandItem>
-              <CommandItem onSelect={run(() => router.push(`/${current.slug}/preview${location.search}`))}>
-                <HugeiconsIcon icon={FullScreenIcon} />
-                Open the preview
-              </CommandItem>
+              {!previewing && (
+                <CommandItem onSelect={run(() => router.push(previewOf(current.slug, location.search)))}>
+                  <HugeiconsIcon icon={FullScreenIcon} />
+                  Open the preview
+                </CommandItem>
+              )}
               <CommandItem onSelect={run(() => window.open(sourceOf(current.slug), '_blank', 'noopener'))}>
                 <HugeiconsIcon icon={SourceCodeIcon} />
                 View the source
@@ -113,7 +117,7 @@ export function Palette() {
           )}
 
           <CommandGroup heading="Experiments">
-            {experiments.map((entry) => (
+            {EXPERIMENTS.map((entry) => (
               <CommandItem
                 key={entry.slug}
                 value={`${entry.meta.title} ${entry.meta.collection}`}

@@ -2,7 +2,7 @@ import { defineExperiment } from '@lab/kit';
 
 export default defineExperiment({
   title: 'Dodecahedron',
-  summary: 'A teal dodecahedron turning slowly.',
+  summary: 'A teal dodecahedron in the dark.',
   description:
     'A placeholder specimen: one lit shape on a dark stage, there to exercise the index, the thumbnails and this panel until the first real experiment takes its place.',
   date: '2026-12-01',

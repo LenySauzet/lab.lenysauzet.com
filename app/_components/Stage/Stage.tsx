@@ -3,7 +3,7 @@
 import { createParamStore, type Needs } from '@lab/kit';
 import { useEffect, useRef, useState } from 'react';
 
-import { useCurrent } from '@/hooks/use-current';
+import { useStage } from '@/hooks/use-stage';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import type { Loaded } from '@/lib/experiments/types';
 import { read, write } from '@/lib/stage/address';
@@ -27,7 +27,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
   const still = useRef(reduced);
   const [failure, setFailure] = useState<Shortfall | 'error'>();
   const [shown, setShown] = useState(false);
-  const [fades] = useState(() => useCurrent.getState().drawn === undefined);
+  const [fades] = useState(() => useStage.getState().drawn === undefined);
 
   useEffect(() => {
     still.current = reduced;
@@ -38,14 +38,16 @@ export function Stage({ load, needs, id, media }: StageProps) {
     if (!node) return;
     let cancelled = false;
     let stop: (() => void) | undefined;
+    const wanted = () => useStage.getState().wanted === id;
+    const fail = (reason: Shortfall | 'error') => {
+      setFailure(reason);
+      if (wanted()) useStage.setState({ drawn: id, store: undefined, engine: undefined });
+    };
 
     (async () => {
       const shortfall = await shortfallOf(needs);
       if (cancelled) return;
-      if (shortfall) {
-        setFailure(shortfall);
-        return useCurrent.setState({ drawn: id });
-      }
+      if (shortfall) return fail(shortfall);
 
       const { mount, params } = await load();
       if (cancelled) return;
@@ -57,24 +59,17 @@ export function Stage({ load, needs, id, media }: StageProps) {
         still: () => still.current,
         pointer: lastPointer(),
         onMounted: ({ engine }) => {
-          useCurrent.setState({ store, engine, drawn: id });
+          if (wanted()) useStage.setState({ store, engine, drawn: id });
           setShown(true);
         },
-        onError: () => {
-          setFailure('error');
-          useCurrent.setState({ drawn: id });
-        },
+        onError: () => fail('error'),
       });
       stop = () => {
         halt();
         unwatch();
-        if (useCurrent.getState().store === store) useCurrent.setState({ store: undefined, engine: undefined });
+        if (useStage.getState().store === store) useStage.setState({ store: undefined, engine: undefined });
       };
-    })().catch(() => {
-      if (cancelled) return;
-      setFailure('error');
-      useCurrent.setState({ drawn: id });
-    });
+    })().catch(() => !cancelled && fail('error'));
 
     return () => {
       cancelled = true;

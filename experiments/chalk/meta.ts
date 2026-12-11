@@ -1,4 +1,5 @@
 import { defineExperiment } from '@lab/kit';
+import { paleStage } from '@lab/specimen/stage';
 
 export default defineExperiment({
   title: 'Chalk',
@@ -10,7 +11,7 @@ export default defineExperiment({
   stack: ['three.js', 'TSL'],
   needs: { gpu: 'webgl2', mobile: true },
   controls: 'panel',
-  stage: { tone: 'light' },
+  stage: paleStage,
   credits: [{ label: 'Staging after Luis Bizarro', href: 'https://webgpu.toys/' }],
   draft: true,
 });

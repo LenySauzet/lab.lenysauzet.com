@@ -1,24 +1,29 @@
 'use client';
 
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { animate, motion, useMotionValue, useTransform } from 'motion/react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ArrowDownDoubleIcon, type ArrowDownDoubleIconHandle } from '@/components/icons/arrow-down-double';
+import { ArrowDownDoubleIcon } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
+import type { AnimatedIconHandle } from '@/hooks/use-icon-animation';
 import { useIndexShown } from '@/hooks/use-index-shown';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useStored } from '@/hooks/use-stored';
+import { useToday } from '@/hooks/use-today';
 import { mediaOf } from '@/lib/cdn';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { byCollection, byRecent, collectionsIn, isNew } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
-import { fadeRamp } from '@/lib/fade';
+import { AT_ONCE, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
+import { fadeRamp } from './fade';
 import { CollectionRow, EntryRow, Gap, Title } from './Row';
 import { Thumbnail } from './Thumbnail';
 import { useCascade, walkDuration } from './use-cascade';
 
 const SORTS = ['recent', 'collection'] as const;
+const SORTABLE = collectionsIn(catalogue).length > 1;
 const OPEN_DELAY = 120;
 const VEIL_BLUR = 6;
 const REST_BLUR = 3;
@@ -26,17 +31,13 @@ const VEIL_MARGIN = 160;
 const RAMP = fadeRamp('to right', 0);
 const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 86%, transparent)';
 const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
-const VEIL = { duration: 0.5, ease: [0.22, 0.61, 0.36, 1] } as const;
-const AT_ONCE = { duration: 0 } as const;
-const PRESENCE = { duration: 0.45, ease: [0.22, 0.61, 0.36, 1] } as const;
-
-const unsubscribed = () => () => {};
-const todayOf = () => new Date().toISOString().slice(0, 10);
+const VEIL = { duration: 0.5, ease: EASE } as const;
+const PRESENCE = { duration: 0.45, ease: EASE } as const;
 
 type Line = { key: string; kind: 'collection'; label: string; first: boolean } | { key: string; kind: 'entry'; entry: Entry };
 
-function linesOf(sort: (typeof SORTS)[number], sortable: boolean): Line[] {
-  if (!sortable || sort === 'recent') {
+function linesOf(sort: (typeof SORTS)[number]): Line[] {
+  if (!SORTABLE || sort === 'recent') {
     return byRecent(catalogue).map((entry): Line => ({ key: entry.slug, kind: 'entry', entry }));
   }
   return byCollection(catalogue).flatMap(({ collection, entries }, index): Line[] => [
@@ -60,13 +61,12 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const [widest, setWidest] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const timer = useRef<number>(undefined);
-  const arrows = useRef<ArrowDownDoubleIconHandle>(null);
-  const still = Boolean(useReducedMotion());
-  const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
+  const arrows = useRef<AnimatedIconHandle>(null);
+  const still = usePrefersReducedMotion();
+  const today = useToday();
 
-  const sortable = collectionsIn(catalogue).length > 1;
-  const lines = useMemo(() => linesOf(sort, sortable), [sort, sortable]);
-  const keys = useMemo(() => [...(sortable ? ['sort'] : []), ...lines.map((line) => line.key)], [lines, sortable]);
+  const lines = useMemo(() => linesOf(sort), [sort]);
+  const keys = useMemo(() => [...(SORTABLE ? ['sort'] : []), ...lines.map((line) => line.key)], [lines]);
   const opened = pinned || (shown && (near || focused));
   const cascade = useCascade(keys, opened, still);
   const sortShown = cascade.get('sort');
@@ -89,14 +89,20 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   }, [opened, still, veil, keys.length]);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
+    let cancelled = false;
+    const measure = () => {
       const node = list.current;
-      if (!node) return;
+      if (cancelled || !node) return;
       const left = node.getBoundingClientRect().left;
       const reaches = [...node.querySelectorAll('[data-title]')].map((title) => title.getBoundingClientRect().right - left);
       setWidest(reaches.length ? Math.round(Math.max(...reaches)) : 0);
-    });
-    return () => cancelAnimationFrame(frame);
+    };
+    const frame = requestAnimationFrame(measure);
+    void document.fonts.ready.then(measure);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
   }, [lines]);
 
   useEffect(() => {

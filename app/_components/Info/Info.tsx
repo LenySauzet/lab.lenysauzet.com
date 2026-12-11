@@ -3,21 +3,25 @@
 import { CpuIcon, RefreshIcon, SmartPhone01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
+import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useTheme } from 'next-themes';
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 
-import { ArrowLeft01Icon, type ArrowLeft01IconHandle } from '@/components/icons/arrow-left-01';
-import { ArrowRight01Icon, type ArrowRight01IconHandle } from '@/components/icons/arrow-right-01';
-import { ArrowUpRight01Icon, type ArrowUpRight01IconHandle } from '@/components/icons/arrow-up-right-01';
+import { ArrowLeft01Icon } from '@/components/icons/arrow-left-01';
+import { ArrowRight01Icon } from '@/components/icons/arrow-right-01';
+import { ArrowUpRight01Icon } from '@/components/icons/arrow-up-right-01';
 import { SectionHeading } from '@/components/prose/SectionHeading';
 import { Table } from '@/components/prose/Table';
 import { TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { edgeRamp, useEdgeFade } from '@/hooks/use-edge-fade';
-import { useCurrent } from '@/hooks/use-current';
+import type { AnimatedIconHandle } from '@/hooks/use-icon-animation';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
+import { useStage } from '@/hooks/use-stage';
+import { useToday } from '@/hooks/use-today';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { isNew, neighbours } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
+import { EASE } from '@/lib/motion';
 import { site, sourceOf } from '@/lib/site';
 
 import { NewBadge } from './NewBadge';
@@ -26,10 +30,6 @@ import { ScrambledText } from './ScrambledText';
 const FOCUS = 'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const LINK = 'underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out';
 const SCRAMBLE_DELAY = 0.35;
-const BADGE_HOLD = 1;
-
-const unsubscribed = () => () => {};
-const todayOf = () => new Date().toISOString().slice(0, 10);
 
 const dateOf = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -44,11 +44,11 @@ const RETINT_MS = 600;
 const RETINT_PATIENCE = 3000;
 const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
-const SHIFT = { duration: 0.35, ease: [0.22, 0.61, 0.36, 1] } as const;
+const SHIFT = { duration: 0.35, ease: EASE } as const;
 
 const ITEM: Variants = {
   hidden: { opacity: 0, y: 12, filter: 'blur(8px)' },
-  shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: [0.22, 0.61, 0.36, 1] } },
+  shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: EASE } },
 };
 
 function Section({ label, children }: { label: string; children: ReactNode }) {
@@ -75,7 +75,7 @@ function Detail({ icon, label, children }: { icon: IconSvgElement; label: string
 }
 
 function OutLink({ href, children }: { href: string; children: ReactNode }) {
-  const arrow = useRef<ArrowUpRight01IconHandle>(null);
+  const arrow = useRef<AnimatedIconHandle>(null);
   return (
     <a
       href={href}
@@ -91,8 +91,8 @@ function OutLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' | 'next' }) {
-  const arrow = useRef<ArrowLeft01IconHandle & ArrowRight01IconHandle>(null);
-  const still = useReducedMotion();
+  const arrow = useRef<AnimatedIconHandle>(null);
+  const still = usePrefersReducedMotion();
   const next = direction === 'next';
   return (
     <Link
@@ -123,8 +123,8 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
 }
 
 function Body({ entry }: { entry: Entry }) {
-  const engine = useCurrent((state) => state.engine);
-  const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
+  const engine = useStage((state) => state.engine);
+  const today = useToday();
   const { meta } = entry;
   const links = [
     meta.links?.post && { label: 'Read the article', href: `${site.blog}/posts/${meta.links.post}` },
@@ -140,7 +140,7 @@ function Body({ entry }: { entry: Entry }) {
           <time dateTime={meta.date} className="font-mono text-sm text-subtle-foreground uppercase">
             <ScrambledText delay={SCRAMBLE_DELAY}>{`${dateOf(meta.date)} · ${meta.collection}`}</ScrambledText>
           </time>
-          {today && isNew(meta.date, today) && <NewBadge hold={BADGE_HOLD} />}
+          {today && isNew(meta.date, today) && <NewBadge />}
         </div>
         <p className="text-lg leading-relaxed text-muted-foreground">{meta.description}</p>
       </motion.header>
@@ -207,11 +207,18 @@ function Body({ entry }: { entry: Entry }) {
 
 export function Info({ entry }: { entry: Entry }) {
   const { watch, blur } = useEdgeFade();
-  const still = useReducedMotion();
+  const still = usePrefersReducedMotion();
   const scroller = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const { resolvedTheme } = useTheme();
   const shownSlug = useRef(entry.slug);
+  const watchScroller = useCallback(
+    (node: HTMLDivElement | null) => {
+      scroller.current = node;
+      return watch(node);
+    },
+    [watch],
+  );
 
   useEffect(() => {
     const node = panel.current;
@@ -234,20 +241,14 @@ export function Info({ entry }: { entry: Entry }) {
   return (
     <article ref={panel} className="flex h-full w-(--info-width) shrink-0 flex-col border-r bg-background">
       <div className="relative min-h-0 flex-1">
-        <div
-          ref={(node) => {
-            scroller.current = node;
-            return watch(node);
-          }}
-          className="h-full overflow-y-auto [scrollbar-width:none]"
-        >
+        <div ref={watchScroller} className="h-full overflow-y-auto [scrollbar-width:none]">
           <AnimatePresence mode="wait" initial={false} onExitComplete={() => scroller.current?.scrollTo({ top: 0 })}>
             <motion.div
               key={entry.slug}
               variants={SWAP}
               initial={still ? false : 'hidden'}
               animate="shown"
-              exit="gone"
+              exit={still ? undefined : 'gone'}
               className={CONTENT}
             >
               <Body entry={entry} />

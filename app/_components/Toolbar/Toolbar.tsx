@@ -1,19 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, type ComponentType, type ReactNode, type RefAttributes } from 'react';
+import { useRouter } from 'next/navigation';
+import { useRef, type ComponentType, type ReactNode } from 'react';
 
 import { CommandIcon } from '@/components/icons/command';
 import { FullScreenIcon } from '@/components/icons/full-screen';
 import { GithubIcon } from '@/components/icons/github';
 import { InformationCircleIcon } from '@/components/icons/information-circle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import type { AnimatedIconHandle, AnimatedIconProps } from '@/hooks/use-icon-animation';
 import { usePalette } from '@/hooks/use-palette';
 import { keyLabel, modifierLabel, platformOf, TOGGLE_KEY } from '@/lib/keys';
-import { site, sourceOf } from '@/lib/site';
-import type { AnimatedIconHandle } from '@/lib/use-icon-animation';
+import { previewOf, site, sourceOf } from '@/lib/site';
 
-type AnimatedIcon = ComponentType<{ size?: number } & RefAttributes<AnimatedIconHandle>>;
+type AnimatedIcon = ComponentType<AnimatedIconProps>;
 
 const BUTTON =
   'grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-[scale,background-color,color] duration-150 ease-out hover:bg-foreground/8 hover:text-foreground active:scale-95 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground/10 aria-pressed:text-foreground motion-reduce:transition-none motion-reduce:active:scale-100';
@@ -56,6 +57,7 @@ interface ToolbarProps {
 
 export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
   const openPalette = usePalette((state) => state.setOpen);
+  const router = useRouter();
   const about = useGlyph(InformationCircleIcon);
   const preview = useGlyph(FullScreenIcon);
   const source = useGlyph(GithubIcon);
@@ -79,7 +81,19 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
       )}
       {slug && (
         <Tip label="Preview">
-          <Link href={`/${slug}/preview`} aria-label="Open the preview" onPointerEnter={preview.play} className={BUTTON}>
+          <Link
+            href={previewOf(slug)}
+            aria-label="Open the preview"
+            onPointerEnter={preview.play}
+            onClick={(event) => {
+              event.currentTarget.href = previewOf(slug, location.search);
+            }}
+            onNavigate={(event) => {
+              event.preventDefault();
+              router.push(previewOf(slug, location.search));
+            }}
+            className={BUTTON}
+          >
             {preview.glyph}
           </Link>
         </Tip>

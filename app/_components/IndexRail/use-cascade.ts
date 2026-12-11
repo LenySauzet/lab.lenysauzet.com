@@ -3,10 +3,11 @@
 import { animate, motionValue, useMotionValue, useMotionValueEvent, type MotionValue } from 'motion/react';
 import { useEffect, useMemo, useRef } from 'react';
 
+import { AT_ONCE, EASE } from '@/lib/motion';
+
 const BEAT = 0.0375;
 const WALK = 0.22;
-const FADE = { duration: 0.3, ease: [0.22, 0.61, 0.36, 1] } as const;
-const AT_ONCE = { duration: 0 } as const;
+const FADE = { duration: 0.3, ease: EASE } as const;
 
 const beatOf = (count: number) => Math.min(BEAT, WALK / Math.max(1, count - 1));
 

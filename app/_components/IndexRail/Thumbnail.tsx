@@ -1,22 +1,21 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { mediaOf } from '@/lib/cdn';
 import type { Entry } from '@/lib/experiments/types';
+import { AT_ONCE } from '@/lib/motion';
+import { lastPointer } from '@/lib/stage/pointer';
 import { cn } from '@/lib/utils';
+
+import { pointAt, readyAt, type Layer } from './thumbnail-layers';
 
 const OFFSET = { x: 24, y: 24 };
 const FOLLOW = 90;
 const FADE = { duration: 0.18, ease: 'easeOut' } as const;
-const AT_ONCE = { duration: 0 } as const;
-
-interface Layer {
-  entry: Entry;
-  ready: boolean;
-}
 
 function Frame({
   entry,
@@ -76,37 +75,23 @@ function Frame({
 
 export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
   const node = useRef<HTMLDivElement>(null);
-  const still = Boolean(useReducedMotion());
+  const still = usePrefersReducedMotion();
   const [played, setPlayed] = useState<ReadonlySet<string>>(new Set());
-  const [layers, setLayers] = useState<Layer[]>([]);
+  const [layers, setLayers] = useState<Layer<Entry>[]>([]);
   const shown = Boolean(pointed);
-  const top = layers.at(-1);
-  if (pointed && pointed !== top?.entry) {
-    const kept = layers.find((layer) => layer.entry === pointed)?.ready ?? false;
-    const behind = layers.filter((layer) => layer.ready && layer.entry !== pointed).slice(-1);
-    setLayers([...behind, { entry: pointed, ready: kept }]);
-  }
-
-  const pointer = useRef<{ x: number; y: number }>(undefined);
-
-  useEffect(() => {
-    const follow = (event: PointerEvent) => {
-      pointer.current = { x: event.clientX, y: event.clientY };
-    };
-    window.addEventListener('pointermove', follow);
-    return () => window.removeEventListener('pointermove', follow);
-  }, []);
+  const next = pointAt(layers, pointed);
+  if (next !== layers) setLayers(next);
 
   const visible = layers.length > 0;
 
   useEffect(() => {
     if (!visible) return;
-    let at = pointer.current;
+    let at = lastPointer();
     let last = performance.now();
     let frame = 0;
 
     const draw = (now: number) => {
-      const target = pointer.current;
+      const target = lastPointer();
       const step = 1 - Math.exp(-FOLLOW * Math.min(0.1, (now - last) / 1000));
       last = now;
       if (target && node.current) {
@@ -118,12 +103,6 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
     draw(last);
     return () => cancelAnimationFrame(frame);
   }, [visible, still]);
-
-  const ready = (entry: Entry) =>
-    setLayers((all) => {
-      const at = all.findIndex((layer) => layer.entry === entry);
-      return at === -1 ? all : [...all.slice(at, at + 1).map((layer) => ({ ...layer, ready: true })), ...all.slice(at + 1)];
-    });
 
   return (
     <motion.div
@@ -140,7 +119,7 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
           <Frame
             entry={layer.entry}
             played={played.has(layer.entry.slug)}
-            onReady={() => ready(layer.entry)}
+            onReady={() => setLayers((all) => readyAt(all, layer.entry))}
             onPlayed={() => setPlayed((seen) => (seen.has(layer.entry.slug) ? seen : new Set(seen).add(layer.entry.slug)))}
           />
         </div>

@@ -6,7 +6,8 @@
   "exports": {
     "./params": "./src/params.ts",
     "./scene": "./src/scene.ts",
-    "./shapes": "./src/shapes.ts"
+    "./shapes": "./src/shapes.ts",
+    "./stage": "./src/stage.ts"
   },
   "dependencies": {
     "@lab/kit": "workspace:*",

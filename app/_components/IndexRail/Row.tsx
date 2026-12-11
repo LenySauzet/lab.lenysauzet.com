@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 const BLUR = 6;
 const EASE = 'transition-[width,background-color,color,translate] duration-300 ease-out motion-reduce:transition-none';
 
-export const TITLE =
+const TITLE =
   'font-mono text-[0.6875rem] tracking-wider whitespace-nowrap uppercase [text-shadow:0_0_5px_var(--ink-halo),0_0_10px_var(--ink-halo),0_0_18px_var(--ink-halo)]';
 
 export function Title({ shown, children, className }: { shown: MotionValue<number>; children: ReactNode; className?: string }) {
@@ -22,7 +22,7 @@ export function Title({ shown, children, className }: { shown: MotionValue<numbe
   );
 }
 
-export function Tick({ className }: { className?: string }) {
+function Tick({ className }: { className?: string }) {
   return <span aria-hidden className={cn('h-px w-3 shrink-0 bg-ink-faint', EASE, className)} />;
 }
 

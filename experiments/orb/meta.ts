@@ -2,7 +2,7 @@ import { defineExperiment } from '@lab/kit';
 
 export default defineExperiment({
   title: 'Orb',
-  summary: 'An amber sphere with a clear coat.',
+  summary: 'An amber sphere in a soft halo.',
   description:
     'A placeholder specimen: one lit shape on a dark stage, there to exercise the index, the thumbnails and this panel until the first real experiment takes its place.',
   date: '2026-10-14',

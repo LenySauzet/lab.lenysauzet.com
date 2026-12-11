@@ -1,6 +1,6 @@
 import { catalogue } from '@/lib/experiments/catalogue';
-
 import { entryOrNotFound, metadataOf } from '@/lib/experiments/metadata';
+
 import { Preview } from './Preview';
 
 export const dynamicParams = false;

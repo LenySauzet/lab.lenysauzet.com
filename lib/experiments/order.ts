@@ -4,15 +4,12 @@ import type { Entry } from './types';
 
 const DAY = 86_400_000;
 
-export const NEW_FOR_DAYS = 30;
+const NEW_FOR_DAYS = 30;
 
-export const published = (entries: readonly Entry[], drafts: boolean) =>
-  entries.filter((entry) => drafts || !entry.meta.draft);
+export const published = (entries: readonly Entry[], drafts: boolean) => entries.filter((entry) => drafts || !entry.meta.draft);
 
 export const byRecent = (entries: readonly Entry[]) =>
-  [...entries].sort(
-    (a, b) => b.meta.date.localeCompare(a.meta.date) || a.meta.title.localeCompare(b.meta.title),
-  );
+  [...entries].sort((a, b) => b.meta.date.localeCompare(a.meta.date) || a.meta.title.localeCompare(b.meta.title));
 
 export const byCollection = (entries: readonly Entry[]) =>
   COLLECTIONS.map((collection) => ({

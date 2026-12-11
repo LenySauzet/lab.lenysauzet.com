@@ -2,7 +2,7 @@ import { defineExperiment } from '@lab/kit';
 
 export default defineExperiment({
   title: 'Jade',
-  summary: 'A jade cube with a clear coat.',
+  summary: 'A jade cube, edges drawn in its tint.',
   description:
     'A placeholder specimen: one lit shape on a dark stage, there to exercise the index, the thumbnails and this panel until the first real experiment takes its place.',
   date: '2026-08-04',

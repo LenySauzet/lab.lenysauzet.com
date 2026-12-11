@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { isSlug, registrySource } from './registry-source';
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXPERIMENTS = join(ROOT, 'experiments');
 const OUT = join(ROOT, 'lib/experiments/registry.generated.ts');
@@ -17,8 +19,10 @@ const slugs = existsSync(EXPERIMENTS)
   : [];
 
 for (const slug of slugs) {
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`experiments/${slug}: a slug is kebab-case`);
-  const manifest = JSON.parse(readFileSync(join(EXPERIMENTS, slug, 'package.json'), 'utf8'));
+  if (!isSlug(slug)) throw new Error(`experiments/${slug}: a slug is kebab-case and starts with a letter`);
+  const path = join(EXPERIMENTS, slug, 'package.json');
+  if (!existsSync(path)) throw new Error(`experiments/${slug}: package.json is missing`);
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
   if (manifest.name !== `@lab/${slug}`) throw new Error(`experiments/${slug}: package name must be @lab/${slug}`);
   if (!linked[`@lab/${slug}`]) throw new Error(`experiments/${slug}: run \`bun add '@lab/${slug}@workspace:*'\``);
   for (const entry of ENTRIES) {
@@ -26,20 +30,4 @@ for (const slug of slugs) {
   }
 }
 
-const identifier = (slug: string) => slug.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
-
-const source = [
-  "import { loaded, type Entry } from './types';",
-  '',
-  ...slugs.map((slug) => `import ${identifier(slug)} from '@lab/${slug}/meta';`),
-  '',
-  'export const registry: readonly Entry[] = [',
-  ...slugs.map(
-    (slug) =>
-      `  { slug: '${slug}', meta: ${identifier(slug)}, load: async () => loaded((await import('@lab/${slug}/experiment')).default, (await import('@lab/${slug}/params')).params) },`,
-  ),
-  '];',
-  '',
-].join('\n');
-
-writeFileSync(OUT, source);
+writeFileSync(OUT, registrySource(slugs));

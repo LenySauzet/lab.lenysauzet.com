@@ -39,7 +39,12 @@ describe('run', () => {
   it('advances time by the frame delta, capped so a resumed tab does not jump', async () => {
     const frame = vi.fn();
     const { clock, step } = manualClock();
-    const stop = run(() => ({ frame }), { canvas: canvasOf(10, 10), params: createParamStore(params), still: () => false, clock });
+    const stop = run(() => ({ frame }), {
+      canvas: canvasOf(10, 10),
+      params: createParamStore(params),
+      still: () => false,
+      clock,
+    });
     await settle();
     step(1000);
     step(1016);
@@ -78,10 +83,12 @@ describe('run', () => {
       },
     );
     const { clock, step } = manualClock();
-    const stop = run(
-      () => ({ resize: () => calls.push('resize'), frame: () => calls.push('frame') }),
-      { canvas: canvasOf(10, 10), params: createParamStore(params), still: () => true, clock },
-    );
+    const stop = run(() => ({ resize: () => calls.push('resize'), frame: () => calls.push('frame') }), {
+      canvas: canvasOf(10, 10),
+      params: createParamStore(params),
+      still: () => true,
+      clock,
+    });
     await settle();
     step(0);
     observed([], {} as ResizeObserver);
@@ -93,6 +100,24 @@ describe('run', () => {
     expect(calls).toEqual(['frame', 'resize', 'frame']);
     stop();
     vi.unstubAllGlobals();
+  });
+
+  it('stops drawing and disposes once stopped', async () => {
+    const frame = vi.fn();
+    const dispose = vi.fn();
+    const { clock, step } = manualClock();
+    const stop = run(() => ({ frame, dispose }), {
+      canvas: canvasOf(10, 10),
+      params: createParamStore(params),
+      still: () => false,
+      clock,
+    });
+    await settle();
+    step(0);
+    stop();
+    step(16);
+    expect(frame).toHaveBeenCalledTimes(1);
+    expect(dispose).toHaveBeenCalledTimes(1);
   });
 
   it('disposes once stopped, even when the mount resolves after the stop', async () => {
@@ -113,7 +138,12 @@ describe('run', () => {
 
   it('never mounts once stopped before the mount began', async () => {
     const mount = vi.fn(() => ({}));
-    const stop = run(mount, { canvas: canvasOf(10, 10), params: createParamStore(params), still: () => false, clock: manualClock().clock });
+    const stop = run(mount, {
+      canvas: canvasOf(10, 10),
+      params: createParamStore(params),
+      still: () => false,
+      clock: manualClock().clock,
+    });
     stop();
     await settle();
     expect(mount).not.toHaveBeenCalled();

@@ -41,13 +41,11 @@ describe('byRecent', () => {
 
 describe('byCollection', () => {
   it('groups in the order the Lab lists collections and skips empty ones', () => {
-    expect(byCollection([boids, nebula, halftone]).map((g) => g.collection)).toEqual([
-      'shaders',
-      'particles',
-      'simulation',
-    ]);
+    expect(byCollection([boids, nebula, halftone]).map((g) => g.collection)).toEqual(['shaders', 'particles', 'simulation']);
   });
+});
 
+describe('collectionsIn', () => {
   it('counts the distinct collections', () => {
     expect(collectionsIn([nebula, halftone, entry('x', { collection: 'shaders' })])).toEqual(['particles', 'shaders']);
   });
@@ -62,6 +60,11 @@ describe('neighbours', () => {
   it('wraps around at either end', () => {
     expect(neighbours([boids, nebula, halftone], 'halftone').newer?.slug).toBe('boids');
     expect(neighbours([boids, nebula, halftone], 'boids').older?.slug).toBe('halftone');
+  });
+
+  it('offers the other one both ways when there are two', () => {
+    const { newer, older } = neighbours([boids, nebula], 'nebula');
+    expect([newer?.slug, older?.slug]).toEqual(['boids', 'boids']);
   });
 
   it('has nothing for a lone or an unknown slug', () => {

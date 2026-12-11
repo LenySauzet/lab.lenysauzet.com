@@ -14,10 +14,9 @@ const scramble = (text: string) =>
 interface ScrambledTextProps {
   children: string;
   delay?: number;
-  className?: string;
 }
 
-export function ScrambledText({ children, delay = 0, className }: ScrambledTextProps) {
+export function ScrambledText({ children, delay = 0 }: ScrambledTextProps) {
   const still = usePrefersReducedMotion();
   const [settled, setSettled] = useState(-1);
 
@@ -41,17 +40,17 @@ export function ScrambledText({ children, delay = 0, className }: ScrambledTextP
   const done = still || settled >= children.length;
 
   return (
-    <span className={className}>
+    <>
       <span className="sr-only">{children}</span>
       <span aria-hidden className="relative inline-block">
         <span className="invisible">{children}</span>
-        <span suppressHydrationWarning className="absolute inset-0 whitespace-nowrap">
+        <span className="absolute inset-0 whitespace-nowrap">
           {done ? children : settled < 0 ? '' : children.slice(0, settled)}
           {!done && settled >= 0 && (
             <span className="text-foreground">{scramble(children.slice(settled, settled + WINDOW))}</span>
           )}
         </span>
       </span>
-    </span>
+    </>
   );
 }

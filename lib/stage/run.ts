@@ -1,6 +1,6 @@
 import type { Mount, Mounted, ParamStore, Pointer, Size } from '@lab/kit';
 
-export const MAX_DPR = 2;
+const MAX_DPR = 2;
 const MAX_DELTA = 0.1;
 const SETTLE = 120;
 

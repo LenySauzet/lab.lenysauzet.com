@@ -7,4 +7,6 @@ export const site = {
   repository: 'https://github.com/LenySauzet/lab.lenysauzet.com',
 } as const;
 
+export const previewOf = (slug: string, search = '') => `/${slug}/preview${search}`;
+
 export const sourceOf = (slug: string) => `${site.repository}/tree/main/experiments/${slug}`;

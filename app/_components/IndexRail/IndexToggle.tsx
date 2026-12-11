@@ -2,15 +2,16 @@
 
 import { LayoutLeftIcon, PanelLeftDashedIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 
 import { useIndexShown } from '@/hooks/use-index-shown';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 
 const SWAP = { duration: 0.18, ease: 'easeOut' } as const;
 
 export function IndexToggle() {
   const [shown, setShown] = useIndexShown();
-  const still = useReducedMotion();
+  const still = usePrefersReducedMotion();
   return (
     <button
       type="button"
