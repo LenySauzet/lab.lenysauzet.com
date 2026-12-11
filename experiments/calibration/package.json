@@ -1,0 +1,13 @@
+{
+  "name": "@lab/calibration",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./meta": "./meta.ts",
+    "./params": "./params.ts",
+    "./experiment": "./experiment.ts"
+  },
+  "dependencies": {
+    "@lab/kit": "workspace:*"
+  }
+}

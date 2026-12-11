@@ -53,8 +53,7 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
 |---|---|
 | `meta.ts` | `defineExperiment`: title, summary, description, date, collection, stack, `needs` (gpu, mobile, pointer, audio), `controls`, `stage.tone`, links, credits, `draft` |
 | `params.ts` | `defineParams`: `slider`, `color`, `select`, `toggle`, `vector2`, `button`, `group`, and presets |
-| `experiment.ts` | `defineMount`: renders into a canvas, returns `frame`, `resize`, `dispose` |
-| `Experiment.tsx` | Or a React component, for React Three Fiber and interface pieces |
+| `experiment.ts` | `defineMount`: renders into a canvas, returns `frame`, `resize`, `dispose` and the `engine` it runs on |
 
 - **Param keys are unique across groups**: values are one flat object, and the URL writes
   them by name.
@@ -67,6 +66,38 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   without rendering React.
 - **`stage.tone`** decides whether the controls drawn straight on the scene are light or
   dark: fixed, `'theme'`, or read from the values when a param changes the background.
+  `'theme'` is resolved in CSS (`[data-tone]` in `globals.css`), never in React: the theme
+  is only known in the browser, and a server-rendered attribute is not corrected on
+  hydration.
+
+### Adding an experiment
+
+1. `experiments/<slug>/` with a `package.json` named `@lab/<slug>`, exporting `./meta`,
+   `./params` and `./experiment`, depending on `@lab/kit` and whatever it renders with.
+2. `bun add '@lab/<slug>@workspace:*'` at the root, or Bun does not link it.
+3. `scripts/registry.ts` finds it before dev, build, type-check and test, checks the
+   three steps above, and writes `lib/experiments/registry.generated.ts` (gitignored):
+   metadata eagerly, the experiment and its params as lazy chunks.
+
+`draft: true` keeps it out of production; previews and local runs show it.
+
+### The site
+
+- **`/`** is the shell with the Index open; **`/<slug>`** the experiment with the Index,
+  the toolbar and the info panel; **`/<slug>/preview`** the experiment alone. Both are
+  static (`dynamicParams = false`).
+- **`app/_components/`**: `Shell` (the page), `Stage` (canvas, capability check,
+  fallback to the recording), `IndexRail` (the Index and its hover thumbnail), `Info`,
+  `Toolbar`, `Palette` (⌘K or Ctrl+K, cmdk on the blog's design).
+- **`lib/stage/run.ts`** owns the loop: device pixels capped at 2, a delta capped so a
+  resumed tab does not jump, time held under reduced motion with a redraw only when a
+  value changes, and a mount that never outlives its page.
+- **Media** for an experiment lives on the CDN at `lab/<slug>/poster.jpg` and
+  `preview.mp4` (`lib/cdn.ts`): the Index's thumbnail and the fallback when a browser
+  cannot run it.
+- **Tokens** are the blog's, cut to what the Lab uses: `--base-hue`, three text tiers,
+  `--primary`, the glass rim. Surfaces (palette, info, thumbnail) follow the visitor's
+  theme; what sits bare on the scene uses `--ink*` from `[data-tone]`.
 
 ## Testing
 

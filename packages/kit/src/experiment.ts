@@ -53,12 +53,8 @@ export function defineExperiment<V extends AnyValues = AnyValues>(
   return meta;
 }
 
-export function toneOf<V extends AnyValues>(
-  meta: ExperimentMeta<V>,
-  values: V,
-  theme: Tone,
-): Tone {
+export function toneOf<V extends AnyValues>(meta: ExperimentMeta<V>, values?: V): Tone | 'theme' {
   const { tone } = meta.stage;
-  if (tone === 'theme') return theme;
-  return typeof tone === 'function' ? tone(values) : tone;
+  if (typeof tone !== 'function') return tone;
+  return values ? tone(values) : 'theme';
 }

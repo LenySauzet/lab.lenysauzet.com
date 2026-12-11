@@ -20,6 +20,7 @@ export interface MountContext<S extends Schema = Schema> {
 }
 
 export interface Mounted {
+  engine?: string;
   frame?(frame: Frame): void;
   resize?(size: Size): void;
   dispose?(): void;

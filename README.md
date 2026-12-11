@@ -16,9 +16,11 @@ bun dev
 ## Layout
 
 ```
-app/              the site
+app/              the site: the shell, the stage, the Index, the info panel, the palette
+lib/              the catalogue, the render loop, the address bar
 packages/kit/     what every experiment is written against: meta, params, the store, mount
 experiments/      one workspace package per experiment, with its own dependencies
+scripts/          the registry, generated from experiments/ before every run
 ```
 
 ## License
