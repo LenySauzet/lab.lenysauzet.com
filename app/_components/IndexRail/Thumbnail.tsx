@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { mediaOf } from '@/lib/cdn';
 import type { Entry } from '@/lib/experiments/types';
+import { cn } from '@/lib/utils';
 
 const OFFSET = { x: 14, y: 14 };
 const FOLLOW = 14;
@@ -15,6 +16,7 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
   const node = useRef<HTMLDivElement>(null);
   const still = Boolean(useReducedMotion());
   const [missing, setMissing] = useState<string>();
+  const [played, setPlayed] = useState<ReadonlySet<string>>(new Set());
   const [entry, setEntry] = useState(pointed);
   const shown = Boolean(pointed);
   if (pointed && pointed !== entry) setEntry(pointed);
@@ -29,8 +31,10 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
     return () => window.removeEventListener('pointermove', follow);
   }, []);
 
+  const visible = Boolean(entry);
+
   useEffect(() => {
-    if (!shown) return;
+    if (!visible) return;
     let at = pointer.current;
     let last = performance.now();
     let frame = 0;
@@ -47,7 +51,7 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
     };
     draw(last);
     return () => cancelAnimationFrame(frame);
-  }, [shown, still]);
+  }, [visible, still]);
 
   const media = entry && mediaOf(entry.slug);
 
@@ -71,7 +75,11 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
           loop
           playsInline
           onError={() => setMissing(entry.slug)}
-          className="size-full object-cover"
+          onLoadedData={() => setPlayed((seen) => new Set(seen).add(entry.slug))}
+          className={cn(
+            'size-full object-cover transition-[filter,scale] duration-500 ease-out motion-reduce:transition-none',
+            !played.has(entry.slug) && 'scale-105 blur-md',
+          )}
         />
       )}
       {entry && missing === entry.slug && (

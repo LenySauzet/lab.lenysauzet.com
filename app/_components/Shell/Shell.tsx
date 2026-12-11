@@ -4,7 +4,9 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { useTone } from '@/hooks/use-tone';
-import { findEntry } from '@/lib/experiments/catalogue';
+import { catalogue, findEntry } from '@/lib/experiments/catalogue';
+import { byRecent } from '@/lib/experiments/order';
+import { trackPointer } from '@/lib/stage/pointer';
 import { cn } from '@/lib/utils';
 
 import { Heading } from '../Heading';
@@ -13,12 +15,21 @@ import { IndexRail } from '../IndexRail';
 import { Info } from '../Info';
 import { Stage } from '../Stage';
 import { Toolbar } from '../Toolbar';
+import { Wipe, type Direction } from '../Wipe';
+
+const HOME = 'home';
+const ORDER = byRecent(catalogue).map((entry) => entry.slug);
+const directionOf = (from: string, to: string): Direction => (ORDER.indexOf(to) > ORDER.indexOf(from) ? 'up' : 'down');
 
 export function Shell({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug?: string }>();
   const entry = slug ? findEntry(slug) : undefined;
   const tone = useTone(entry);
   const [info, setInfo] = useState(false);
+  const [ready, setReady] = useState<string>();
+  const shown = entry?.slug ?? HOME;
+
+  useEffect(() => trackPointer(), []);
 
   useEffect(() => {
     if (!info) return;
@@ -37,14 +48,22 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
     >
       <aside aria-label="About this experiment" inert={!opened} className="flex justify-end overflow-hidden">
-        {entry && <Info entry={entry} />}
+        {entry && (
+          <Wipe id={entry.slug} directionOf={directionOf} className="h-full w-(--info-width) shrink-0">
+            <Info entry={entry} />
+          </Wipe>
+        )}
       </aside>
       <main data-tone={entry ? tone : 'dark'} className="relative min-w-0 overflow-hidden">
-        {entry ? (
-          <Stage key={entry.slug} load={entry.load} needs={entry.meta.needs} media={entry.slug} />
-        ) : (
-          <Stage key="home" load={loadHome} needs={homeNeeds} />
-        )}
+        <Wipe id={shown} directionOf={directionOf} held={ready !== shown} className="absolute inset-0">
+          <Stage
+            load={entry?.load ?? loadHome}
+            needs={entry?.meta.needs ?? homeNeeds}
+            media={entry?.slug}
+            fade={ready === undefined}
+            onReady={() => setReady(shown)}
+          />
+        </Wipe>
         {entry && <Heading meta={entry.meta} />}
         {children}
         <IndexRail current={slug} pinned={!entry} />

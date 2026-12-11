@@ -1,7 +1,8 @@
-import type { Mount, Mounted, ParamStore, Size } from '@lab/kit';
+import type { Mount, Mounted, ParamStore, Pointer, Size } from '@lab/kit';
 
 export const MAX_DPR = 2;
 const MAX_DELTA = 0.1;
+const SETTLE = 120;
 
 export interface Clock {
   request: (callback: (now: number) => void) => number;
@@ -14,6 +15,7 @@ export interface RunOptions {
   still: () => boolean;
   onMounted?: (mounted: Mounted) => void;
   onError?: (error: unknown) => void;
+  pointer?: Pointer;
   clock?: Clock;
 }
 
@@ -31,7 +33,7 @@ export function measure(canvas: HTMLCanvasElement, ratio: number): Size {
   return { width, height, dpr };
 }
 
-export function run(mount: Mount, { canvas, params, still, onMounted, onError, clock = browserClock }: RunOptions) {
+export function run(mount: Mount, { canvas, params, still, pointer, onMounted, onError, clock = browserClock }: RunOptions) {
   const controller = new AbortController();
   let mounted: Mounted | undefined;
   let handle: number | undefined;
@@ -39,6 +41,7 @@ export function run(mount: Mount, { canvas, params, still, onMounted, onError, c
   let time = 0;
   let dirty = true;
   let resizing = false;
+  let settlesAt: number | undefined;
 
   const unsubscribe = params.subscribe(() => {
     dirty = true;
@@ -47,8 +50,10 @@ export function run(mount: Mount, { canvas, params, still, onMounted, onError, c
   const tick = (now: number) => {
     const delta = last === undefined ? 0 : Math.min(MAX_DELTA, (now - last) / 1000);
     last = now;
-    if (resizing) {
+    if (resizing && settlesAt === undefined) settlesAt = now + SETTLE;
+    if (resizing && settlesAt !== undefined && now >= settlesAt) {
       resizing = false;
+      settlesAt = undefined;
       mounted?.resize?.(measure(canvas, devicePixelRatio));
       dirty = true;
     }
@@ -63,13 +68,14 @@ export function run(mount: Mount, { canvas, params, still, onMounted, onError, c
 
   const resized = new ResizeObserver(() => {
     resizing = true;
+    settlesAt = undefined;
   });
 
   Promise.resolve()
     .then(() =>
       controller.signal.aborted
         ? undefined
-        : mount({ canvas, size: measure(canvas, devicePixelRatio), params, signal: controller.signal }),
+        : mount({ canvas, size: measure(canvas, devicePixelRatio), params, pointer, signal: controller.signal }),
     )
     .then((result) => {
       if (!result) return;

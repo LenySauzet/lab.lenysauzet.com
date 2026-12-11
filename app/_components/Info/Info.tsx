@@ -2,10 +2,11 @@
 
 import { ArrowUpRight01Icon, CpuIcon, RefreshIcon, SmartPhone01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useRef, useSyncExternalStore, type ReactNode } from 'react';
 
+import { ArrowLeft01Icon, type ArrowLeft01IconHandle } from '@/components/icons/arrow-left-01';
+import { ArrowRight01Icon, type ArrowRight01IconHandle } from '@/components/icons/arrow-right-01';
 import { SectionHeading } from '@/components/prose/SectionHeading';
 import { Table } from '@/components/prose/Table';
 import { TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
@@ -19,7 +20,6 @@ import { site, sourceOf } from '@/lib/site';
 import { NewBadge } from './NewBadge';
 import { ScrambledText } from './ScrambledText';
 
-const LABEL = 'font-mono text-[0.6875rem] tracking-wider text-subtle-foreground uppercase';
 const FOCUS = 'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const SCRAMBLE_DELAY = 0.35;
 const BADGE_HOLD = 1;
@@ -54,15 +54,22 @@ function Detail({ icon, label, children }: { icon: IconSvgElement; label: string
 }
 
 function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' | 'next' }) {
+  const arrow = useRef<ArrowLeft01IconHandle & ArrowRight01IconHandle>(null);
   const next = direction === 'next';
   return (
     <Link
       href={`/${entry.slug}`}
       scroll={false}
-      className={`${FOCUS} group flex flex-col gap-1.5 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
+      onPointerEnter={() => arrow.current?.startAnimation()}
+      className={`${FOCUS} group flex flex-col gap-2 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
     >
-      <span className={`${LABEL} transition-colors group-hover:text-muted-foreground`}>{next ? 'Next >' : '< Previous'}</span>
-      <span className="text-base text-muted-foreground transition-colors group-hover:text-foreground">{entry.meta.title}</span>
+      <span className="flex items-center gap-1 text-sm text-subtle-foreground transition-colors group-hover:text-muted-foreground">
+        {next ? 'Next' : <ArrowLeft01Icon ref={arrow} size={16} />}
+        {next ? <ArrowRight01Icon ref={arrow} size={16} /> : 'Previous'}
+      </span>
+      <span className="font-mono text-sm tracking-wider text-muted-foreground uppercase transition-colors group-hover:text-foreground">
+        {entry.meta.title}
+      </span>
     </Link>
   );
 }
@@ -70,14 +77,10 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
 export function Info({ entry }: { entry: Entry }) {
   const engine = useCurrent((state) => state.engine);
   const today = useSyncExternalStore(unsubscribed, todayOf, () => undefined);
-  const still = useReducedMotion();
   const { watch, blur } = useEdgeFade();
-  const scroller = useRef<HTMLDivElement>(null);
   const { meta } = entry;
 
-  useEffect(() => {
-    scroller.current?.scrollTo({ top: 0 });
-  }, [entry.slug]);
+
   const { newer, older } = neighbours(catalogue, entry.slug);
   const links = [
     meta.links?.post && { label: 'Read the article', href: `${site.blog}/posts/${meta.links.post}` },
@@ -87,18 +90,8 @@ export function Info({ entry }: { entry: Entry }) {
 
   return (
     <article className="relative h-full w-(--info-width) shrink-0 border-r bg-background">
-      <div
-        ref={(node) => {
-          scroller.current = node;
-          return watch(node);
-        }}
-        className="h-full overflow-y-auto [scrollbar-width:none]"
-      >
-        <motion.div
-          key={entry.slug}
-          initial={still ? false : { opacity: 0, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 0.45, ease: [0.22, 0.61, 0.36, 1] }}
+      <div ref={watch} className="h-full overflow-y-auto [scrollbar-width:none]">
+        <div
           className="flex min-h-full flex-col gap-16 px-12 pt-40 pb-12"
         >
           <header className="flex flex-col gap-5">
@@ -183,7 +176,7 @@ export function Info({ entry }: { entry: Entry }) {
               {older && <Neighbour entry={older} direction="next" />}
             </nav>
           )}
-        </motion.div>
+        </div>
       </div>
       {(['top', 'bottom'] as const).map((edge, index) => (
         <div

@@ -32,6 +32,7 @@ import { byRecent } from '@/lib/experiments/order';
 import { chordKey, platformOf, TOGGLE_KEY } from '@/lib/keys';
 import { site, sourceOf } from '@/lib/site';
 import { slugOf } from '@/lib/slug';
+import { withThemeTransition } from '@/lib/theme/theme-transition';
 
 import { FadingList } from './FadingList';
 
@@ -121,7 +122,7 @@ export function Palette() {
 
           <CommandGroup heading="Theme">
             {THEMES.map(({ id, label, icon }) => (
-              <CommandItem key={id} value={`Theme ${label}`} data-checked={theme === id} onSelect={() => setTheme(id)}>
+              <CommandItem key={id} value={`Theme ${label}`} data-checked={theme === id} onSelect={() => withThemeTransition(() => setTheme(id))}>
                 <HugeiconsIcon icon={icon} />
                 {label}
               </CommandItem>

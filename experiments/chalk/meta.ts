@@ -1,0 +1,16 @@
+import { defineExperiment } from '@lab/kit';
+
+export default defineExperiment({
+  title: 'Chalk',
+  summary: 'A chalk cube on a pale ground.',
+  description:
+    'A placeholder specimen: one lit shape on a pale stage, there to exercise the index, the thumbnails and this panel until the first real experiment takes its place.',
+  date: '2026-03-09',
+  collection: 'procedural',
+  stack: ['three.js', 'TSL'],
+  needs: { gpu: 'webgl2', mobile: true },
+  controls: 'panel',
+  stage: { tone: 'light' },
+  credits: [{ label: 'Staging after Luis Bizarro', href: 'https://webgpu.toys/' }],
+  draft: true,
+});

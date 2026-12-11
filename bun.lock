@@ -8,6 +8,7 @@
         "@hugeicons/core-free-icons": "^4.5.0",
         "@hugeicons/react": "^1.1.11",
         "@lab/capsule": "workspace:*",
+        "@lab/chalk": "workspace:*",
         "@lab/cone": "workspace:*",
         "@lab/cube": "workspace:*",
         "@lab/dodecahedron": "workspace:*",
@@ -19,6 +20,8 @@
         "@lab/monolith": "workspace:*",
         "@lab/octahedron": "workspace:*",
         "@lab/orb": "workspace:*",
+        "@lab/paper": "workspace:*",
+        "@lab/porcelain": "workspace:*",
         "@lab/specimen": "workspace:*",
         "@lab/tetrahedron": "workspace:*",
         "@lab/torus": "workspace:*",
@@ -52,6 +55,14 @@
     },
     "experiments/capsule": {
       "name": "@lab/capsule",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/chalk": {
+      "name": "@lab/chalk",
       "dependencies": {
         "@lab/kit": "workspace:*",
         "@lab/specimen": "workspace:*",
@@ -132,6 +143,22 @@
     },
     "experiments/orb": {
       "name": "@lab/orb",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/paper": {
+      "name": "@lab/paper",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/porcelain": {
+      "name": "@lab/porcelain",
       "dependencies": {
         "@lab/kit": "workspace:*",
         "@lab/specimen": "workspace:*",
@@ -341,6 +368,8 @@
 
     "@lab/capsule": ["@lab/capsule@workspace:experiments/capsule"],
 
+    "@lab/chalk": ["@lab/chalk@workspace:experiments/chalk"],
+
     "@lab/cone": ["@lab/cone@workspace:experiments/cone"],
 
     "@lab/cube": ["@lab/cube@workspace:experiments/cube"],
@@ -362,6 +391,10 @@
     "@lab/octahedron": ["@lab/octahedron@workspace:experiments/octahedron"],
 
     "@lab/orb": ["@lab/orb@workspace:experiments/orb"],
+
+    "@lab/paper": ["@lab/paper@workspace:experiments/paper"],
+
+    "@lab/porcelain": ["@lab/porcelain@workspace:experiments/porcelain"],
 
     "@lab/specimen": ["@lab/specimen@workspace:packages/specimen"],
 

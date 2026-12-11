@@ -40,7 +40,7 @@ import { approach, fitScale, pointerAt } from './framing';
 import type { SpecimenSchema } from './params';
 
 const DISTANCE = 6.5;
-const SWAY = { x: 0.6, y: 0.4 };
+const SWAY = { x: 0.4, y: 0.27 };
 const AIM = 0.45;
 const FOLLOW = 2.5;
 const HALO_CENTRE = vec2(0.45, 0.55);
@@ -54,12 +54,19 @@ const STRIPS = [
   { at: [0.5, 6, -2.5], size: [6, 0.08, 0.08], tilt: 0.1 },
 ] as const;
 
-interface Pose {
+interface Staging {
   pose?: readonly [x: number, y: number];
+  light?: boolean;
 }
 
-export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Pose = {}) =>
-  defineMount<SpecimenSchema>(async ({ canvas, size, params, signal }) => {
+const GROUNDS = {
+  dark: { base: vec3(0.006, 0.006, 0.01), halo: 0.14, surface: '#0b0b10', edge: '#ffffff', environment: 0.5, bloom: 0.3 },
+  light: { base: vec3(0.8, 0.8, 0.82), halo: 0.12, surface: '#f2f2f5', edge: '#000000', environment: 1.4, bloom: 0.06 },
+};
+
+export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], light = false }: Staging = {}) =>
+  defineMount<SpecimenSchema>(async ({ canvas, size, params, pointer: start, signal }) => {
+    const ground = GROUNDS[light ? 'light' : 'dark'];
     const renderer = new WebGPURenderer({ canvas, antialias: true });
     renderer.toneMapping = ACESFilmicToneMapping;
     await renderer.init();
@@ -74,7 +81,7 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
     const drift = mx_fractal_noise_float(vec3(screenUV.mul(1.4), time.mul(0.05)), 3).mul(0.22);
     const reach = screenUV.sub(HALO_CENTRE).mul(vec2(aspect, 1)).length().add(drift);
     const halo = reach.mul(reach).mul(-6).exp();
-    scene.backgroundNode = vec3(0.006, 0.006, 0.01).add(tint.mul(halo).mul(glow).mul(0.14));
+    scene.backgroundNode = ground.base.add(tint.mul(halo).mul(glow).mul(ground.halo));
 
     const studio = new Scene();
     const strip = new MeshBasicNodeMaterial({ color: new Color(6, 6, 6) });
@@ -87,7 +94,7 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
     const pmrem = new PMREMGenerator(renderer);
     const environment = pmrem.fromScene(studio, 0).texture;
     scene.environment = environment;
-    scene.environmentIntensity = 0.5;
+    scene.environmentIntensity = ground.environment;
 
     const rim = new DirectionalLight('#ffffff', 0.9);
     rim.position.set(-4, 5, -3);
@@ -98,7 +105,7 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
     const geometry = shape();
     geometry.computeBoundingSphere();
     const surface = new MeshPhysicalNodeMaterial({
-      color: '#0b0b10',
+      color: ground.surface,
       roughness: 0.32,
       clearcoat: 1,
       clearcoatRoughness: 0.02,
@@ -135,9 +142,9 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
       const values = params.get();
       tint.value.set(values.tint);
       fill.color.set(values.tint);
-      ink.color.set(values.tint).lerp(new Color('#ffffff'), 0.35);
+      ink.color.set(values.tint).lerp(new Color(ground.edge), 0.35);
       glow.value = values.glow;
-      bloomed.strength.value = 0.3 * values.glow;
+      bloomed.strength.value = ground.bloom * values.glow;
       bokeh.value = values.blur * MAX_BOKEH;
       grainAmount.value = values.grain * MAX_GRAIN;
       edges.visible = values.edges;
@@ -154,7 +161,8 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
     };
     resize(size);
 
-    const pointer = { x: 0, y: 0 };
+    const pointer = start ? pointerAt(start.x, start.y, innerWidth, innerHeight) : { x: 0, y: 0 };
+    if (params.get().parallax) camera.position.set(pointer.x * SWAY.x, -pointer.y * SWAY.y, DISTANCE);
     window.addEventListener(
       'pointermove',
       (event) => Object.assign(pointer, pointerAt(event.clientX, event.clientY, innerWidth, innerHeight)),

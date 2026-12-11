@@ -64,7 +64,7 @@ describe('run', () => {
     stop();
   });
 
-  it('resizes in the frame that draws, never between frames', async () => {
+  it('resizes in a frame that draws, once the size has held still', async () => {
     const calls: string[] = [];
     let observed: ResizeObserverCallback = () => {};
     vi.stubGlobal(
@@ -85,8 +85,11 @@ describe('run', () => {
     await settle();
     step(0);
     observed([], {} as ResizeObserver);
-    expect(calls).toEqual(['frame']);
     step(16);
+    observed([], {} as ResizeObserver);
+    step(100);
+    expect(calls).toEqual(['frame']);
+    step(300);
     expect(calls).toEqual(['frame', 'resize', 'frame']);
     stop();
     vi.unstubAllGlobals();

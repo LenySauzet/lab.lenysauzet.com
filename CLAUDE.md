@@ -87,8 +87,10 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
 ### The site
 
 - **Two route groups.** `app/(stage)/layout.tsx` mounts `Shell` once for `/` and every
-  `/<slug>`, so moving between experiments swaps only the `Stage` (keyed by slug) and the
-  info panel's content: the Index, the toolbar and an open panel stay. `app/(preview)`
+  `/<slug>`, so moving between experiments swaps only the stage and the
+  info panel's content: the Index, the toolbar and an open panel stay. `Wipe` keeps the
+  old layer on top and sweeps it away (down the list wipes upward), the stage's only once
+  the new scene has drawn, so no ground shows between two scenes. `app/(preview)`
   holds `/<slug>/preview`, the experiment alone. All static (`dynamicParams = false`).
 - **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
   recording), `IndexRail` (the Index, its thumbnail, the cascade), `Info`, `Toolbar`,
@@ -100,7 +102,11 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   registry (`components.json`), driven through their ref handle, never on mount.
 - **`lib/stage/run.ts`** owns the loop: device pixels capped at 2, a delta capped so a
   resumed tab does not jump, time held under reduced motion with a redraw only when a
-  value changes, and a mount that never outlives its page.
+  value changes, a resize applied once the size has held still (the canvas is
+  `object-cover` meanwhile, so the info panel's slide never reallocates the renderer every
+  frame), and a mount that never outlives its page.
+- **A mount receives `pointer`**, where the pointer last was, so a scene that follows it
+  starts in place instead of waiting for the next move.
 - **Media** for an experiment lives on the CDN at `lab/<slug>/poster.jpg` and
   `preview.mp4` (`lib/cdn.ts`): the Index's thumbnail and the fallback when a browser
   cannot run it.

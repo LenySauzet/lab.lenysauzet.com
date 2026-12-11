@@ -6,6 +6,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } 
 import { ArrowDownDoubleIcon, type ArrowDownDoubleIconHandle } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
 import { useStored } from '@/hooks/use-stored';
+import { mediaOf } from '@/lib/cdn';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { byCollection, byRecent, collectionsIn, isNew } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
@@ -21,8 +22,8 @@ const OPEN_DELAY = 120;
 const VEIL_BLUR = 6;
 const VEIL_MARGIN = 160;
 const RAMP = fadeRamp('to right', 0);
-const EDGES = 'linear-gradient(to bottom, transparent 6%, black 30%, black 72%, transparent 94%)';
-const EDGE_BLUR = `linear-gradient(to bottom, black 8%, transparent 30%, transparent 72%, black 92%), ${RAMP}`;
+const EDGES = 'linear-gradient(to bottom, transparent, black 12%, black 86%, transparent)';
+const EDGE_BLUR = `linear-gradient(to bottom, black, transparent 12%, transparent 86%, black), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: [0.22, 0.61, 0.36, 1] } as const;
 const AT_ONCE = { duration: 0 } as const;
 
@@ -87,6 +88,11 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   }, [lines]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!opened) return;
+    for (const { slug } of catalogue) new Image().src = mediaOf(slug).poster;
+  }, [opened]);
 
   useEffect(() => {
     const away = () => {
