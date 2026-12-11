@@ -8,7 +8,7 @@ import { mediaOf } from '@/lib/cdn';
 import type { Entry } from '@/lib/experiments/types';
 import { cn } from '@/lib/utils';
 
-const OFFSET = { x: 14, y: 14 };
+const OFFSET = { x: 24, y: 24 };
 const FOLLOW = 90;
 const FADE = { duration: 0.18, ease: 'easeOut' } as const;
 const AT_ONCE = { duration: 0 } as const;
