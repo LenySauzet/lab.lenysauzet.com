@@ -9,7 +9,7 @@ import type { Entry } from '@/lib/experiments/types';
 import { cn } from '@/lib/utils';
 
 const OFFSET = { x: 14, y: 14 };
-const FOLLOW = 14;
+const FOLLOW = 22;
 const FADE = { duration: 0.18, ease: 'easeOut' } as const;
 const AT_ONCE = { duration: 0 } as const;
 
