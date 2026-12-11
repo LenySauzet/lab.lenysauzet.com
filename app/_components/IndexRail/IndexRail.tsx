@@ -14,6 +14,8 @@ import type { Entry } from '@/lib/experiments/types';
 import { fadeRamp } from '@/lib/fade';
 import { cn } from '@/lib/utils';
 
+import { EDGES } from './edges';
+import { Glass } from './Glass';
 import { CollectionRow, EntryRow, Gap, Title } from './Row';
 import { Thumbnail } from './Thumbnail';
 import { useCascade, walkDuration } from './use-cascade';
@@ -24,7 +26,6 @@ const VEIL_BLUR = 6;
 const REST_BLUR = 3;
 const VEIL_MARGIN = 160;
 const RAMP = fadeRamp('to right', 0);
-const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 86%, transparent)';
 const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: [0.22, 0.61, 0.36, 1] } as const;
 const AT_ONCE = { duration: 0 } as const;
@@ -157,6 +158,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
         style={{ opacity: veil, maskImage: RAMP, WebkitMaskImage: RAMP }}
       />
 
+      <Glass list={list} active={opened} linger={(walkDuration(keys.length) + 1) * 1000} />
       <motion.div
         ref={list}
         style={{ opacity: presence, x: shift, maskImage: EDGES, WebkitMaskImage: EDGES, width: widest ? widest + 48 : undefined }}
@@ -206,7 +208,10 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
                 onPoint={(on) => setPointed((was) => (on ? entry : was === entry ? undefined : was))}
                 badge={
                   today && isNew(entry.meta.date, today) ? (
-                    <Badge className="glass-rim relative h-4 rounded-md bg-[color-mix(in_oklch,var(--primary)_14%,var(--background))] px-1.5 [--rim-highlight:0.2] [--rim-ink:var(--primary)] font-display text-[0.625rem] tracking-normal normal-case [text-shadow:none]">
+                    <Badge
+                      data-glass
+                      className="glass-rim relative h-4 rounded-md bg-[color-mix(in_oklch,var(--primary)_16%,transparent)] px-1.5 [--rim-highlight:0.2] [--rim-ink:var(--primary)] font-display text-[0.625rem] tracking-normal normal-case [text-shadow:none]"
+                    >
                       New
                     </Badge>
                   ) : undefined

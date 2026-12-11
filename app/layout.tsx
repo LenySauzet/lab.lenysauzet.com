@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { site } from '@/lib/site';
 
 import { bodyClassName } from './_components/document';
@@ -20,8 +21,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <body className={bodyClassName}>
         <ThemeProvider>
-          {children}
-          <Palette />
+          <TooltipProvider delayDuration={400}>
+            {children}
+            <Palette />
+          </TooltipProvider>
         </ThemeProvider>
       </body>
     </html>

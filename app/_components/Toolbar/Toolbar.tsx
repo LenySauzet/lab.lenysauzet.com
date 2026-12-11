@@ -1,15 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, type ComponentType, type RefAttributes } from 'react';
+import { useRef, type ComponentType, type ReactNode, type RefAttributes } from 'react';
 
 import { CommandIcon } from '@/components/icons/command';
 import { FullScreenIcon } from '@/components/icons/full-screen';
 import { GithubIcon } from '@/components/icons/github';
 import { InformationCircleIcon } from '@/components/icons/information-circle';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePalette } from '@/hooks/use-palette';
-import type { AnimatedIconHandle } from '@/lib/use-icon-animation';
+import { keyLabel, modifierLabel, platformOf, TOGGLE_KEY } from '@/lib/keys';
 import { site, sourceOf } from '@/lib/site';
+import type { AnimatedIconHandle } from '@/lib/use-icon-animation';
 
 type AnimatedIcon = ComponentType<{ size?: number } & RefAttributes<AnimatedIconHandle>>;
 
@@ -22,6 +24,26 @@ function useGlyph(Icon: AnimatedIcon) {
     glyph: <Icon ref={handle} size={18} />,
     play: () => handle.current?.startAnimation(),
   };
+}
+
+function Tip({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={10} collisionPadding={16}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function Shortcut() {
+  return (
+    <span className="text-subtle-foreground">
+      {modifierLabel(platformOf(navigator.userAgent))}
+      {keyLabel(TOGGLE_KEY)}
+    </span>
+  );
 }
 
 interface ToolbarProps {
@@ -40,42 +62,56 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
   return (
     <div className="glass-rim absolute top-4 right-4 z-30 flex items-center gap-0.5 rounded-full border border-border/60 bg-card/75 p-1 backdrop-blur-[6px] backdrop-saturate-[115%] supports-[color:oklch(from_red_l_c_h)]:border-0 [--rim-highlight:0.16] [--rim-ink:var(--foreground)]">
       {onInfo && (
-        <button
-          type="button"
-          aria-label="About this experiment"
-          aria-pressed={info}
-          onPointerEnter={about.play}
-          onClick={onInfo}
-          className={BUTTON}
-        >
-          {about.glyph}
-        </button>
+        <Tip label="About">
+          <button
+            type="button"
+            aria-label="About this experiment"
+            aria-pressed={info}
+            onPointerEnter={about.play}
+            onClick={onInfo}
+            className={BUTTON}
+          >
+            {about.glyph}
+          </button>
+        </Tip>
       )}
       {slug && (
-        <Link href={`/${slug}/preview`} aria-label="Open the preview" onPointerEnter={preview.play} className={BUTTON}>
-          {preview.glyph}
-        </Link>
+        <Tip label="Preview">
+          <Link href={`/${slug}/preview`} aria-label="Open the preview" onPointerEnter={preview.play} className={BUTTON}>
+            {preview.glyph}
+          </Link>
+        </Tip>
       )}
-      <a
-        href={slug ? sourceOf(slug) : site.repository}
-        target="_blank"
-        rel="noopener"
-        aria-label="View the source on GitHub"
-        onPointerEnter={source.play}
-        className={BUTTON}
+      <Tip label="Source">
+        <a
+          href={slug ? sourceOf(slug) : site.repository}
+          target="_blank"
+          rel="noopener"
+          aria-label="View the source on GitHub"
+          onPointerEnter={source.play}
+          className={BUTTON}
+        >
+          {source.glyph}
+        </a>
+      </Tip>
+      <Tip
+        label={
+          <>
+            Commands <Shortcut />
+          </>
+        }
       >
-        {source.glyph}
-      </a>
-      <button
-        type="button"
-        aria-label="Open the commands"
-        aria-keyshortcuts="Meta+K Control+K"
-        onPointerEnter={commands.play}
-        onClick={() => openPalette(true)}
-        className={BUTTON}
-      >
-        {commands.glyph}
-      </button>
+        <button
+          type="button"
+          aria-label="Open the commands"
+          aria-keyshortcuts="Meta+K Control+K"
+          onPointerEnter={commands.play}
+          onClick={() => openPalette(true)}
+          className={BUTTON}
+        >
+          {commands.glyph}
+        </button>
+      </Tip>
     </div>
   );
 }

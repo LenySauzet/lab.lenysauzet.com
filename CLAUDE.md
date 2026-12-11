@@ -98,11 +98,12 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
   holds `/<slug>/preview`, the experiment alone. All static (`dynamicParams = false`).
 - **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
   recording), `IndexRail` (the Index, opened by approaching the edge; `IndexToggle` fades it out
-  altogether, kept in local storage; its thumbnail, the cascade), `Info`, `Toolbar`,
+  altogether, kept in local storage; its thumbnail, the cascade; `Glass` blurs behind the
+  badges from outside the list, whose fade mask stops any backdrop-filter within it), `Info`, `Toolbar`,
   `Palette` (⌘K or Ctrl+K, cmdk on the blog's design), `Heading`, `Home` (the home scene).
 - **`components/prose/`** and **`components/ui/`** hold what is ported from the blog
-  (`SectionHeading` without its dotted rule, `Table`, the table primitive): change one in
-  both repos until a shared package replaces them.
+  (`SectionHeading` without its dotted rule, `Table`, the table primitive) and the
+  portfolio (`tooltip`): change one in every repo until a shared package replaces them.
 - **`components/icons/`** holds the animated icons from the `@hugeicons-animated`
   registry (`components.json`), driven through their ref handle, never on mount.
 - **`lib/stage/run.ts`** owns the loop: device pixels capped at 2, a delta capped so a
