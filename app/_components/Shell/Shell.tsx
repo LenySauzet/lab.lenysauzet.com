@@ -16,6 +16,8 @@ import { Info } from '../Info';
 import { Scenes, Stage } from '../Stage';
 import { Toolbar } from '../Toolbar';
 
+const CORNER = 'radial-gradient(ellipse 100% 100% at 0 0, black 20%, transparent 100%)';
+
 export function Shell({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug?: string }>();
   const entry = slug ? findEntry(slug) : undefined;
@@ -54,10 +56,17 @@ export function Shell({ children }: { children: ReactNode }) {
           />
         </Scenes>
         {entry && (
-          <header className="absolute top-[1.125rem] left-3.5 z-40 flex items-center gap-2">
-            <IndexToggle />
-            <Heading meta={entry.meta} />
-          </header>
+          <>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute top-0 left-0 z-40 h-36 w-[28rem] bg-ink-halo/60 backdrop-blur-[6px]"
+              style={{ maskImage: CORNER, WebkitMaskImage: CORNER }}
+            />
+            <header className="absolute top-[1.125rem] left-3.5 z-40 flex items-center gap-2">
+              <IndexToggle />
+              <Heading meta={entry.meta} />
+            </header>
+          </>
         )}
         {children}
         <IndexRail current={slug} pinned={!entry} />

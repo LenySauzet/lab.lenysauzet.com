@@ -206,7 +206,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
                 onPoint={(on) => setPointed((was) => (on ? entry : was === entry ? undefined : was))}
                 badge={
                   today && isNew(entry.meta.date, today) ? (
-                    <Badge className="h-4 rounded-md px-1.5 font-display text-[0.625rem] tracking-normal normal-case [text-shadow:none]">
+                    <Badge className="h-4 rounded-md px-1.5 backdrop-blur-[6px] font-display text-[0.625rem] tracking-normal normal-case [text-shadow:none]">
                       New
                     </Badge>
                   ) : undefined

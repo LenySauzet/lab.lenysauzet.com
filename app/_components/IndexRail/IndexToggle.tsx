@@ -17,7 +17,7 @@ export function IndexToggle() {
       aria-label={shown ? 'Hide the index' : 'Show the index'}
       aria-pressed={shown}
       onClick={() => setShown(!shown)}
-      className="pointer-events-auto grid size-8 cursor-pointer place-items-center rounded-full text-ink-muted outline-none transition-[scale,background-color,color] duration-150 ease-out hover:bg-ink/10 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
+      className="pointer-events-auto grid size-8 cursor-pointer place-items-center rounded-full text-ink-muted outline-none transition-[scale,color] duration-150 ease-out hover:scale-115 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
     >
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
