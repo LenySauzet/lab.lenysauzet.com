@@ -1,5 +1,4 @@
 import { defineMount, type Size } from '@lab/kit';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineSegments2 } from 'three/addons/lines/webgpu/LineSegments2.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -20,12 +19,14 @@ import {
 } from 'three/tsl';
 import {
   ACESFilmicToneMapping,
+  BoxGeometry,
   Color,
   DirectionalLight,
   EdgesGeometry,
   Group,
   Line2NodeMaterial,
   Mesh,
+  MeshBasicNodeMaterial,
   MeshPhysicalNodeMaterial,
   PerspectiveCamera,
   PMREMGenerator,
@@ -39,13 +40,19 @@ import { approach, fitScale, pointerAt } from './framing';
 import type { SpecimenSchema } from './params';
 
 const DISTANCE = 6.5;
-const SWAY = { x: 1.1, y: 0.7 };
-const AIM = 0.3;
+const SWAY = { x: 0.6, y: 0.4 };
+const AIM = 0.45;
 const FOLLOW = 2.5;
 const HALO_CENTRE = vec2(0.45, 0.55);
 const EDGE_WIDTH = 1.75;
-const MAX_GRAIN = 0.05;
-const MAX_BOKEH = 4;
+const MAX_GRAIN = 0.035;
+const MAX_BOKEH = 9;
+const FOCAL_LENGTH = 0.9;
+const STRIPS = [
+  { at: [-6, 0.5, -1.5], size: [0.12, 7, 0.12], tilt: 0.15 },
+  { at: [6, 1, -2], size: [0.1, 6, 0.1], tilt: -0.2 },
+  { at: [0.5, 6, -2.5], size: [6, 0.08, 0.08], tilt: 0.1 },
+] as const;
 
 interface Pose {
   pose?: readonly [x: number, y: number];
@@ -69,14 +76,22 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
     const halo = reach.mul(reach).mul(-6).exp();
     scene.backgroundNode = vec3(0.006, 0.006, 0.01).add(tint.mul(halo).mul(glow).mul(0.14));
 
+    const studio = new Scene();
+    const strip = new MeshBasicNodeMaterial({ color: new Color(6, 6, 6) });
+    for (const { at, size, tilt } of STRIPS) {
+      const light = new Mesh(new BoxGeometry(size[0], size[1], size[2]), strip);
+      light.position.set(at[0], at[1], at[2]);
+      light.rotation.z = tilt;
+      studio.add(light);
+    }
     const pmrem = new PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const environment = pmrem.fromScene(studio, 0).texture;
     scene.environment = environment;
-    scene.environmentIntensity = 0.12;
+    scene.environmentIntensity = 0.5;
 
-    const rim = new DirectionalLight('#ffffff', 3);
+    const rim = new DirectionalLight('#ffffff', 0.9);
     rim.position.set(-4, 5, -3);
-    const fill = new DirectionalLight('#ffffff', 0.5);
+    const fill = new DirectionalLight('#ffffff', 0.3);
     fill.position.set(3, -1, 4);
     scene.add(rim, fill);
 
@@ -84,11 +99,12 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
     geometry.computeBoundingSphere();
     const surface = new MeshPhysicalNodeMaterial({
       color: '#0b0b10',
-      roughness: 0.24,
+      roughness: 0.32,
       clearcoat: 1,
-      clearcoatRoughness: 0.08,
+      clearcoatRoughness: 0.02,
     });
-    surface.emissiveNode = tint.mul(normalView.dot(positionViewDirection).abs().oneMinus().pow(3)).mul(glow).mul(0.5);
+    const facing = normalView.dot(positionViewDirection).abs();
+    surface.emissiveNode = tint.mul(facing.oneMinus().pow(3).mul(0.5).add(facing.pow(2).mul(0.05))).mul(glow);
 
     const outline = new LineSegmentsGeometry().fromEdgesGeometry(new EdgesGeometry(geometry, 25));
     const ink = new Line2NodeMaterial({ linewidth: EDGE_WIDTH, transparent: true, opacity: 0.85 });
@@ -106,9 +122,11 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
     const pipeline = new RenderPipeline(renderer);
     const scenePass = pass(scene, camera);
     const sharp = scenePass.getTextureNode('output');
-    const focused = convertToTexture(dof(sharp, scenePass.getViewZNode(), DISTANCE - 0.4, 1.4, bokeh));
+    const focused = convertToTexture(dof(sharp, scenePass.getViewZNode(), DISTANCE - 0.9, FOCAL_LENGTH, bokeh));
     const bloomed = bloom(sharp, 0.3, 0.5, 0.3);
-    const grain = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4099)).add(time.mul(24).floor().mul(7919)))
+    // Wrapped: past 2^24 a float drops its low digits and the grain clumps.
+    const frameSeed = time.mul(24).floor().mod(61).mul(7919);
+    const grain = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4099)).add(frameSeed))
       .sub(0.5)
       .mul(grainAmount);
     pipeline.outputNode = focused.add(bloomed).add(grain);
@@ -161,6 +179,8 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7] }: Po
         surface.dispose();
         ink.dispose();
         environment.dispose();
+        strip.dispose();
+        studio.traverse((node) => node instanceof Mesh && node.geometry.dispose());
         pmrem.dispose();
         renderer.dispose();
       },

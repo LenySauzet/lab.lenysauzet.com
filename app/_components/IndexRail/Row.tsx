@@ -26,10 +26,10 @@ export function Tick({ className }: { className?: string }) {
   return <span aria-hidden className={cn('h-px w-3 shrink-0 bg-ink-faint', EASE, className)} />;
 }
 
-export function Gap() {
+export function Gap({ className }: { className?: string }) {
   return (
-    <span aria-hidden className="flex h-3.5 items-center pl-5">
-      <Tick />
+    <span aria-hidden className={cn('flex h-3.5 items-center pl-5', className)}>
+      <Tick className="w-1.5" />
     </span>
   );
 }
@@ -67,7 +67,7 @@ export function EntryRow({ href, shown, here, live, badge, onPoint, children }: 
       tabIndex={live ? undefined : -1}
       onPointerEnter={() => onPoint(true)}
       onPointerLeave={() => onPoint(false)}
-      onFocus={() => onPoint(true)}
+      onFocus={(event) => event.currentTarget.matches(':focus-visible') && onPoint(true)}
       onBlur={() => onPoint(false)}
       className={cn(
         'group/entry block w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -88,7 +88,7 @@ export function EntryRow({ href, shown, here, live, badge, onPoint, children }: 
         {badge}
       </Title>
       </span>
-      <Gap />
+      <Gap className="group-last/entry:hidden" />
     </Link>
   );
 }

@@ -14,7 +14,7 @@ import { site, sourceOf } from '@/lib/site';
 type AnimatedIcon = ComponentType<{ size?: number } & RefAttributes<AnimatedIconHandle>>;
 
 const BUTTON =
-  'grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-[scale,background-color,color] duration-150 ease-out hover:scale-105 hover:bg-foreground/8 hover:text-foreground active:scale-95 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground/10 aria-pressed:text-foreground motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100';
+  'grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-[scale,background-color,color] duration-150 ease-out hover:bg-foreground/8 hover:text-foreground active:scale-95 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground/10 aria-pressed:text-foreground motion-reduce:transition-none motion-reduce:active:scale-100';
 
 function useGlyph(Icon: AnimatedIcon) {
   const handle = useRef<AnimatedIconHandle>(null);

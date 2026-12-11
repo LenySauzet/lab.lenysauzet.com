@@ -6,6 +6,9 @@ import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
+import { SectionHeading } from '@/components/prose/SectionHeading';
+import { Table } from '@/components/prose/Table';
+import { TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { edgeRamp, useEdgeFade } from '@/hooks/use-edge-fade';
 import { useCurrent } from '@/hooks/use-current';
 import { catalogue } from '@/lib/experiments/catalogue';
@@ -29,8 +32,8 @@ const dateOf = (date: string) =>
 
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className={LABEL}>{label}</h2>
+    <section className="flex flex-col gap-6">
+      <SectionHeading>{label}</SectionHeading>
       {children}
     </section>
   );
@@ -38,11 +41,15 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 
 function Detail({ icon, label, children }: { icon: IconSvgElement; label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[1.25rem_8rem_1fr] items-center gap-3 border-b border-border/70 py-3 text-sm">
-      <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-4 text-subtle-foreground" />
-      <dt className="text-subtle-foreground">{label}</dt>
-      <dd className="text-muted-foreground">{children}</dd>
-    </div>
+    <TableRow>
+      <TableHead scope="row" className="w-48 font-normal text-subtle-foreground">
+        <span className="flex items-center gap-2.5">
+          <HugeiconsIcon icon={icon} strokeWidth={1.75} className="size-4" />
+          {label}
+        </span>
+      </TableHead>
+      <TableCell className="py-2.5 align-middle">{children}</TableCell>
+    </TableRow>
   );
 }
 
@@ -55,7 +62,7 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
       className={`${FOCUS} group flex flex-col gap-1.5 ${next ? 'col-start-2 items-end text-right' : 'items-start'}`}
     >
       <span className={`${LABEL} transition-colors group-hover:text-muted-foreground`}>{next ? 'Next >' : '< Previous'}</span>
-      <span className="text-base text-muted-foreground transition-colors group-hover:text-primary">{entry.meta.title}</span>
+      <span className="text-base text-muted-foreground transition-colors group-hover:text-foreground">{entry.meta.title}</span>
     </Link>
   );
 }
@@ -92,7 +99,7 @@ export function Info({ entry }: { entry: Entry }) {
           initial={still ? false : { opacity: 0, filter: 'blur(6px)' }}
           animate={{ opacity: 1, filter: 'blur(0px)' }}
           transition={{ duration: 0.45, ease: [0.22, 0.61, 0.36, 1] }}
-          className="flex min-h-full flex-col gap-14 px-10 pt-24 pb-12"
+          className="flex min-h-full flex-col gap-16 px-12 pt-40 pb-12"
         >
           <header className="flex flex-col gap-5">
             <h1 className="font-serif text-5xl leading-tight tracking-tight text-balance text-foreground">{meta.title}</h1>
@@ -116,7 +123,8 @@ export function Info({ entry }: { entry: Entry }) {
           </Section>
 
           <Section label="Details">
-            <dl className="border-t border-border/70">
+            <Table>
+              <TableBody>
               {meta.updated && (
                 <Detail icon={RefreshIcon} label="Updated">
                   {dateOf(meta.updated)}
@@ -128,7 +136,8 @@ export function Info({ entry }: { entry: Entry }) {
               <Detail icon={SmartPhone01Icon} label="Phones">
                 {meta.needs.mobile ? 'Supported' : 'Recording only'}
               </Detail>
-            </dl>
+              </TableBody>
+            </Table>
           </Section>
 
           {meta.credits?.length ? (

@@ -6,16 +6,18 @@ import { useEffect, useRef, useState } from 'react';
 import { mediaOf } from '@/lib/cdn';
 import type { Entry } from '@/lib/experiments/types';
 
-const OFFSET = { x: 24, y: -20 };
+const OFFSET = { x: 14, y: 14 };
 const FOLLOW = 14;
-const APPEAR = { duration: 0.15, ease: 'easeOut' } as const;
+const FADE = { duration: 0.18, ease: 'easeOut' } as const;
 const AT_ONCE = { duration: 0 } as const;
 
-export function Thumbnail({ entry }: { entry: Entry | undefined }) {
+export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
   const node = useRef<HTMLDivElement>(null);
   const still = Boolean(useReducedMotion());
   const [missing, setMissing] = useState<string>();
-  const shown = Boolean(entry);
+  const [entry, setEntry] = useState(pointed);
+  const shown = Boolean(pointed);
+  if (pointed && pointed !== entry) setEntry(pointed);
 
   const pointer = useRef<{ x: number; y: number }>(undefined);
 
@@ -55,7 +57,8 @@ export function Thumbnail({ entry }: { entry: Entry | undefined }) {
       aria-hidden
       initial={false}
       animate={{ opacity: shown ? 1 : 0 }}
-      transition={shown && !still ? APPEAR : AT_ONCE}
+      transition={still ? AT_ONCE : FADE}
+      onAnimationComplete={() => !shown && setEntry(undefined)}
       className="glass-rim pointer-events-none fixed top-0 left-0 z-40 aspect-video w-56 overflow-hidden rounded-lg bg-card shadow-lg"
     >
       {entry && media && missing !== entry.slug && (

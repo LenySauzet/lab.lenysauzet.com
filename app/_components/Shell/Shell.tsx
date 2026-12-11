@@ -32,7 +32,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        'fixed inset-0 grid grid-cols-[0rem_minmax(0,1fr)] transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] [--info-width:clamp(30rem,34vw,38rem)] motion-reduce:transition-none',
+        'fixed inset-0 grid grid-cols-[0rem_minmax(0,1fr)] transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] [--info-width:clamp(34rem,42vw,48rem)] motion-reduce:transition-none',
         opened && 'grid-cols-[var(--info-width)_minmax(0,1fr)]',
       )}
     >

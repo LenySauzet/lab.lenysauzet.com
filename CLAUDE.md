@@ -93,6 +93,9 @@ before using an API. Turbopack compiles workspace packages itself: no `transpile
 - **`app/_components/`**: `Shell`, `Stage` (canvas, capability check, fallback to the
   recording), `IndexRail` (the Index, its thumbnail, the cascade), `Info`, `Toolbar`,
   `Palette` (⌘K or Ctrl+K, cmdk on the blog's design), `Heading`, `Home` (the home scene).
+- **`components/prose/`** and **`components/ui/`** hold what is ported from the blog
+  (`SectionHeading`, `Table`, the table primitive), kept identical in look: change one
+  in both repos until a shared package replaces them.
 - **`components/icons/`** holds the animated icons from the `@hugeicons-animated`
   registry (`components.json`), driven through their ref handle, never on mount.
 - **`lib/stage/run.ts`** owns the loop: device pixels capped at 2, a delta capped so a

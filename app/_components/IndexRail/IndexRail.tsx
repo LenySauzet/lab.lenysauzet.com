@@ -88,6 +88,17 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  useEffect(() => {
+    const away = () => {
+      clearTimeout(timer.current);
+      setNear(false);
+      setFocused(false);
+      setPointed(undefined);
+    };
+    window.addEventListener('blur', away);
+    return () => window.removeEventListener('blur', away);
+  }, []);
+
   const approach = () => {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
@@ -102,7 +113,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
     <nav
       aria-label="Experiments"
       onPointerLeave={leave}
-      onFocus={() => setFocused(true)}
+      onFocus={(event) => event.target.matches(':focus-visible') && setFocused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
@@ -121,7 +132,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
         style={{ opacity: veil, maskImage: RAMP, WebkitMaskImage: RAMP }}
       />
 
-      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-12" />
+      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-24" />
 
       <div
         ref={list}
@@ -140,7 +151,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
               onClick={() => setSort(sort === 'recent' ? 'collection' : 'recent')}
               className="group/sort mb-5 flex w-fit items-center gap-1.5 rounded-sm pl-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Title shown={sortShown} className="flex items-center gap-1.5 text-ink-muted group-hover/sort:text-ink">
+              <Title shown={sortShown} className="flex items-center gap-1.5 text-ink">
                 Sorted by {sort}
                 <ArrowDownDoubleIcon ref={arrows} size={13} />
               </Title>

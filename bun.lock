@@ -7,13 +7,21 @@
       "dependencies": {
         "@hugeicons/core-free-icons": "^4.5.0",
         "@hugeicons/react": "^1.1.11",
+        "@lab/capsule": "workspace:*",
+        "@lab/cone": "workspace:*",
         "@lab/cube": "workspace:*",
         "@lab/dodecahedron": "workspace:*",
+        "@lab/garnet": "workspace:*",
+        "@lab/icosahedron": "workspace:*",
+        "@lab/jade": "workspace:*",
         "@lab/kit": "workspace:*",
+        "@lab/knot": "workspace:*",
         "@lab/monolith": "workspace:*",
         "@lab/octahedron": "workspace:*",
         "@lab/orb": "workspace:*",
         "@lab/specimen": "workspace:*",
+        "@lab/tetrahedron": "workspace:*",
+        "@lab/torus": "workspace:*",
         "clsx": "^2.1.1",
         "cmdk": "1.1.1",
         "motion": "15.0.2",
@@ -42,6 +50,22 @@
         "vitest": "^5.1.2",
       },
     },
+    "experiments/capsule": {
+      "name": "@lab/capsule",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/cone": {
+      "name": "@lab/cone",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
     "experiments/cube": {
       "name": "@lab/cube",
       "dependencies": {
@@ -52,6 +76,38 @@
     },
     "experiments/dodecahedron": {
       "name": "@lab/dodecahedron",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/garnet": {
+      "name": "@lab/garnet",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/icosahedron": {
+      "name": "@lab/icosahedron",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/jade": {
+      "name": "@lab/jade",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/knot": {
+      "name": "@lab/knot",
       "dependencies": {
         "@lab/kit": "workspace:*",
         "@lab/specimen": "workspace:*",
@@ -76,6 +132,22 @@
     },
     "experiments/orb": {
       "name": "@lab/orb",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/tetrahedron": {
+      "name": "@lab/tetrahedron",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/specimen": "workspace:*",
+        "three": "0.187.0",
+      },
+    },
+    "experiments/torus": {
+      "name": "@lab/torus",
       "dependencies": {
         "@lab/kit": "workspace:*",
         "@lab/specimen": "workspace:*",
@@ -267,11 +339,23 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
+    "@lab/capsule": ["@lab/capsule@workspace:experiments/capsule"],
+
+    "@lab/cone": ["@lab/cone@workspace:experiments/cone"],
+
     "@lab/cube": ["@lab/cube@workspace:experiments/cube"],
 
     "@lab/dodecahedron": ["@lab/dodecahedron@workspace:experiments/dodecahedron"],
 
+    "@lab/garnet": ["@lab/garnet@workspace:experiments/garnet"],
+
+    "@lab/icosahedron": ["@lab/icosahedron@workspace:experiments/icosahedron"],
+
+    "@lab/jade": ["@lab/jade@workspace:experiments/jade"],
+
     "@lab/kit": ["@lab/kit@workspace:packages/kit"],
+
+    "@lab/knot": ["@lab/knot@workspace:experiments/knot"],
 
     "@lab/monolith": ["@lab/monolith@workspace:experiments/monolith"],
 
@@ -280,6 +364,10 @@
     "@lab/orb": ["@lab/orb@workspace:experiments/orb"],
 
     "@lab/specimen": ["@lab/specimen@workspace:packages/specimen"],
+
+    "@lab/tetrahedron": ["@lab/tetrahedron@workspace:experiments/tetrahedron"],
+
+    "@lab/torus": ["@lab/torus@workspace:experiments/torus"],
 
     "@next/env": ["@next/env@16.5.1", "", {}, "sha512-D1m3eyvnEKz7i2HtYrcghprEvR5WGLI1AfVaWRmJzdWy2glqibp9r03UGhdqyR5XVKmLVvn7eABIvDDe622CgA=="],
 
