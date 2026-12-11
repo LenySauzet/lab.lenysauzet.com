@@ -161,3 +161,10 @@
     mask: none;
   }
 }
+
+[data-retint],
+[data-retint] * {
+  transition-property: color, background-color, border-color, text-decoration-color;
+  transition-duration: 550ms;
+  transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

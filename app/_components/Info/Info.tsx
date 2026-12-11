@@ -4,7 +4,8 @@ import { CpuIcon, RefreshIcon, SmartPhone01Icon } from '@hugeicons/core-free-ico
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
-import { useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useTheme } from 'next-themes';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ArrowLeft01Icon, type ArrowLeft01IconHandle } from '@/components/icons/arrow-left-01';
 import { ArrowRight01Icon, type ArrowRight01IconHandle } from '@/components/icons/arrow-right-01';
@@ -39,6 +40,8 @@ const SWAP: Variants = {
   gone: { opacity: 0, y: -8, filter: 'blur(6px)', transition: { duration: 0.2, ease: 'easeIn' } },
 };
 const CONTENT = 'flex min-h-full flex-col gap-16 px-12 pt-52 pb-10';
+const RETINT_MS = 600;
+const RETINT_PATIENCE = 3000;
 const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)' };
 const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
 const SHIFT = { duration: 0.35, ease: [0.22, 0.61, 0.36, 1] } as const;
@@ -206,11 +209,30 @@ export function Info({ entry }: { entry: Entry }) {
   const { watch, blur } = useEdgeFade();
   const still = useReducedMotion();
   const scroller = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const { resolvedTheme } = useTheme();
+  const shownSlug = useRef(entry.slug);
+
+  useEffect(() => {
+    const node = panel.current;
+    if (!node || shownSlug.current === entry.slug) return;
+    shownSlug.current = entry.slug;
+    node.dataset.retint = '';
+    const done = setTimeout(() => delete node.dataset.retint, RETINT_PATIENCE);
+    return () => clearTimeout(done);
+  }, [entry.slug]);
+
+  useEffect(() => {
+    const node = panel.current;
+    if (!node || !('retint' in node.dataset)) return;
+    const done = setTimeout(() => delete node.dataset.retint, RETINT_MS);
+    return () => clearTimeout(done);
+  }, [resolvedTheme]);
 
   const { newer, older } = neighbours(catalogue, entry.slug);
 
   return (
-    <article className="flex h-full w-(--info-width) shrink-0 flex-col border-r bg-background">
+    <article ref={panel} className="flex h-full w-(--info-width) shrink-0 flex-col border-r bg-background">
       <div className="relative min-h-0 flex-1">
         <div
           ref={(node) => {
