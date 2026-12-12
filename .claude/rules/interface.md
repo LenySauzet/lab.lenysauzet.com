@@ -40,7 +40,8 @@ paths:
 - **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`): it glides to
   the button pointed at, sized by its label in CSS; only the change of width is animated,
   then released. No `layout`: its projection re-placed every label on each resize and made
-  fast sweeps erratic. Position, width and labels share one spring (`spring()` gives CSS
-  its curve). Each appearance of a label is a new element that keeps the direction it left
-  in. Once closed it reopens in place as a new bubble. Focus
-  opens it only when visible, or returning to the tab reopens the last one clicked.
+  fast sweeps erratic. Position, width and the arriving label's offset are one spring, so
+  the label lands as the bubble does. Labels are centred on an invisible copy, so the old
+  and new one never shift each other. Each appearance is a new element that keeps the
+  direction it left in. Once closed it reopens in place as a new bubble. Focus opens it
+  only when visible, or returning to the tab reopens the last one clicked.
