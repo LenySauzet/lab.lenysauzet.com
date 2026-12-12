@@ -23,6 +23,9 @@ paths:
 - **Reduced motion is read live** with `usePrefersReducedMotion`, never Motion's
   `useReducedMotion`, which reads once at mount. `EASE` and `AT_ONCE` live in
   `lib/motion.ts`.
+- **The page keeps `overscroll-behavior-y` at `auto`**: Chromium drops the bounce of every
+  nested scroller (the Index, the panel, a demo's own) when the root sets it to `none`. Only
+  the x axis is `none`, so a horizontal drag on a scene never swipes back in history.
 - **A list's fade mask stops any `backdrop-filter` inside it**: a blur under one of its
   rows cannot see the scene.
 - **The Index** opens by the pointer's distance to its own left edge, measured each move (the

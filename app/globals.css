@@ -84,7 +84,7 @@
   }
   html,
   body {
-    @apply h-full overflow-hidden overscroll-none;
+    @apply h-full overflow-hidden overscroll-x-none;
   }
   body {
     @apply bg-background text-foreground;
