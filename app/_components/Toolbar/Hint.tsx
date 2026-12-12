@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react';
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { EASE } from '@/lib/motion';
@@ -20,11 +20,10 @@ interface HintProps {
 }
 
 const PADDING = 24;
-const SHIFT = 28;
-const GLIDE = { duration: 0.32, ease: EASE } as const;
-const ARRIVE = { duration: 0.42, ease: [0.32, 0.72, 0, 1] } as const;
-const DEPART = { duration: 0.26, ease: [0.4, 0, 1, 1] } as const;
-const HERE = { opacity: 1, x: 0, filter: 'blur(0px)' };
+const SHIFT = 40;
+const GLIDE = { duration: 0.36, ease: EASE } as const;
+const HERE = { x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
+const SHOWN = { opacity: 1, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
 const BUBBLE = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
 const LABEL = 'flex items-center gap-1.5 whitespace-nowrap';
 
@@ -33,22 +32,35 @@ export function Hint({ target, previous, travel }: HintProps) {
   const width = useMotionValue(0);
   const x = useMotionValue(0);
   const label = useRef<HTMLSpanElement>(null);
-  const away = (side: number) => ({ opacity: 0, x: side * travel * SHIFT, filter: 'blur(4px)' });
+  const [departed, setDeparted] = useState<HintTarget>();
+  const away = (side: number) => ({ x: side * travel * SHIFT, filter: 'blur(3px)' });
 
   useLayoutEffect(() => {
-    if (!target || !label.current) return;
-    const next = label.current.offsetWidth + PADDING;
-    const left = Math.min(target.center - next / 2, target.bound - next);
-    if (still || !travel) {
-      width.set(next);
-      x.set(left);
-      return;
-    }
-    const glides = [animate(width, next, GLIDE), animate(x, left, GLIDE)];
-    return () => glides.forEach((glide) => glide.stop());
+    const node = label.current;
+    if (!target || !node) return;
+    let glides: { stop: () => void }[] = [];
+    let first = true;
+    const fit = () => {
+      const next = node.offsetWidth + PADDING;
+      const left = Math.min(target.center - next / 2, target.bound - next);
+      glides.forEach((glide) => glide.stop());
+      if (still || !travel || !first) {
+        width.set(next);
+        x.set(left);
+      } else {
+        glides = [animate(width, next, GLIDE), animate(x, left, GLIDE)];
+      }
+      first = false;
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(node);
+    return () => {
+      watch.disconnect();
+      glides.forEach((glide) => glide.stop());
+    };
   }, [target, travel, still, width, x]);
 
-  const sliding = !still && travel !== 0 && previous;
+  const sliding = !still && travel !== 0 && previous && previous !== departed;
 
   return (
     <AnimatePresence>
@@ -56,7 +68,7 @@ export function Hint({ target, previous, travel }: HintProps) {
         <motion.div
           aria-hidden
           initial={still ? false : BUBBLE}
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          animate={SHOWN}
           exit={still ? undefined : BUBBLE}
           transition={{ duration: 0.18, ease: EASE }}
           style={{ x, width }}
@@ -67,13 +79,14 @@ export function Hint({ target, previous, travel }: HintProps) {
               key={`${previous.id}>${target.id}`}
               initial={HERE}
               animate={away(-1)}
-              transition={DEPART}
+              onAnimationComplete={() => setDeparted(previous)}
+              transition={GLIDE}
               className={`absolute inset-0 justify-center ${LABEL}`}
             >
               {previous.label}
             </motion.span>
           )}
-          <motion.span key={target.id} initial={sliding ? away(1) : false} animate={HERE} transition={ARRIVE} className={LABEL}>
+          <motion.span key={target.id} initial={sliding ? away(1) : false} animate={HERE} transition={GLIDE} className={LABEL}>
             <span ref={label} className={LABEL}>
               {target.label}
             </span>
