@@ -22,21 +22,27 @@ interface Shown {
 const OPEN_DELAY = 400;
 const REOPEN_WINDOW = 300;
 const CLOSE_GRACE = 120;
-const SHIFT = 24;
-const MOVE = { duration: 0.38, ease: EASE } as const;
-const POP = { duration: 0.15, ease: 'easeOut' } as const;
-const DEPART = { duration: 0.16, ease: [0.4, 0, 1, 1] } as const;
-const ARRIVE = { delay: 0.14, duration: 0.26, ease: [0, 0, 0.2, 1] } as const;
+const SHIFT = 20;
+const BLUR = 'blur(8px)';
+const MOVE = { duration: 0.3, ease: EASE } as const;
+const SETTLE = { duration: 0.3, ease: [0.16, 1, 0.3, 1] } as const;
+const FLASH = { duration: 0.12, ease: 'easeOut' } as const;
+const POP = { duration: 0.16, ease: 'easeOut' } as const;
 
 const LABEL: Variants = {
-  enter: (travel: number) => ({ x: travel * SHIFT, opacity: 0, filter: 'blur(6px)' }),
-  here: { x: 0, opacity: 1, filter: 'blur(0px)', transition: ARRIVE, transitionEnd: { filter: 'none' } },
-  leave: (travel: number) => ({ x: -travel * SHIFT, opacity: 0, filter: 'blur(6px)', transition: DEPART }),
+  enter: (travel: number) => ({ x: travel * SHIFT, opacity: 0, filter: BLUR }),
+  here: { x: 0, opacity: 1, filter: 'blur(0px)', transition: { ...SETTLE, opacity: FLASH }, transitionEnd: { filter: 'none' } },
+  leave: (travel: number) => ({
+    x: -travel * SHIFT,
+    opacity: 0,
+    filter: BLUR,
+    transition: { ...SETTLE, opacity: FLASH, filter: FLASH },
+  }),
 };
 
 const BUBBLE: Variants = {
-  closed: { opacity: 0, scale: 0.95 },
-  open: { opacity: 1, scale: 1 },
+  closed: { opacity: 0, scale: 0.9, filter: 'blur(4px)' },
+  open: { opacity: 1, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
 };
 
 function targetOf(id: string, label: ReactNode, node: HTMLElement): Target {
