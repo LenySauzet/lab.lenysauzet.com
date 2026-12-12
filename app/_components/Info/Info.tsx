@@ -20,6 +20,7 @@ import { useStage } from '@/hooks/use-stage';
 import { useToday } from '@/hooks/use-today';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { isNew, neighbours } from '@/lib/experiments/order';
+import { labelOf } from '@/lib/panel/controls';
 import type { Entry } from '@/lib/experiments/types';
 import { EASE, MORPH } from '@/lib/motion';
 import { site, sourceOf } from '@/lib/site';
@@ -121,6 +122,7 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
 
 function Body({ entry }: { entry: Entry }) {
   const engine = useStage((state) => state.engine);
+  const controls = useStage((state) => (state.drawn === entry.slug ? state.store?.params.controls : undefined));
   const today = useToday();
   const { meta } = entry;
   const links = [
@@ -169,6 +171,23 @@ function Body({ entry }: { entry: Entry }) {
           </TableBody>
         </Table>
       </Section>
+
+      {controls?.size ? (
+        <Section label="Controls">
+          <Table>
+            <TableBody>
+              {[...controls].map(([key, control]) => (
+                <TableRow key={key}>
+                  <TableHead scope="row" className="w-48 font-normal text-subtle-foreground">
+                    {labelOf(key, control)}
+                  </TableHead>
+                  <TableCell className="py-2.5 align-middle whitespace-normal">{control.description}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Section>
+      ) : null}
 
       {meta.credits?.length ? (
         <Section label="Credits">

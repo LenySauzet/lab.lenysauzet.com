@@ -42,7 +42,8 @@ paths:
   control in the style of Source. A slider is its row, scrubbed by the distance dragged (a
   click never jumps it), stepped by the arrow keys, reset by a double click; its feel is the
   blog's (fill on a spring, grip clear of the text, detents, a stretch past either end), and
-  its geometry is `lib/panel/track.ts`. A control's `description` shows on its label. Every
+  its geometry is `lib/panel/track.ts`. A control's `description` shows on its label and in
+  About's Controls table. Every
   change goes through the store, so the address bar and presets follow. An experiment's
   presets only apply; a visitor's looks (`lib/panel/presets.ts`) reorder, rename, overwrite
   and delete. The toolbar's Controls button and the panel's close share `usePanelOpen`.
