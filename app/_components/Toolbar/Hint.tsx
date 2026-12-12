@@ -1,7 +1,7 @@
 'use client';
 
-import { AnimatePresence, animate, motion, useMotionValue, type MotionValue, type Variants } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
+import { AnimatePresence, motion, type Variants } from 'motion/react';
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 
@@ -9,7 +9,7 @@ interface Target {
   id: string;
   label: ReactNode;
   center: number;
-  bound: number;
+  end: boolean;
 }
 
 interface Shown {
@@ -21,17 +21,28 @@ interface Shown {
 const OPEN_DELAY = 400;
 const REOPEN_WINDOW = 300;
 const CLOSE_GRACE = 120;
-const INSET = 12;
-const SHIFT = 40;
+const SHIFT = 28;
 const BLUR = 'blur(6px)';
 const SPRING = { type: 'spring', stiffness: 400, damping: 31 } as const;
-const ARRIVE = { duration: 0.34, ease: [0.25, 0.1, 0.35, 1] } as const;
-const DEPART = { duration: 0.13, ease: [0, 0, 0.58, 1] } as const;
+const FOCUS = { duration: 0.3, ease: [0.23, 1, 0.32, 1] } as const;
+const FADE = { duration: 0.24, ease: [0.4, 0, 0.6, 1] } as const;
+const INSTANT = { duration: 0 } as const;
 
 const LABEL: Variants = {
   enter: (travel: number) => ({ x: travel * SHIFT, opacity: 0, filter: BLUR }),
-  here: { x: 0, opacity: 1, filter: 'blur(0px)', transition: ARRIVE, transitionEnd: { filter: 'none' } },
-  leave: (travel: number) => ({ x: -travel * SHIFT, opacity: 0, filter: BLUR, transition: DEPART }),
+  here: {
+    x: 0,
+    opacity: 1,
+    filter: 'blur(0px)',
+    transition: { x: SPRING, opacity: FOCUS, filter: FOCUS, layout: SPRING },
+    transitionEnd: { filter: 'none' },
+  },
+  leave: (travel: number) => ({
+    x: -travel * SHIFT,
+    opacity: 0,
+    filter: BLUR,
+    transition: { x: SPRING, opacity: FADE, filter: FADE },
+  }),
 };
 
 const BUBBLE: Variants = {
@@ -40,7 +51,9 @@ const BUBBLE: Variants = {
 };
 
 function targetOf(id: string, label: ReactNode, node: HTMLElement): Target {
-  return { id, label, center: node.offsetLeft + node.offsetWidth / 2, bound: node.parentElement?.clientWidth ?? 0 };
+  const right = node.offsetLeft + node.offsetWidth;
+  const bound = node.parentElement?.clientWidth ?? 0;
+  return { id, label, center: node.offsetLeft + node.offsetWidth / 2, end: right >= bound - 8 };
 }
 
 export function useHint() {
@@ -93,90 +106,45 @@ export function useHint() {
 
 export function Hint({ shown }: { shown?: Shown }) {
   const still = usePrefersReducedMotion();
-  const x = useMotionValue(0);
-  const width = useMotionValue(0);
+  const target = shown?.target;
 
   return (
     <AnimatePresence>
-      {shown && (
-        <motion.div
+      {shown && target && (
+        <div
           key={shown.session}
           aria-hidden
-          variants={BUBBLE}
-          initial={still ? false : 'closed'}
-          animate="open"
-          exit={still ? undefined : 'closed'}
-          transition={SPRING}
-          style={{ x, width }}
-          className="pointer-events-none absolute top-full left-0 mt-2.5 h-7 origin-top rounded-md border bg-card text-xs whitespace-nowrap text-foreground"
+          style={target.end ? { right: 0 } : { left: target.center }}
+          className={`pointer-events-none absolute top-full mt-2.5 ${target.end ? '' : '-translate-x-1/2'}`}
         >
-          <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
-            <AnimatePresence initial={false} custom={shown.travel}>
-              <Label
-                key={shown.target.id}
-                target={shown.target}
-                travel={shown.travel}
-                frameX={x}
-                frameWidth={width}
-                still={still}
-              />
+          <motion.div
+            layout
+            variants={BUBBLE}
+            initial={still ? false : 'closed'}
+            animate="open"
+            exit={still ? undefined : 'closed'}
+            transition={still ? INSTANT : SPRING}
+            style={{ borderRadius: 6 }}
+            className={`relative flex h-7 overflow-hidden border bg-card px-3 text-xs whitespace-nowrap text-foreground ${target.end ? 'origin-top-right' : 'origin-top'}`}
+          >
+            <AnimatePresence mode="popLayout" initial={false} custom={shown.travel}>
+              <motion.span
+                key={target.id}
+                layout="position"
+                custom={shown.travel}
+                variants={still ? undefined : LABEL}
+                initial="enter"
+                animate="here"
+                exit="leave"
+                transition={still ? INSTANT : undefined}
+                className="flex items-center gap-1.5"
+              >
+                {target.label}
+              </motion.span>
             </AnimatePresence>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
-  );
-}
-
-interface LabelProps {
-  target: Target;
-  travel: number;
-  frameX: MotionValue<number>;
-  frameWidth: MotionValue<number>;
-  still: boolean;
-}
-
-function Label({ target, travel, frameX, frameWidth, still }: LabelProps) {
-  const node = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const label = node.current;
-    if (!label) return;
-    let glides: { stop: () => void }[] = [];
-    let fitted = 0;
-    const fit = () => {
-      const width = label.offsetWidth + INSET * 2;
-      if (width === fitted) return;
-      const x = Math.min(target.center - width / 2, target.bound - width);
-      glides.forEach((glide) => glide.stop());
-      if (still || !travel || fitted) {
-        frameX.set(x);
-        frameWidth.set(width);
-      } else {
-        glides = [animate(frameX, x, SPRING), animate(frameWidth, width, SPRING)];
-      }
-      fitted = width;
-    };
-    fit();
-    const watch = new ResizeObserver(fit);
-    watch.observe(label);
-    return () => {
-      watch.disconnect();
-      glides.forEach((glide) => glide.stop());
-    };
-  }, [target, travel, still, frameX, frameWidth]);
-
-  return (
-    <motion.span
-      ref={node}
-      custom={travel}
-      variants={still ? undefined : LABEL}
-      initial="enter"
-      animate="here"
-      exit="leave"
-      className="absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center gap-1.5"
-    >
-      {target.label}
-    </motion.span>
   );
 }
