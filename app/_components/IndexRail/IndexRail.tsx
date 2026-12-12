@@ -36,6 +36,7 @@ const VEIL = { duration: 0.5, ease: EASE } as const;
 const PRESENCE = { duration: 0.45, ease: EASE } as const;
 const ARRIVAL = { duration: 0.8, ease: EASE, delay: 0.6 } as const;
 const ARRIVAL_BLUR = 8;
+const TITLES_AFTER = 1;
 const TICKS_DONE_MS = 2400;
 
 type Line = { key: string; kind: 'collection'; label: string; first: boolean } | { key: string; kind: 'entry'; entry: Entry };
@@ -74,7 +75,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const lines = useMemo(() => linesOf(sort), [sort]);
   const keys = useMemo(() => [...(SORTABLE ? ['sort'] : []), ...lines.map((line) => line.key)], [lines]);
   const opened = pinned || (shown && (near || focused));
-  const cascade = useCascade(keys, opened, still);
+  const cascade = useCascade(keys, opened, still, TITLES_AFTER);
   const sortShown = cascade.get('sort');
 
   const presence = useMotionValue(0);
@@ -93,9 +94,10 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const backdrop = useTransform(veil, (shown) => (shown === 0 ? 'none' : `blur(${(shown * VEIL_BLUR).toFixed(2)}px)`));
 
   useEffect(() => {
-    const running = animate(veil, opened ? 1 : 0, still ? AT_ONCE : { ...VEIL, delay: opened ? 0 : walkDuration(keys.length) });
+    const delay = opened ? (arriving ? ARRIVAL.delay : 0) : walkDuration(keys.length);
+    const running = animate(veil, opened ? 1 : 0, still ? AT_ONCE : { ...VEIL, delay });
     return () => running.stop();
-  }, [opened, still, veil, keys.length]);
+  }, [opened, still, veil, keys.length, arriving]);
 
   useEffect(() => {
     let cancelled = false;
