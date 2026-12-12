@@ -25,8 +25,9 @@ paths:
   `lib/motion.ts`.
 - **A list's fade mask stops any `backdrop-filter` inside it**: a blur under one of its
   rows cannot see the scene.
-- **The Index** opens by approaching the edge; `IndexToggle` hides it altogether, kept in
-  local storage. Its thumbnail keeps the last frame until the next poster is ready
+- **The Index** opens by the pointer's distance to the left edge, not by hovering an element,
+  so crossing the heading to reach `IndexToggle` keeps it open; the toggle hides it
+  altogether, kept in local storage. Its thumbnail keeps the last frame until the next poster is ready
   (`thumbnail-layers.ts`).
 - **The panel's content** leaves where it stands and cascades in at the top; `data-retint`
   eases its colours with the scene's tone, in the base layer so a component's own

@@ -25,6 +25,7 @@ import { useCascade, walkDuration } from './use-cascade';
 const SORTS = ['recent', 'collection'] as const;
 const SORTABLE = collectionsIn(catalogue).length > 1;
 const OPEN_DELAY = 120;
+const EDGE = 96;
 const VEIL_BLUR = 6;
 const REST_BLUR = 3;
 const VEIL_MARGIN = 160;
@@ -33,6 +34,7 @@ const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 8
 const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: EASE } as const;
 const PRESENCE = { duration: 0.45, ease: EASE } as const;
+const ARRIVAL = { duration: 0.8, ease: EASE, delay: 0.25 } as const;
 
 type Line = { key: string; kind: 'collection'; label: string; first: boolean } | { key: string; kind: 'entry'; entry: Entry };
 
@@ -71,12 +73,14 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const cascade = useCascade(keys, opened, still);
   const sortShown = cascade.get('sort');
 
-  const presence = useMotionValue(present ? 1 : 0);
+  const presence = useMotionValue(0);
+  const arrived = useRef(false);
   const rested = useTransform(presence, (shown) => (shown === 0 ? 'none' : `blur(${(shown * REST_BLUR).toFixed(2)}px)`));
   const shift = useTransform(presence, (shown) => (shown - 1) * 12);
 
   useEffect(() => {
-    const running = animate(presence, present ? 1 : 0, still ? AT_ONCE : PRESENCE);
+    const running = animate(presence, present ? 1 : 0, still ? AT_ONCE : arrived.current ? PRESENCE : ARRIVAL);
+    arrived.current = true;
     return () => running.stop();
   }, [present, still, presence]);
 
@@ -123,21 +127,40 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const approach = () => {
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    setNear(false);
-    setPointed(undefined);
-  };
+  const reach = useRef(EDGE);
+  useEffect(() => {
+    reach.current = widest ? widest + VEIL_MARGIN : EDGE;
+  }, [widest]);
+
+  useEffect(() => {
+    let inside = false;
+    const leave = () => {
+      inside = false;
+      clearTimeout(timer.current);
+      setNear(false);
+      setPointed(undefined);
+    };
+    const follow = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      if (!inside && event.clientX < EDGE) {
+        inside = true;
+        clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
+      } else if (inside && event.clientX > reach.current) leave();
+    };
+    const out = (event: PointerEvent) => !event.relatedTarget && inside && leave();
+    window.addEventListener('pointermove', follow, { passive: true });
+    document.addEventListener('pointerout', out);
+    return () => {
+      window.removeEventListener('pointermove', follow);
+      document.removeEventListener('pointerout', out);
+    };
+  }, []);
 
   return (
     <nav
       aria-label="Experiments"
       inert={!present}
-      onPointerLeave={leave}
       onFocus={(event) => event.target.matches(':focus-visible') && setFocused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -150,7 +173,6 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
         className="absolute inset-y-0 left-0 w-16"
         style={{ backdropFilter: rested, WebkitBackdropFilter: rested, maskImage: RAMP, WebkitMaskImage: RAMP }}
       />
-      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-24" />
 
       <motion.div
         aria-hidden
