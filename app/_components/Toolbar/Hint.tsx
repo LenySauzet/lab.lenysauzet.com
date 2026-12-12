@@ -1,97 +1,135 @@
 'use client';
 
-import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, type Variants } from 'motion/react';
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
-import { EASE } from '@/lib/motion';
+import { AT_ONCE, EASE } from '@/lib/motion';
 
-export interface HintTarget {
+interface Target {
   id: string;
   label: ReactNode;
   center: number;
-  bound: number;
+  end: boolean;
 }
 
-interface HintProps {
-  target?: HintTarget;
-  previous?: HintTarget;
+interface Shown {
+  target: Target;
+  session: number;
   travel: number;
 }
 
-const PADDING = 24;
-const SHIFT = 40;
-const GLIDE = { duration: 0.36, ease: EASE } as const;
-const HERE = { x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
-const SHOWN = { opacity: 1, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
-const BUBBLE = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
-const LABEL = 'flex items-center gap-1.5 whitespace-nowrap';
+const OPEN_DELAY = 400;
+const REOPEN_WINDOW = 300;
+const CLOSE_GRACE = 120;
+const SHIFT = 24;
+const MOVE = { duration: 0.38, ease: EASE } as const;
+const POP = { duration: 0.15, ease: 'easeOut' } as const;
 
-export function Hint({ target, previous, travel }: HintProps) {
+const LABEL: Variants = {
+  enter: (travel: number) => ({ x: travel * SHIFT, opacity: 0, filter: 'blur(6px)' }),
+  here: { x: 0, opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
+  leave: (travel: number) => ({ x: -travel * SHIFT, opacity: 0, filter: 'blur(6px)' }),
+};
+
+const BUBBLE: Variants = {
+  closed: { opacity: 0, scale: 0.95 },
+  open: { opacity: 1, scale: 1 },
+};
+
+function targetOf(id: string, label: ReactNode, node: HTMLElement): Target {
+  const right = node.offsetLeft + node.offsetWidth;
+  return { id, label, center: node.offsetLeft + node.offsetWidth / 2, end: right >= (node.parentElement?.clientWidth ?? 0) - 8 };
+}
+
+export function useHint() {
+  const [shown, setShown] = useState<Shown>();
+  const current = useRef<Shown>(undefined);
+  const closedAt = useRef(0);
+  const timer = useRef<number>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const show = (target: Target) => {
+    const was = current.current;
+    const next = was
+      ? { target, session: was.session, travel: Math.sign(target.center - was.target.center) }
+      : { target, session: Date.now(), travel: 0 };
+    current.current = next;
+    setShown(next);
+  };
+  const hide = () => {
+    clearTimeout(timer.current);
+    if (current.current) closedAt.current = performance.now();
+    current.current = undefined;
+    setShown(undefined);
+  };
+
+  const on = (id: string, label: ReactNode, play: () => void) => ({
+    onPointerEnter: (event: { currentTarget: HTMLElement }) => {
+      play();
+      clearTimeout(timer.current);
+      const target = targetOf(id, label, event.currentTarget);
+      const warm = current.current || performance.now() - closedAt.current < REOPEN_WINDOW;
+      if (warm) show(target);
+      else timer.current = window.setTimeout(() => show(target), OPEN_DELAY);
+    },
+    onPointerLeave: () => {
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(hide, CLOSE_GRACE);
+    },
+    onPointerDown: hide,
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      if (!event.currentTarget.matches(':focus-visible')) return;
+      clearTimeout(timer.current);
+      show(targetOf(id, label, event.currentTarget));
+    },
+    onBlur: hide,
+  });
+
+  return { shown, on };
+}
+
+export function Hint({ shown }: { shown?: Shown }) {
   const still = usePrefersReducedMotion();
-  const width = useMotionValue(0);
-  const x = useMotionValue(0);
-  const label = useRef<HTMLSpanElement>(null);
-  const [departed, setDeparted] = useState<HintTarget>();
-  const away = (side: number) => ({ x: side * travel * SHIFT, filter: 'blur(3px)' });
-
-  useLayoutEffect(() => {
-    const node = label.current;
-    if (!target || !node) return;
-    let glides: { stop: () => void }[] = [];
-    let first = true;
-    const fit = () => {
-      const next = node.offsetWidth + PADDING;
-      const left = Math.min(target.center - next / 2, target.bound - next);
-      glides.forEach((glide) => glide.stop());
-      if (still || !travel || !first) {
-        width.set(next);
-        x.set(left);
-      } else {
-        glides = [animate(width, next, GLIDE), animate(x, left, GLIDE)];
-      }
-      first = false;
-    };
-    const watch = new ResizeObserver(fit);
-    watch.observe(node);
-    return () => {
-      watch.disconnect();
-      glides.forEach((glide) => glide.stop());
-    };
-  }, [target, travel, still, width, x]);
-
-  const sliding = !still && travel !== 0 && previous && previous !== departed;
+  const target = shown?.target;
 
   return (
     <AnimatePresence>
-      {target && (
-        <motion.div
+      {shown && target && (
+        <div
+          key={shown.session}
           aria-hidden
-          initial={still ? false : BUBBLE}
-          animate={SHOWN}
-          exit={still ? undefined : BUBBLE}
-          transition={{ duration: 0.18, ease: EASE }}
-          style={{ x, width }}
-          className="pointer-events-none absolute top-full left-0 mt-2.5 flex h-7 origin-top items-center justify-center overflow-hidden rounded-md border bg-card text-xs text-foreground"
+          style={target.end ? { right: 0 } : { left: target.center }}
+          className={`pointer-events-none absolute top-full mt-2.5 ${target.end ? '' : '-translate-x-1/2'}`}
         >
-          {sliding && (
-            <motion.span
-              key={`${previous.id}>${target.id}`}
-              initial={HERE}
-              animate={away(-1)}
-              onAnimationComplete={() => setDeparted(previous)}
-              transition={GLIDE}
-              className={`absolute inset-0 justify-center ${LABEL}`}
-            >
-              {previous.label}
-            </motion.span>
-          )}
-          <motion.span key={target.id} initial={sliding ? away(1) : false} animate={HERE} transition={GLIDE} className={LABEL}>
-            <span ref={label} className={LABEL}>
-              {target.label}
-            </span>
-          </motion.span>
-        </motion.div>
+          <motion.div
+            layout
+            variants={BUBBLE}
+            initial={still ? false : 'closed'}
+            animate="open"
+            exit={still ? undefined : 'closed'}
+            transition={still ? AT_ONCE : { ...POP, layout: MOVE }}
+            style={{ borderRadius: 6 }}
+            className={`relative flex h-7 overflow-hidden border bg-card px-3 text-xs whitespace-nowrap text-foreground ${target.end ? 'origin-top-right' : 'origin-top'}`}
+          >
+            <AnimatePresence mode="popLayout" initial={false} custom={shown.travel}>
+              <motion.span
+                key={target.id}
+                layout="position"
+                custom={shown.travel}
+                variants={still ? undefined : LABEL}
+                initial="enter"
+                animate="here"
+                exit="leave"
+                transition={MOVE}
+                className="flex items-center gap-1.5"
+              >
+                {target.label}
+              </motion.span>
+            </AnimatePresence>
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );

@@ -38,5 +38,6 @@ paths:
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
 - **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`): it glides to
-  the button pointed at, resizes, and slides its label in from the side it travels to. It
-  opens on keyboard focus only, or returning to the tab reopens the last one clicked.
+  the button pointed at through Motion's `layout`, and its labels cross with blur. Once
+  closed it reopens in place as a new bubble, never gliding from where it last was. Focus
+  opens it only when visible, or returning to the tab reopens the last one clicked.
