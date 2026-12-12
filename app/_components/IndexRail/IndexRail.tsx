@@ -213,7 +213,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
           width: widest ? widest + 48 : undefined,
         }}
         className={cn(
-          'absolute inset-y-0 left-0 overflow-y-auto overscroll-contain [scrollbar-width:none]',
+          'absolute inset-y-0 left-0 overflow-y-auto [scrollbar-width:none]',
           opened ? 'pointer-events-auto' : 'pointer-events-none',
         )}
       >
