@@ -25,11 +25,13 @@ const CLOSE_GRACE = 120;
 const SHIFT = 24;
 const MOVE = { duration: 0.38, ease: EASE } as const;
 const POP = { duration: 0.15, ease: 'easeOut' } as const;
+const DEPART = { duration: 0.16, ease: [0.4, 0, 1, 1] } as const;
+const ARRIVE = { delay: 0.14, duration: 0.26, ease: [0, 0, 0.2, 1] } as const;
 
 const LABEL: Variants = {
   enter: (travel: number) => ({ x: travel * SHIFT, opacity: 0, filter: 'blur(6px)' }),
-  here: { x: 0, opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
-  leave: (travel: number) => ({ x: -travel * SHIFT, opacity: 0, filter: 'blur(6px)' }),
+  here: { x: 0, opacity: 1, filter: 'blur(0px)', transition: ARRIVE, transitionEnd: { filter: 'none' } },
+  leave: (travel: number) => ({ x: -travel * SHIFT, opacity: 0, filter: 'blur(6px)', transition: DEPART }),
 };
 
 const BUBBLE: Variants = {
@@ -122,7 +124,7 @@ export function Hint({ shown }: { shown?: Shown }) {
                 initial="enter"
                 animate="here"
                 exit="leave"
-                transition={MOVE}
+                transition={{ layout: MOVE }}
                 className="flex items-center gap-1.5"
               >
                 {target.label}
