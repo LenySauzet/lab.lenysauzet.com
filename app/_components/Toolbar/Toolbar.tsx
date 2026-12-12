@@ -2,31 +2,22 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, type ComponentType } from 'react';
 
+import { Hint, useHint } from '@/components/Hint';
 import { CommandIcon } from '@/components/icons/command';
 import { FullScreenIcon } from '@/components/icons/full-screen';
 import { GithubIcon } from '@/components/icons/github';
 import { InformationCircleIcon } from '@/components/icons/information-circle';
-import type { AnimatedIconHandle, AnimatedIconProps } from '@/hooks/use-icon-animation';
+import { SlidersHorizontalIcon } from '@/components/icons/sliders-horizontal';
+import { useGlyph } from '@/hooks/use-glyph';
 import { usePalette } from '@/hooks/use-palette';
+import { usePanelOpen } from '@/hooks/use-panel-open';
 import { keyLabel, modifierLabel, platformOf, TOGGLE_KEY } from '@/lib/keys';
 import { previewOf, site, sourceOf } from '@/lib/site';
 
-import { Hint, useHint } from './Hint';
-
-type AnimatedIcon = ComponentType<AnimatedIconProps>;
 
 const BUTTON =
   'grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-[scale,background-color,color] duration-150 ease-out hover:bg-foreground/8 hover:text-foreground active:scale-95 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-foreground/10 aria-pressed:text-foreground motion-reduce:transition-none motion-reduce:active:scale-100';
-
-function useGlyph(Icon: AnimatedIcon) {
-  const handle = useRef<AnimatedIconHandle>(null);
-  return {
-    glyph: <Icon ref={handle} size={18} />,
-    play: () => handle.current?.startAnimation(),
-  };
-}
 
 function Shortcut() {
   return (
@@ -46,7 +37,9 @@ interface ToolbarProps {
 export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
   const openPalette = usePalette((state) => state.setOpen);
   const router = useRouter();
+  const [controlsOpen, setControlsOpen] = usePanelOpen();
   const about = useGlyph(InformationCircleIcon);
+  const controls = useGlyph(SlidersHorizontalIcon);
   const preview = useGlyph(FullScreenIcon);
   const source = useGlyph(GithubIcon);
   const commands = useGlyph(CommandIcon);
@@ -64,6 +57,18 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
           className={BUTTON}
         >
           {about.glyph}
+        </button>
+      )}
+      {slug && (
+        <button
+          type="button"
+          aria-label="Controls"
+          aria-pressed={controlsOpen}
+          {...hint.on('controls', 'Controls', controls.play)}
+          onClick={() => setControlsOpen(!controlsOpen)}
+          className={BUTTON}
+        >
+          {controls.glyph}
         </button>
       )}
       {slug && (

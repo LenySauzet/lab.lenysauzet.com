@@ -1,30 +1,36 @@
 import { normalize, type AnyValues, type Params, type Value } from '@lab/kit';
 
-export type Saved = Readonly<Record<string, AnyValues>>;
+export interface Look {
+  id: string;
+  name: string;
+  values: AnyValues;
+}
 
 export const savedKey = (slug: string) => `lab:presets:${slug}`;
 
-export function parseSaved(params: Params, text: string | null): Saved {
-  if (!text) return {};
+export function parseSaved(params: Params, text: string | null): Look[] {
+  if (!text) return [];
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return {};
+    return [];
   }
-  if (!raw || typeof raw !== 'object') return {};
-  const saved: Record<string, AnyValues> = {};
-  for (const [name, entry] of Object.entries(raw)) {
+  if (!Array.isArray(raw)) return [];
+  const looks: Look[] = [];
+  for (const entry of raw) {
     if (!entry || typeof entry !== 'object') continue;
+    const { id, name, values: stored } = entry as Record<string, unknown>;
+    if (typeof id !== 'string' || typeof name !== 'string' || !stored || typeof stored !== 'object') continue;
     const values: Record<string, Value> = { ...(params.defaults as AnyValues) };
     for (const [key, control] of params.controls) {
       if (control.kind === 'button') continue;
-      const value = normalize(control, (entry as Record<string, unknown>)[key]);
+      const value = normalize(control, (stored as Record<string, unknown>)[key]);
       if (value !== undefined) values[key] = value;
     }
-    saved[name] = values;
+    looks.push({ id, name, values });
   }
-  return saved;
+  return looks;
 }
 
 export function nextName(taken: Iterable<string>) {

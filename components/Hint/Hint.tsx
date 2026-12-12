@@ -15,6 +15,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type Rea
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { AT_ONCE } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 interface Target {
   id: string;
@@ -97,9 +98,9 @@ export function useHint() {
     timer.current = window.setTimeout(hide, CLOSE_GRACE);
   };
 
-  const on = (id: string, label: ReactNode, play: () => void) => ({
+  const on = (id: string, label: ReactNode, play?: () => void) => ({
     onPointerEnter: (event: { currentTarget: HTMLElement }) => {
-      play();
+      play?.();
       clearTimeout(timer.current);
       const target = targetOf(id, label, event.currentTarget);
       const warm = current.current || performance.now() - closedAt.current < REOPEN_WINDOW;
@@ -119,13 +120,17 @@ export function useHint() {
   return { shown, on };
 }
 
-export function Hint({ shown }: { shown?: Shown }) {
+type Side = 'below' | 'above';
+
+export function Hint({ shown, side = 'below' }: { shown?: Shown; side?: Side }) {
   const still = usePrefersReducedMotion();
 
-  return <AnimatePresence>{shown && <Bubble key={shown.session} shown={shown} still={still} />}</AnimatePresence>;
+  return (
+    <AnimatePresence>{shown && <Bubble key={shown.session} shown={shown} side={side} still={still} />}</AnimatePresence>
+  );
 }
 
-function Bubble({ shown, still }: { shown: Shown; still: boolean }) {
+function Bubble({ shown, side, still }: { shown: Shown; side: Side; still: boolean }) {
   const { target } = shown;
   const bubble = useRef<HTMLDivElement>(null);
   const sizer = useRef<HTMLSpanElement>(null);
@@ -170,7 +175,11 @@ function Bubble({ shown, still }: { shown: Shown; still: boolean }) {
   useEffect(() => () => glides.current.forEach((glide) => glide.stop()), []);
 
   return (
-    <motion.div aria-hidden style={{ x }} className="pointer-events-none absolute top-full left-0 mt-2.5">
+    <motion.div
+      aria-hidden
+      style={{ x }}
+      className={cn('pointer-events-none absolute left-0 z-10', side === 'below' ? 'top-full mt-2.5' : 'bottom-full mb-2.5')}
+    >
       <motion.div
         ref={bubble}
         variants={BUBBLE}
@@ -178,7 +187,10 @@ function Bubble({ shown, still }: { shown: Shown; still: boolean }) {
         animate="open"
         exit={still ? undefined : 'closed'}
         transition={still ? AT_ONCE : SPRING}
-        className="relative flex h-7 origin-top overflow-hidden rounded-md border bg-card px-3 text-xs whitespace-nowrap text-foreground"
+        className={cn(
+          'relative flex h-7 overflow-hidden rounded-md border bg-card px-3 text-xs whitespace-nowrap text-foreground',
+          side === 'below' ? 'origin-top' : 'origin-bottom',
+        )}
       >
         <span ref={sizer} className={`invisible ${LABEL}`}>
           {target.label}

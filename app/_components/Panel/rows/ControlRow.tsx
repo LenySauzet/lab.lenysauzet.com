@@ -8,6 +8,7 @@ import { useParam } from '@/hooks/use-param';
 import { labelOf } from '@/lib/panel/controls';
 import { cn } from '@/lib/utils';
 
+import { Described } from './Described';
 import { ROW, VALUE } from './row';
 import { Track } from './Track';
 
@@ -23,10 +24,11 @@ export function ControlRow({ store, name, control }: ControlRowProps) {
     return (
       <button
         type="button"
+        data-row
         onClick={() => store.trigger(name as never)}
-        className={cn(ROW, 'cursor-pointer transition-colors hover:bg-foreground/[0.08] hover:text-foreground')}
+        className={cn(ROW, 'active:scale-[0.98]')}
       >
-        {label}
+        <Described text={control.description}>{label}</Described>
       </button>
     );
   }
@@ -46,17 +48,32 @@ function ValueRow({
 }) {
   const value = useParam(store, name);
   const set = (next: Value) => store.set({ [name]: next } as never);
+  const named = <Described text={control.description}>{label}</Described>;
 
   switch (control.kind) {
     case 'slider':
-      return <Track label={label} value={value as number} control={control} onChange={set} />;
+      return (
+        <Track label={label} description={control.description} value={value as number} control={control} onChange={set} />
+      );
     case 'vector2': {
       const [x, y] = value as readonly [number, number];
       const axis = (index: 0 | 1) => ({ ...control, kind: 'slider' as const, default: control.default[index] });
       return (
         <>
-          <Track label={`${label} x`} value={x} control={axis(0)} onChange={(next) => set([next, y])} />
-          <Track label={`${label} y`} value={y} control={axis(1)} onChange={(next) => set([x, next])} />
+          <Track
+            label={`${label} x`}
+            description={control.description}
+            value={x}
+            control={axis(0)}
+            onChange={(next) => set([next, y])}
+          />
+          <Track
+            label={`${label} y`}
+            description={control.description}
+            value={y}
+            control={axis(1)}
+            onChange={(next) => set([x, next])}
+          />
         </>
       );
     }
@@ -65,31 +82,27 @@ function ValueRow({
         <button
           type="button"
           role="switch"
+          data-row
           aria-checked={value as boolean}
           onClick={() => set(!value)}
-          className={cn(ROW, 'cursor-pointer')}
+          className={cn(ROW, 'active:scale-[0.98]')}
         >
-          {label}
+          {named}
           <span
             aria-hidden
             className={cn(
-              'relative h-4 w-7 shrink-0 rounded-full transition-colors duration-200',
+              'relative flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-300',
               value ? 'bg-foreground/85' : 'bg-foreground/15',
             )}
           >
-            <span
-              className={cn(
-                'absolute top-0.5 left-0.5 size-3 rounded-full bg-card shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
-                value && 'translate-x-3',
-              )}
-            />
+            <span className="ml-0.5 block h-3 w-3 rounded-full bg-card shadow-sm [transition:translate_.25s_ease,width_.12s_ease] group-active/row:w-4 group-aria-checked/row:translate-x-3 group-aria-checked/row:[transition:translate_.35s_cubic-bezier(0.2,0.85,0.32,1.2),width_.12s_ease] group-aria-checked/row:group-active/row:translate-x-2 motion-reduce:transition-none" />
           </span>
         </button>
       );
     case 'color':
       return (
-        <label className={cn(ROW, 'cursor-pointer focus-within:ring-2 focus-within:ring-ring')}>
-          {label}
+        <label data-row className={cn(ROW, 'cursor-pointer has-focus-visible:ring-1 has-focus-visible:ring-foreground/30')}>
+          {named}
           <span className="flex items-center gap-2">
             <span className={VALUE}>{(value as string).toUpperCase()}</span>
             <span
@@ -102,14 +115,14 @@ function ValueRow({
             type="color"
             value={value as string}
             onChange={(event) => set(event.target.value)}
-            className="absolute inset-0 cursor-pointer opacity-0"
+            className="absolute inset-0 cursor-pointer opacity-0 outline-none"
           />
         </label>
       );
     case 'select':
       return (
-        <label className={cn(ROW, 'cursor-pointer focus-within:ring-2 focus-within:ring-ring')}>
-          {label}
+        <label data-row className={cn(ROW, 'cursor-pointer has-focus-visible:ring-1 has-focus-visible:ring-foreground/30')}>
+          {named}
           <span className="flex items-center gap-1">
             <span className={VALUE}>{value as string}</span>
             <HugeiconsIcon icon={ArrowUpDownIcon} size={12} className="text-subtle-foreground" />
@@ -117,7 +130,7 @@ function ValueRow({
           <select
             value={value as string}
             onChange={(event) => set(event.target.value)}
-            className="absolute inset-0 cursor-pointer opacity-0"
+            className="absolute inset-0 cursor-pointer opacity-0 outline-none"
           >
             {control.options.map((option) => (
               <option key={option}>{option}</option>

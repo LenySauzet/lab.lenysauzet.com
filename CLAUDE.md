@@ -51,7 +51,7 @@ before using an API.
 | `app/(stage)/` | `/` and every `/<slug>`, under one `Shell` mounted once |
 | `app/(preview)/` | `/<slug>/preview`, the experiment alone |
 | `app/_components/` | The shell's parts: `Shell`, `Stage`, `IndexRail`, `Info`, `Toolbar`, `Palette`, `Home` (the home scene), `ThemeProvider`, `document.ts` (fonts and body classes) |
-| `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/` |
+| `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/`, `Hint/` (the one moving tooltip of a row of buttons) |
 | `hooks/` | Zustand stores and React hooks: `use-stage` (what the stage shows), `use-tone`, `use-palette`, `use-index-shown`, … |
 | `lib/` | Logic by domain: `experiments/` (catalogue, order, metadata), `stage/` (the loop, the address bar, capabilities, the pointer), `panel/` (row values, saved looks), `motion.ts`, `keys.ts`, `info.ts`, `site.ts`, `cdn.ts` |
 | `packages/kit` | `@lab/kit`, the contract every experiment is written against |

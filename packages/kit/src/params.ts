@@ -1,50 +1,48 @@
-export interface Slider {
+interface Named {
+  label?: string;
+  description?: string;
+}
+
+export interface Slider extends Named {
   kind: 'slider';
   min: number;
   max: number;
   step?: number;
   default: number;
   unit?: string;
-  label?: string;
 }
 
-export interface Color {
+export interface Color extends Named {
   kind: 'color';
   default: string;
-  label?: string;
 }
 
-export interface Select<O extends string = string> {
+export interface Select<O extends string = string> extends Named {
   kind: 'select';
   options: readonly O[];
   default: O;
-  label?: string;
 }
 
-export interface Toggle {
+export interface Toggle extends Named {
   kind: 'toggle';
   default: boolean;
-  label?: string;
 }
 
-export interface Vector2 {
+export interface Vector2 extends Named {
   kind: 'vector2';
   min: number;
   max: number;
   step?: number;
   default: readonly [number, number];
-  label?: string;
 }
 
-export interface Button {
+export interface Button extends Named {
   kind: 'button';
-  label?: string;
 }
 
-export interface Group<S extends Schema = Schema> {
+export interface Group<S extends Schema = Schema> extends Named {
   kind: 'group';
   params: S;
-  label?: string;
   collapsed?: boolean;
 }
 
