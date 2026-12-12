@@ -38,8 +38,9 @@ paths:
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
 - **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`): it glides to
-  the button pointed at with Motion's `layout` on a spring, sized by its label in CSS: a
-  width measured in script let a mistimed measure leave it empty or clipped. Labels ride
-  the same spring, so the new one lands as the bubble does. Once closed it reopens in
-  place as a new bubble. Focus
+  the button pointed at, sized by its label in CSS; only the change of width is animated,
+  then released. No `layout`: its projection re-placed every label on each resize and made
+  fast sweeps erratic. Position, width and labels share one spring (`spring()` gives CSS
+  its curve). Each appearance of a label is a new element that keeps the direction it left
+  in. Once closed it reopens in place as a new bubble. Focus
   opens it only when visible, or returning to the tab reopens the last one clicked.
