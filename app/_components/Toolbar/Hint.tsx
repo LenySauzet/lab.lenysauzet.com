@@ -1,10 +1,9 @@
 'use client';
 
-import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue, type Variants } from 'motion/react';
+import { AnimatePresence, animate, motion, useMotionValue, type MotionValue, type Variants } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
-import { EASE } from '@/lib/motion';
 
 interface Target {
   id: string;
@@ -23,27 +22,20 @@ const OPEN_DELAY = 400;
 const REOPEN_WINDOW = 300;
 const CLOSE_GRACE = 120;
 const INSET = 12;
-const DRIFT = 10;
-const BLUR = 'blur(8px)';
-const GLIDE = { duration: 0.32, ease: EASE } as const;
-const FOCUS = { duration: 0.36, ease: [0.33, 1, 0.68, 1] } as const;
-const REVEAL = { duration: 0.2, ease: 'easeOut' } as const;
-const VANISH = { duration: 0.1, ease: 'easeOut' } as const;
-const POP = { duration: 0.16, ease: 'easeOut' } as const;
+const SHIFT = 40;
+const BLUR = 'blur(6px)';
+const SPRING = { type: 'spring', stiffness: 400, damping: 31 } as const;
+const ARRIVE = { duration: 0.34, ease: [0.25, 0.1, 0.35, 1] } as const;
+const DEPART = { duration: 0.13, ease: [0, 0, 0.58, 1] } as const;
 
 const LABEL: Variants = {
-  enter: (travel: number) => ({ x: travel * DRIFT, opacity: 0, filter: BLUR }),
-  here: { x: 0, opacity: 1, filter: 'blur(0px)', transition: { ...FOCUS, opacity: REVEAL }, transitionEnd: { filter: 'none' } },
-  leave: (travel: number) => ({
-    x: -travel * DRIFT,
-    opacity: 0,
-    filter: BLUR,
-    transition: { ...FOCUS, opacity: VANISH, filter: VANISH },
-  }),
+  enter: (travel: number) => ({ x: travel * SHIFT, opacity: 0, filter: BLUR }),
+  here: { x: 0, opacity: 1, filter: 'blur(0px)', transition: ARRIVE, transitionEnd: { filter: 'none' } },
+  leave: (travel: number) => ({ x: -travel * SHIFT, opacity: 0, filter: BLUR, transition: DEPART }),
 };
 
 const BUBBLE: Variants = {
-  closed: { opacity: 0, scale: 0.9 },
+  closed: { opacity: 0, scale: 0.7 },
   open: { opacity: 1, scale: 1 },
 };
 
@@ -114,20 +106,22 @@ export function Hint({ shown }: { shown?: Shown }) {
           initial={still ? false : 'closed'}
           animate="open"
           exit={still ? undefined : 'closed'}
-          transition={POP}
+          transition={SPRING}
           style={{ x, width }}
-          className="pointer-events-none absolute top-full left-0 mt-2.5 h-7 origin-top overflow-hidden rounded-md border bg-card text-xs whitespace-nowrap text-foreground"
+          className="pointer-events-none absolute top-full left-0 mt-2.5 h-7 origin-top rounded-md border bg-card text-xs whitespace-nowrap text-foreground"
         >
-          <AnimatePresence initial={false} custom={shown.travel}>
-            <Label
-              key={shown.target.id}
-              target={shown.target}
-              travel={shown.travel}
-              frameX={x}
-              frameWidth={width}
-              still={still}
-            />
-          </AnimatePresence>
+          <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
+            <AnimatePresence initial={false} custom={shown.travel}>
+              <Label
+                key={shown.target.id}
+                target={shown.target}
+                travel={shown.travel}
+                frameX={x}
+                frameWidth={width}
+                still={still}
+              />
+            </AnimatePresence>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -144,8 +138,6 @@ interface LabelProps {
 
 function Label({ target, travel, frameX, frameWidth, still }: LabelProps) {
   const node = useRef<HTMLSpanElement>(null);
-  const anchor = useMotionValue(INSET);
-  const left = useTransform(() => anchor.get() - frameX.get());
 
   useLayoutEffect(() => {
     const label = node.current;
@@ -156,13 +148,12 @@ function Label({ target, travel, frameX, frameWidth, still }: LabelProps) {
       const width = label.offsetWidth + INSET * 2;
       if (width === fitted) return;
       const x = Math.min(target.center - width / 2, target.bound - width);
-      anchor.set(x + INSET);
       glides.forEach((glide) => glide.stop());
       if (still || !travel || fitted) {
         frameX.set(x);
         frameWidth.set(width);
       } else {
-        glides = [animate(frameX, x, GLIDE), animate(frameWidth, width, GLIDE)];
+        glides = [animate(frameX, x, SPRING), animate(frameWidth, width, SPRING)];
       }
       fitted = width;
     };
@@ -173,21 +164,19 @@ function Label({ target, travel, frameX, frameWidth, still }: LabelProps) {
       watch.disconnect();
       glides.forEach((glide) => glide.stop());
     };
-  }, [target, travel, still, frameX, frameWidth, anchor]);
+  }, [target, travel, still, frameX, frameWidth]);
 
   return (
-    <motion.span style={{ x: left }} className="absolute inset-y-0 left-0 flex items-center">
-      <motion.span
-        ref={node}
-        custom={travel}
-        variants={still ? undefined : LABEL}
-        initial="enter"
-        animate="here"
-        exit="leave"
-        className="flex items-center gap-1.5"
-      >
-        {target.label}
-      </motion.span>
+    <motion.span
+      ref={node}
+      custom={travel}
+      variants={still ? undefined : LABEL}
+      initial="enter"
+      animate="here"
+      exit="leave"
+      className="absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center gap-1.5"
+    >
+      {target.label}
     </motion.span>
   );
 }

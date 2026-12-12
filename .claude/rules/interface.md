@@ -38,7 +38,8 @@ paths:
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
 - **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`): it glides to
-  the button pointed at under labels that stay put on screen: each label is placed in the
-  toolbar's coordinates and the bubble only clips it, so the old one blurs out where it was
-  and the new one sharpens where it lands. Once closed it reopens in place as a new bubble. Focus
+  the button pointed at on a spring, its width and position animated as values so the text
+  is never scaled. The label swap is asymmetric, after Animate UI's tooltip: the old one
+  leaves fast, the new one arrives from the side travelled to and settles slower. Once
+  closed it reopens in place as a new bubble. Focus
   opens it only when visible, or returning to the tab reopens the last one clicked.
