@@ -33,6 +33,7 @@ const CLOSE_GRACE = 120;
 
 function useHint() {
   const [target, setTarget] = useState<HintTarget>();
+  const [previous, setPrevious] = useState<HintTarget>();
   const [travel, setTravel] = useState(0);
   const timer = useRef<number>(undefined);
   const shown = useRef<HintTarget>(undefined);
@@ -42,6 +43,7 @@ function useHint() {
   const show = (next: HintTarget) => {
     const was = shown.current;
     setTravel(was ? Math.sign(next.center - was.center) : 0);
+    setPrevious(was);
     shown.current = next;
     setTarget(next);
   };
@@ -78,7 +80,7 @@ function useHint() {
     onBlur: hide,
   });
 
-  return { target, travel, on };
+  return { target, previous, travel, on };
 }
 
 function Shortcut() {
@@ -162,7 +164,7 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
       >
         {commands.glyph}
       </button>
-      <Hint target={hint.target} travel={hint.travel} />
+      <Hint target={hint.target} previous={hint.previous} travel={hint.travel} />
     </div>
   );
 }
