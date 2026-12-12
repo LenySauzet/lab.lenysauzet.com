@@ -6,6 +6,7 @@ import {
   motion,
   useIsPresent,
   useMotionValue,
+  usePresenceData,
   type AnimationPlaybackControls,
   type MotionValue,
   type Variants,
@@ -13,6 +14,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
+import { AT_ONCE } from '@/lib/motion';
 
 interface Target {
   id: string;
@@ -26,7 +28,6 @@ interface Shown {
   session: number;
   travel: number;
   key: string;
-  departures: Map<string, number>;
 }
 
 const OPEN_DELAY = 400;
@@ -37,10 +38,9 @@ const BLUR = 'blur(6px)';
 const SPRING = { type: 'spring', stiffness: 400, damping: 31 } as const;
 const FOCUS = { duration: 0.3, ease: [0.23, 1, 0.32, 1] } as const;
 const FADE = { duration: 0.24, ease: [0.4, 0, 0.6, 1] } as const;
-const INSTANT = { duration: 0 } as const;
 const LABEL = 'flex items-center gap-1.5';
 
-const labelOf = (key: string): Variants => ({
+const labelOf = (departure: number): Variants => ({
   enter: { opacity: 0, filter: BLUR },
   here: {
     x: 0,
@@ -49,12 +49,12 @@ const labelOf = (key: string): Variants => ({
     transition: { opacity: FOCUS, filter: FOCUS },
     transitionEnd: { filter: 'none' },
   },
-  leave: (departures: Map<string, number>) => ({
-    x: -(departures.get(key) ?? 0) * SHIFT,
+  leave: {
+    x: -departure * SHIFT,
     opacity: 0,
     filter: BLUR,
     transition: { x: SPRING, opacity: FADE, filter: FADE },
-  }),
+  },
 });
 
 const BUBBLE: Variants = {
@@ -79,11 +79,9 @@ export function useHint() {
     const was = current.current;
     if (was?.target.id === target.id) return;
     const key = `${target.id}:${++serial.current}`;
-    const travel = was ? Math.sign(target.center - was.target.center) : 0;
-    if (was) was.departures.set(was.key, travel);
     const next = was
-      ? { target, travel, key, session: was.session, departures: was.departures }
-      : { target, travel, key, session: Date.now(), departures: new Map<string, number>() };
+      ? { target, key, session: was.session, travel: Math.sign(target.center - was.target.center) }
+      : { target, key, session: serial.current, travel: 0 };
     current.current = next;
     setShown(next);
   };
@@ -92,6 +90,11 @@ export function useHint() {
     if (current.current) closedAt.current = performance.now();
     current.current = undefined;
     setShown(undefined);
+  };
+
+  const release = () => {
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(hide, CLOSE_GRACE);
   };
 
   const on = (id: string, label: ReactNode, play: () => void) => ({
@@ -103,17 +106,14 @@ export function useHint() {
       if (warm) show(target);
       else timer.current = window.setTimeout(() => show(target), OPEN_DELAY);
     },
-    onPointerLeave: () => {
-      clearTimeout(timer.current);
-      timer.current = window.setTimeout(hide, CLOSE_GRACE);
-    },
+    onPointerLeave: release,
     onPointerDown: hide,
     onFocus: (event: FocusEvent<HTMLElement>) => {
       if (!event.currentTarget.matches(':focus-visible')) return;
       clearTimeout(timer.current);
       show(targetOf(id, label, event.currentTarget));
     },
-    onBlur: hide,
+    onBlur: release,
   });
 
   return { shown, on };
@@ -177,21 +177,14 @@ function Bubble({ shown, still }: { shown: Shown; still: boolean }) {
         initial={still ? false : 'closed'}
         animate="open"
         exit={still ? undefined : 'closed'}
-        transition={still ? INSTANT : SPRING}
+        transition={still ? AT_ONCE : SPRING}
         className="relative flex h-7 origin-top overflow-hidden rounded-md border bg-card px-3 text-xs whitespace-nowrap text-foreground"
       >
         <span ref={sizer} className={`invisible ${LABEL}`}>
           {target.label}
         </span>
-        <AnimatePresence initial={false} custom={shown.departures}>
-          <Label
-            key={shown.key}
-            id={shown.key}
-            travel={shown.travel}
-            progress={progress}
-            departures={shown.departures}
-            still={still}
-          >
+        <AnimatePresence initial={false} custom={shown.travel}>
+          <Label key={shown.key} travel={shown.travel} progress={progress} still={still}>
             {target.label}
           </Label>
         </AnimatePresence>
@@ -201,16 +194,17 @@ function Bubble({ shown, still }: { shown: Shown; still: boolean }) {
 }
 
 interface LabelProps {
-  id: string;
   travel: number;
   progress: MotionValue<number>;
-  departures: Map<string, number>;
   still: boolean;
   children: ReactNode;
 }
 
-function Label({ id, travel, progress, departures, still, children }: LabelProps) {
+function Label({ travel, progress, still, children }: LabelProps) {
   const present = useIsPresent();
+  const leaving: number = usePresenceData() ?? 0;
+  const [departure, setDeparture] = useState<number>();
+  if (!present && departure === undefined) setDeparture(leaving);
   const arrival = useMotionValue(still ? 0 : travel * SHIFT);
 
   useLayoutEffect(() => {
@@ -221,12 +215,11 @@ function Label({ id, travel, progress, departures, still, children }: LabelProps
   return (
     <motion.span style={{ x: arrival }} className={`absolute inset-y-0 left-1/2 -translate-x-1/2 ${LABEL}`}>
       <motion.span
-        custom={departures}
-        variants={still ? undefined : labelOf(id)}
+        variants={still ? undefined : labelOf(departure ?? leaving)}
         initial="enter"
         animate="here"
         exit="leave"
-        transition={still ? INSTANT : undefined}
+        transition={still ? AT_ONCE : undefined}
         className={LABEL}
       >
         {children}

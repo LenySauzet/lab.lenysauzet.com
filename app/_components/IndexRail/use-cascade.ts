@@ -16,11 +16,18 @@ const beatOf = (count: number, beat = BEAT, walk = WALK) => Math.min(beat, walk 
 
 export const walkDuration = (count: number) => beatOf(count) * Math.max(0, count - 1);
 
+export function walkOf(count: number, told: number, arriving: boolean) {
+  const from = arriving ? -1 : 0;
+  const to = (told || count) - 1;
+  const beat = arriving ? beatOf(count, ARRIVAL_BEAT, ARRIVAL_WALK) : beatOf(count);
+  return { from, to, duration: beat * (to - from) };
+}
+
 export function useCascade(
   keys: readonly string[],
   opened: boolean,
   still: boolean,
-  arrival: number,
+  arrivalDelay: number,
 ): Map<string, MotionValue<number>> {
   const shown = useMemo(() => new Map(keys.map((key) => [key, motionValue(0)] as const)), [keys]);
   const walk = useMemo(() => [...shown.values()], [shown]);
@@ -32,15 +39,14 @@ export function useCascade(
 
   useEffect(() => {
     if (!count) return;
-    const last = (told.current || count) - 1;
     born.current ??= { at: performance.now(), opened };
-    const wait = arrival - (performance.now() - born.current.at) / 1000;
+    const wait = arrivalDelay - (performance.now() - born.current.at) / 1000;
     arriving.current = born.current.opened && opened && !still && wait > 0;
+    const { from, to, duration } = walkOf(count, told.current, arriving.current);
     told.current = 0;
-    boundary.set(-1);
-    const beat = arriving.current ? beatOf(count, ARRIVAL_BEAT, ARRIVAL_WALK) : beatOf(count);
-    const running = animate(boundary, last, {
-      duration: still ? 0 : beat * (last + 1),
+    boundary.set(from);
+    const running = animate(boundary, to, {
+      duration: still ? 0 : duration,
       delay: arriving.current ? wait : 0,
       ease: 'linear',
       onComplete: () => {
@@ -49,7 +55,7 @@ export function useCascade(
       },
     });
     return () => running.stop();
-  }, [opened, still, count, boundary, arrival]);
+  }, [opened, still, count, boundary, arrivalDelay]);
 
   useMotionValueEvent(boundary, 'change', (reached) => {
     while (told.current < count && told.current <= reached) {

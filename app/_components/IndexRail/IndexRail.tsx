@@ -1,7 +1,7 @@
 'use client';
 
 import { animate, motion, useMotionValue, useTransform } from 'motion/react';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 
 import { ArrowDownDoubleIcon } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
@@ -38,7 +38,12 @@ const PRESENCE = { duration: 0.45, ease: EASE } as const;
 const ARRIVAL = { duration: 0.8, ease: EASE, delay: 0.6 } as const;
 const ARRIVAL_BLUR = 8;
 const TITLES_AFTER = 1;
-const TICKS_DONE_MS = 2400;
+const TICK = { after: 700, step: 14, grow: 500 };
+const TICK_STYLE = {
+  '--tick-after': `${TICK.after}ms`,
+  '--tick-step': `${TICK.step}ms`,
+  '--tick-grow': `${TICK.grow}ms`,
+} as CSSProperties;
 
 type Line = { key: string; kind: 'collection'; label: string; first: boolean } | { key: string; kind: 'entry'; entry: Entry };
 
@@ -136,12 +141,12 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
-    list.current
-      ?.querySelectorAll<HTMLElement>('[data-tick]')
-      .forEach((tick, index) => tick.style.setProperty('--i', `${index}`));
-    const done = window.setTimeout(() => setArriving(false), TICKS_DONE_MS);
+    const ticks = list.current?.querySelectorAll<HTMLElement>('[data-tick]') ?? [];
+    ticks.forEach((tick, index) => tick.style.setProperty('--i', `${index}`));
+    if (!arriving) return;
+    const done = window.setTimeout(() => setArriving(false), TICK.after + ticks.length * TICK.step + TICK.grow);
     return () => clearTimeout(done);
-  }, []);
+  }, [lines, arriving]);
 
   const reach = useRef(EDGE);
   useEffect(() => {
@@ -211,14 +216,14 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
           filter: blur,
           maskImage: EDGES,
           WebkitMaskImage: EDGES,
-          width: widest ? widest + 48 : undefined,
+          width: widest ? widest + LEAVE_MARGIN : undefined,
         }}
         className={cn(
           'absolute inset-y-0 left-0 overflow-y-auto [scrollbar-width:none]',
           opened ? 'pointer-events-auto' : 'pointer-events-none',
         )}
       >
-        <div data-arriving={arriving || undefined} className="flex flex-col pt-[38vh] pb-[50vh]">
+        <div data-arriving={arriving || undefined} style={TICK_STYLE} className="flex flex-col pt-[38vh] pb-[50vh]">
           {sortShown && (
             <button
               type="button"

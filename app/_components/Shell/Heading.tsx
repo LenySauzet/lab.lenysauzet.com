@@ -4,12 +4,11 @@ import { motion } from 'motion/react';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { MORPH } from '@/lib/motion';
 
-const ARRIVE = { opacity: 0, filter: 'blur(4px)' };
-const HERE = { opacity: 1, filter: 'blur(0px)' };
+const ARRIVE = { ...MORPH.away, scale: 1 };
 
 export function Heading({ meta }: { meta: Pick<ExperimentMeta, 'title' | 'collection'> }) {
   const still = usePrefersReducedMotion();
-  const appear = { initial: still ? false : ARRIVE, animate: HERE, transition: MORPH.transition } as const;
+  const appear = { initial: still ? false : ARRIVE, animate: MORPH.here, transition: MORPH.transition } as const;
   return (
     <p className="halo pointer-events-none flex items-baseline gap-3 text-sm">
       <motion.span key={meta.title} {...appear} className="font-medium text-ink">

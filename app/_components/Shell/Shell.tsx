@@ -27,14 +27,14 @@ export function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => trackPointer(), []);
 
+  const opened = info && !!entry;
+
   useEffect(() => {
-    if (!info) return;
+    if (!opened) return;
     const close = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && setInfo(false);
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
-  }, [info, setInfo]);
-
-  const opened = info && !!entry;
+  }, [opened, setInfo]);
 
   return (
     <div

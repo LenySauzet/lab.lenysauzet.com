@@ -133,8 +133,8 @@
 }
 
 [data-arriving] [data-tick] {
-  animation: tick-grow 500ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
-  animation-delay: calc(700ms + var(--i, 0) * 14ms);
+  animation: tick-grow var(--tick-grow) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation-delay: calc(var(--tick-after) + var(--i, 0) * var(--tick-step));
 }
 
 @media (prefers-reduced-motion: reduce) {
