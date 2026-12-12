@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant data-selected (&:where([data-selected='true']));
@@ -84,7 +83,7 @@
   }
   html,
   body {
-    @apply h-full overflow-hidden overscroll-none;
+    @apply h-full overflow-hidden overscroll-x-none;
   }
   body {
     @apply bg-background text-foreground;
@@ -125,6 +124,23 @@
   text-shadow:
     0 0 6px var(--ink-halo),
     0 0 14px var(--ink-halo);
+}
+
+@keyframes tick-grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+[data-arriving] [data-tick] {
+  animation: tick-grow var(--tick-grow) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation-delay: calc(var(--tick-after) + var(--i, 0) * var(--tick-step));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-arriving] [data-tick] {
+    animation: none;
+  }
 }
 
 @keyframes theme-sweep {

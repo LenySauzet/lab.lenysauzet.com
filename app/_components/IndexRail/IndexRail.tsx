@@ -1,7 +1,7 @@
 'use client';
 
 import { animate, motion, useMotionValue, useTransform } from 'motion/react';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 
 import { ArrowDownDoubleIcon } from '@/components/icons/arrow-down-double';
 import { Badge } from '@/components/ui/badge';
@@ -25,14 +25,25 @@ import { useCascade, walkDuration } from './use-cascade';
 const SORTS = ['recent', 'collection'] as const;
 const SORTABLE = collectionsIn(catalogue).length > 1;
 const OPEN_DELAY = 120;
+const EDGE = 96;
 const VEIL_BLUR = 6;
 const REST_BLUR = 3;
 const VEIL_MARGIN = 160;
+const LEAVE_MARGIN = 48;
 const RAMP = fadeRamp('to right', 0);
 const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 86%, transparent)';
 const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: EASE } as const;
 const PRESENCE = { duration: 0.45, ease: EASE } as const;
+const ARRIVAL = { duration: 0.8, ease: EASE, delay: 0.6 } as const;
+const ARRIVAL_BLUR = 8;
+const TITLES_AFTER = 1;
+const TICK = { after: 700, step: 14, grow: 500 };
+const TICK_STYLE = {
+  '--tick-after': `${TICK.after}ms`,
+  '--tick-step': `${TICK.step}ms`,
+  '--tick-grow': `${TICK.grow}ms`,
+} as CSSProperties;
 
 type Line = { key: string; kind: 'collection'; label: string; first: boolean } | { key: string; kind: 'entry'; entry: Entry };
 
@@ -60,6 +71,8 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const [pointed, setPointed] = useState<Entry>();
   const [widest, setWidest] = useState(0);
   const list = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const [arriving, setArriving] = useState(true);
   const timer = useRef<number>(undefined);
   const arrows = useRef<AnimatedIconHandle>(null);
   const still = usePrefersReducedMotion();
@@ -68,15 +81,18 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const lines = useMemo(() => linesOf(sort), [sort]);
   const keys = useMemo(() => [...(SORTABLE ? ['sort'] : []), ...lines.map((line) => line.key)], [lines]);
   const opened = pinned || (shown && (near || focused));
-  const cascade = useCascade(keys, opened, still);
+  const cascade = useCascade(keys, opened, still, TITLES_AFTER);
   const sortShown = cascade.get('sort');
 
-  const presence = useMotionValue(present ? 1 : 0);
+  const presence = useMotionValue(0);
+  const arrived = useRef(false);
   const rested = useTransform(presence, (shown) => (shown === 0 ? 'none' : `blur(${(shown * REST_BLUR).toFixed(2)}px)`));
   const shift = useTransform(presence, (shown) => (shown - 1) * 12);
+  const blur = useTransform(presence, (shown) => (shown >= 1 ? 'none' : `blur(${((1 - shown) * ARRIVAL_BLUR).toFixed(2)}px)`));
 
   useEffect(() => {
-    const running = animate(presence, present ? 1 : 0, still ? AT_ONCE : PRESENCE);
+    const running = animate(presence, present ? 1 : 0, still ? AT_ONCE : arrived.current ? PRESENCE : ARRIVAL);
+    arrived.current = true;
     return () => running.stop();
   }, [present, still, presence]);
 
@@ -84,9 +100,10 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const backdrop = useTransform(veil, (shown) => (shown === 0 ? 'none' : `blur(${(shown * VEIL_BLUR).toFixed(2)}px)`));
 
   useEffect(() => {
-    const running = animate(veil, opened ? 1 : 0, still ? AT_ONCE : { ...VEIL, delay: opened ? 0 : walkDuration(keys.length) });
+    const delay = opened ? (arriving ? ARRIVAL.delay : 0) : walkDuration(keys.length);
+    const running = animate(veil, opened ? 1 : 0, still ? AT_ONCE : { ...VEIL, delay });
     return () => running.stop();
-  }, [opened, still, veil, keys.length]);
+  }, [opened, still, veil, keys.length, arriving]);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,21 +140,51 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const approach = () => {
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    setNear(false);
-    setPointed(undefined);
-  };
+  useEffect(() => {
+    const ticks = list.current?.querySelectorAll<HTMLElement>('[data-tick]') ?? [];
+    ticks.forEach((tick, index) => tick.style.setProperty('--i', `${index}`));
+    if (!arriving) return;
+    const done = window.setTimeout(() => setArriving(false), TICK.after + ticks.length * TICK.step + TICK.grow);
+    return () => clearTimeout(done);
+  }, [lines, arriving]);
+
+  const reach = useRef(EDGE);
+  useEffect(() => {
+    reach.current = widest ? widest + LEAVE_MARGIN : EDGE;
+  }, [widest]);
+
+  useEffect(() => {
+    let inside = false;
+    const leave = () => {
+      inside = false;
+      clearTimeout(timer.current);
+      setNear(false);
+      setPointed(undefined);
+    };
+    const follow = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      const left = nav.current?.getBoundingClientRect().left ?? 0;
+      const x = event.clientX - left;
+      if (!inside && x >= 0 && x < EDGE) {
+        inside = true;
+        clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
+      } else if (inside && (x < 0 || x > reach.current)) leave();
+    };
+    const out = (event: PointerEvent) => !event.relatedTarget && inside && leave();
+    window.addEventListener('pointermove', follow, { passive: true });
+    document.addEventListener('pointerout', out);
+    return () => {
+      window.removeEventListener('pointermove', follow);
+      document.removeEventListener('pointerout', out);
+    };
+  }, []);
 
   return (
     <nav
+      ref={nav}
       aria-label="Experiments"
       inert={!present}
-      onPointerLeave={leave}
       onFocus={(event) => event.target.matches(':focus-visible') && setFocused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -150,7 +197,6 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
         className="absolute inset-y-0 left-0 w-16"
         style={{ backdropFilter: rested, WebkitBackdropFilter: rested, maskImage: RAMP, WebkitMaskImage: RAMP }}
       />
-      <div onPointerEnter={approach} className="pointer-events-auto absolute inset-y-0 left-0 w-24" />
 
       <motion.div
         aria-hidden
@@ -164,13 +210,20 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
       />
       <motion.div
         ref={list}
-        style={{ opacity: presence, x: shift, maskImage: EDGES, WebkitMaskImage: EDGES, width: widest ? widest + 48 : undefined }}
+        style={{
+          opacity: presence,
+          x: shift,
+          filter: blur,
+          maskImage: EDGES,
+          WebkitMaskImage: EDGES,
+          width: widest ? widest + LEAVE_MARGIN : undefined,
+        }}
         className={cn(
-          'absolute inset-y-0 left-0 overflow-y-auto overscroll-contain [scrollbar-width:none]',
+          'absolute inset-y-0 left-0 overflow-y-auto [scrollbar-width:none]',
           opened ? 'pointer-events-auto' : 'pointer-events-none',
         )}
       >
-        <div className="flex flex-col pt-[38vh] pb-[50vh]">
+        <div data-arriving={arriving || undefined} style={TICK_STYLE} className="flex flex-col pt-[38vh] pb-[50vh]">
           {sortShown && (
             <button
               type="button"

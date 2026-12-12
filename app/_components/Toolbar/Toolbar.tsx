@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, type ComponentType, type ReactNode } from 'react';
+import { useRef, type ComponentType } from 'react';
 
 import { CommandIcon } from '@/components/icons/command';
 import { FullScreenIcon } from '@/components/icons/full-screen';
 import { GithubIcon } from '@/components/icons/github';
 import { InformationCircleIcon } from '@/components/icons/information-circle';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AnimatedIconHandle, AnimatedIconProps } from '@/hooks/use-icon-animation';
 import { usePalette } from '@/hooks/use-palette';
 import { keyLabel, modifierLabel, platformOf, TOGGLE_KEY } from '@/lib/keys';
 import { previewOf, site, sourceOf } from '@/lib/site';
+
+import { Hint, useHint } from './Hint';
 
 type AnimatedIcon = ComponentType<AnimatedIconProps>;
 
@@ -25,19 +26,6 @@ function useGlyph(Icon: AnimatedIcon) {
     glyph: <Icon ref={handle} size={18} />,
     play: () => handle.current?.startAnimation(),
   };
-}
-
-function Tip({ label, children }: { label: ReactNode; children: ReactNode }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild onFocus={(event) => !event.currentTarget.matches(':focus-visible') && event.preventDefault()}>
-        {children}
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={10} collisionPadding={16}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
-  );
 }
 
 function Shortcut() {
@@ -62,72 +50,66 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
   const preview = useGlyph(FullScreenIcon);
   const source = useGlyph(GithubIcon);
   const commands = useGlyph(CommandIcon);
+  const hint = useHint();
 
   return (
     <div className="glass-rim absolute top-4 right-4 z-30 flex items-center gap-0.5 rounded-full border border-border/60 bg-card/75 p-1 backdrop-blur-[6px] backdrop-saturate-[115%] supports-[color:oklch(from_red_l_c_h)]:border-0 [--rim-highlight:0.16] [--rim-ink:var(--foreground)]">
       {onInfo && (
-        <Tip label="About">
-          <button
-            type="button"
-            aria-label="About this experiment"
-            aria-pressed={info}
-            onPointerEnter={about.play}
-            onClick={onInfo}
-            className={BUTTON}
-          >
-            {about.glyph}
-          </button>
-        </Tip>
-      )}
-      {slug && (
-        <Tip label="Preview">
-          <Link
-            href={previewOf(slug)}
-            aria-label="Open the preview"
-            onPointerEnter={preview.play}
-            onClick={(event) => {
-              event.currentTarget.href = previewOf(slug, location.search);
-            }}
-            onNavigate={(event) => {
-              event.preventDefault();
-              router.push(previewOf(slug, location.search));
-            }}
-            className={BUTTON}
-          >
-            {preview.glyph}
-          </Link>
-        </Tip>
-      )}
-      <Tip label="Source">
-        <a
-          href={slug ? sourceOf(slug) : site.repository}
-          target="_blank"
-          rel="noopener"
-          aria-label="View the source on GitHub"
-          onPointerEnter={source.play}
-          className={BUTTON}
-        >
-          {source.glyph}
-        </a>
-      </Tip>
-      <Tip
-        label={
-          <>
-            Commands <Shortcut />
-          </>
-        }
-      >
         <button
           type="button"
-          aria-label="Open the commands"
-          aria-keyshortcuts="Meta+K Control+K"
-          onPointerEnter={commands.play}
-          onClick={() => openPalette(true)}
+          aria-label="About this experiment"
+          aria-pressed={info}
+          {...hint.on('about', 'About', about.play)}
+          onClick={onInfo}
           className={BUTTON}
         >
-          {commands.glyph}
+          {about.glyph}
         </button>
-      </Tip>
+      )}
+      {slug && (
+        <Link
+          href={previewOf(slug)}
+          aria-label="Open the preview"
+          {...hint.on('preview', 'Preview', preview.play)}
+          onClick={(event) => {
+            event.currentTarget.href = previewOf(slug, location.search);
+          }}
+          onNavigate={(event) => {
+            event.preventDefault();
+            router.push(previewOf(slug, location.search));
+          }}
+          className={BUTTON}
+        >
+          {preview.glyph}
+        </Link>
+      )}
+      <a
+        href={slug ? sourceOf(slug) : site.repository}
+        target="_blank"
+        rel="noopener"
+        aria-label="View the source on GitHub"
+        {...hint.on('source', 'Source', source.play)}
+        className={BUTTON}
+      >
+        {source.glyph}
+      </a>
+      <button
+        type="button"
+        aria-label="Open the commands"
+        aria-keyshortcuts="Meta+K Control+K"
+        {...hint.on(
+          'commands',
+          <>
+            Commands <Shortcut />
+          </>,
+          commands.play,
+        )}
+        onClick={() => openPalette(true)}
+        className={BUTTON}
+      >
+        {commands.glyph}
+      </button>
+      <Hint shown={hint.shown} />
     </div>
   );
 }

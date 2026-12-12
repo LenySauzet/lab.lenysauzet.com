@@ -21,7 +21,7 @@ import { useToday } from '@/hooks/use-today';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { isNew, neighbours } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
-import { EASE } from '@/lib/motion';
+import { EASE, MORPH } from '@/lib/motion';
 import { site, sourceOf } from '@/lib/site';
 
 import { NewBadge } from './NewBadge';
@@ -42,9 +42,6 @@ const SWAP: Variants = {
 const CONTENT = 'flex min-h-full flex-col gap-16 px-12 pt-52 pb-10';
 const RETINT_MS = 600;
 const RETINT_PATIENCE = 3000;
-const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)' };
-const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
-const SHIFT = { duration: 0.35, ease: EASE } as const;
 
 const ITEM: Variants = {
   hidden: { opacity: 0, y: 12, filter: 'blur(8px)' },
@@ -107,10 +104,10 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={entry.slug}
-            initial={still ? false : AWAY}
-            animate={HERE}
-            exit={still ? undefined : AWAY}
-            transition={SHIFT}
+            initial={still ? false : MORPH.away}
+            animate={MORPH.here}
+            exit={still ? undefined : MORPH.away}
+            transition={MORPH.transition}
             className="whitespace-nowrap"
           >
             {entry.meta.title}
