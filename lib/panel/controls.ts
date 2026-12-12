@@ -1,4 +1,4 @@
-import { decimals, type Slider, type Value, type ValueControl } from '@lab/kit';
+import { decimals, type Control, type Slider, type Value, type ValueControl } from '@lab/kit';
 
 type Track = Pick<Slider, 'min' | 'max' | 'step'>;
 
@@ -32,3 +32,22 @@ export function formatValue(control: ValueControl, value: Value): string {
       return value as string;
   }
 }
+
+export function typeOf(control: Control): string {
+  switch (control.kind) {
+    case 'slider':
+      return `number, ${control.min} to ${control.max}`;
+    case 'vector2':
+      return `[number, number], ${control.min} to ${control.max}`;
+    case 'color':
+      return 'color';
+    case 'toggle':
+      return 'boolean';
+    case 'select':
+      return control.options.map((option) => `'${option}'`).join(' | ');
+    case 'button':
+      return 'action';
+  }
+}
+
+export const defaultOf = (control: Control) => (control.kind === 'button' ? undefined : formatValue(control, control.default));

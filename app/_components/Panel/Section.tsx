@@ -9,10 +9,10 @@ import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { AT_ONCE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-const FOLD = { duration: 0.35, ease: 'easeOut' } as const;
+const FOLD = { duration: 0.2, ease: 'easeOut' } as const;
 const CONTENT: Variants = {
-  folded: { height: 0, opacity: 0, y: 8, filter: 'blur(8px)' },
-  open: { height: 'auto', opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
+  folded: { height: 0, opacity: 0, y: -4 },
+  open: { height: 'auto', opacity: 1, y: 0 },
 };
 
 interface SectionProps {

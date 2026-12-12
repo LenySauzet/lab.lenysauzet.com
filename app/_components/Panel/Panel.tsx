@@ -3,13 +3,13 @@
 import { DragDropVerticalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { ParamStore, Schema } from '@lab/kit';
-import { AnimatePresence, motion, useMotionValue } from 'motion/react';
-import { useRef, useState, type ComponentType, type PointerEvent, type ReactNode, type RefObject } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 
 import { Hint, useHint } from '@/components/Hint';
 import { ArrowDownDoubleIcon } from '@/components/icons/arrow-down-double';
 import { ArrowUpDoubleIcon } from '@/components/icons/arrow-up-double';
-import { Cancel01Icon } from '@/components/icons/cancel-01';
+import { Cancel02Icon } from '@/components/icons/cancel-02';
 import { PauseIcon } from '@/components/icons/pause';
 import { PlayIcon } from '@/components/icons/play';
 import { RefreshIcon } from '@/components/icons/refresh';
@@ -24,11 +24,11 @@ import { AT_ONCE, EASE } from '@/lib/motion';
 import { Presets } from './Presets';
 import { ControlRow } from './rows/ControlRow';
 import { Section } from './Section';
+import { usePanelDrag } from './use-panel-drag';
 
 const SHOW = { duration: 0.3, ease: EASE } as const;
 const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
 const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
-const LIFT_SPRING = { type: 'spring', stiffness: 500, damping: 30 } as const;
 const PRESETS = 'presets';
 
 interface PanelProps {
@@ -66,49 +66,8 @@ interface ControlsProps {
   onClose: () => void;
 }
 
-function useDrag(bounds: RefObject<HTMLElement | null>) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const [lifted, setLifted] = useState(false);
-  const held = useRef<{ id: number; px: number; py: number; x: number; y: number; box: DOMRect; area: DOMRect }>(
-    undefined,
-  );
-
-  const start = (event: PointerEvent<HTMLElement>, panel: HTMLElement | null) => {
-    const area = bounds.current?.getBoundingClientRect();
-    if (!panel || !area || event.button !== 0) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    held.current = {
-      id: event.pointerId,
-      px: event.clientX,
-      py: event.clientY,
-      x: x.get(),
-      y: y.get(),
-      box: panel.getBoundingClientRect(),
-      area,
-    };
-    setLifted(true);
-  };
-  const move = (event: PointerEvent<HTMLElement>) => {
-    const from = held.current;
-    if (!from || from.id !== event.pointerId) return;
-    const dx = Math.min(Math.max(event.clientX - from.px, from.area.left - from.box.left), from.area.right - from.box.right);
-    const dy = Math.min(Math.max(event.clientY - from.py, from.area.top - from.box.top), from.area.bottom - from.box.bottom);
-    x.set(from.x + dx);
-    y.set(from.y + dy);
-  };
-  const end = () => {
-    held.current = undefined;
-    setLifted(false);
-  };
-
-  return { x, y, lifted, start, move, end };
-}
-
 function Controls({ slug, store, bounds, onClose }: ControlsProps) {
-  const panel = useRef<HTMLDivElement>(null);
-  const drag = useDrag(bounds);
-  const still = usePrefersReducedMotion();
+  const { panel, dragging, start, move, end } = usePanelDrag(bounds);
   const hint = useHint();
   const paused = useStage((state) => !!state.paused);
   const groups = Object.entries(store.params.schema).filter(([, entry]) => entry.kind === 'group');
@@ -121,21 +80,18 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
   const foldAll = () => setOpen((was) => Object.fromEntries(Object.keys(was).map((key) => [key, folded])));
 
   return (
-    <motion.div
+    <div
       ref={panel}
       role="region"
       aria-label="Controls"
-      style={{ x: drag.x, y: drag.y }}
-      animate={{ scale: drag.lifted && !still ? 1.02 : 1 }}
-      transition={LIFT_SPRING}
-      data-lifted={drag.lifted || undefined}
-      className="glass-surface flex max-h-[calc(100dvh-5.5rem)] w-72 flex-col rounded-xl shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-lifted:shadow-[0_24px_48px_-16px_rgb(0_0_0/0.55)]"
+      data-dragging={dragging || undefined}
+      className="glass-surface flex max-h-[calc(100dvh-5.5rem)] w-72 flex-col rounded-xl shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
     >
       <header
-        onPointerDown={(event) => (event.target as HTMLElement).closest('button') || drag.start(event, panel.current)}
-        onPointerMove={drag.move}
-        onPointerUp={drag.end}
-        onPointerCancel={drag.end}
+        onPointerDown={(event) => (event.target as HTMLElement).closest('button') || start(event)}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
         className="flex h-11 shrink-0 cursor-grab touch-none items-center justify-between border-b border-foreground/[0.06] pr-1.5 pl-2 select-none active:cursor-grabbing"
       >
         <div className="flex items-center gap-1.5">
@@ -156,7 +112,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
             hint={hint}
             onClick={foldAll}
           />
-          <HeaderButton label="Close" icon={Cancel01Icon} hint={hint} onClick={onClose} />
+          <HeaderButton label="Close" icon={Cancel02Icon} hint={hint} onClick={onClose} />
           <Hint shown={hint.shown} />
         </div>
       </header>
@@ -166,7 +122,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
         </Section>
         <SchemaRows store={store} schema={store.params.schema} open={open} onToggle={toggle} />
       </div>
-    </motion.div>
+    </div>
   );
 }
 

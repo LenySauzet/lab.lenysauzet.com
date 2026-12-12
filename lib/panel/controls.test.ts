@@ -1,7 +1,7 @@
-import { color, select, slider, toggle, vector2 } from '@lab/kit';
+import { button, color, select, slider, toggle, vector2 } from '@lab/kit';
 import { describe, expect, it } from 'vitest';
 
-import { formatValue, fractionOf, labelOf, nudge, scrub } from './controls';
+import { defaultOf, formatValue, fractionOf, labelOf, nudge, scrub, typeOf } from './controls';
 
 const track = { min: 0, max: 2, step: 0.05 };
 
@@ -53,5 +53,24 @@ describe('formatValue', () => {
     expect(formatValue(color({ default: '#000000' }), '#c8661c')).toBe('#C8661C');
     expect(formatValue(toggle({ default: true }), false)).toBe('Off');
     expect(formatValue(select({ options: ['a', 'b'], default: 'a' }), 'b')).toBe('b');
+  });
+});
+
+describe('typeOf', () => {
+  it('names what each control takes', () => {
+    expect(typeOf(slider({ min: 0, max: 2, default: 1 }))).toBe('number, 0 to 2');
+    expect(typeOf(vector2({ min: -1, max: 1, default: [0, 0] }))).toBe('[number, number], -1 to 1');
+    expect(typeOf(color({ default: '#ffffff' }))).toBe('color');
+    expect(typeOf(toggle({ default: true }))).toBe('boolean');
+    expect(typeOf(select({ options: ['a', 'b'], default: 'a' }))).toBe("'a' | 'b'");
+    expect(typeOf(button())).toBe('action');
+  });
+});
+
+describe('defaultOf', () => {
+  it('formats the default as the panel shows it, and an action has none', () => {
+    expect(defaultOf(slider({ min: 0, max: 2, step: 0.05, default: 1 }))).toBe('1.00');
+    expect(defaultOf(toggle({ default: true }))).toBe('On');
+    expect(defaultOf(button())).toBeUndefined();
   });
 });

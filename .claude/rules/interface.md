@@ -43,10 +43,12 @@ paths:
   click never jumps it), stepped by the arrow keys, reset by a double click; its feel is the
   blog's (fill on a spring, grip clear of the text, detents, a stretch past either end), and
   its geometry is `lib/panel/track.ts`. A control's `description` shows on its label and in
-  About's Controls table. Every
+  About's Controls table, beside its type and default (`typeOf`, `defaultOf`). Every
   change goes through the store, so the address bar and presets follow. An experiment's
   presets only apply; a visitor's looks (`lib/panel/presets.ts`) reorder, rename, overwrite
-  and delete. The toolbar's Controls button and the panel's close share `usePanelOpen`.
+  and delete. The toolbar's Controls button and the panel's close share `usePanelOpen`. The panel
+  drags by its header (`use-panel-drag.ts`): it follows the pointer exactly, resists past the
+  stage's edge (`lib/panel/drag.ts`) and springs back inside on release.
 - **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`), sized by its
   label in CSS. Its position, width and the arriving label's offset run on one spring, so
   the label lands with the bubble. No `layout`: its projection re-places leaving labels on
