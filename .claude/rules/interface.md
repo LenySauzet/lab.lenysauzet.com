@@ -38,6 +38,11 @@ paths:
 - **The panel's content** leaves where it stands and cascades in at the top; `data-retint`
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
+- **The panel** (`Panel/`) renders the scene's schema from `useStage().store`, one row per
+  control in the style of Source: a slider is its row, scrubbed by the distance dragged (a
+  click never jumps it), stepped by the arrow keys, reset by a double click. Every change
+  goes through the store, so the address bar and presets follow. Saved looks are kept per
+  experiment in local storage (`lib/panel/presets.ts`); open or closed is kept too.
 - **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`), sized by its
   label in CSS. Its position, width and the arriving label's offset run on one spring, so
   the label lands with the bubble. No `layout`: its projection re-places leaving labels on

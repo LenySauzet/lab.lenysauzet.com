@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { useInfoOpen } from '@/hooks/use-info-open';
 import { HOME } from '@/hooks/use-shown-entry';
@@ -12,6 +12,7 @@ import { trackPointer } from '@/lib/stage/pointer';
 import { homeNeeds, loadHome } from '../Home/scene';
 import { IndexRail, IndexToggle } from '../IndexRail';
 import { Info } from '../Info';
+import { Panel } from '../Panel';
 import { Scenes, Stage } from '../Stage';
 import { Toolbar } from '../Toolbar';
 
@@ -24,6 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const entry = slug ? findEntry(slug) : undefined;
   const [info, setInfo] = useInfoOpen();
   const tone = useShownTone();
+  const main = useRef<HTMLElement>(null);
 
   useEffect(() => trackPointer(), []);
 
@@ -44,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside aria-label="About this experiment" inert={!opened} className="flex justify-end overflow-hidden">
         {entry && <Info entry={entry} />}
       </aside>
-      <main data-tone={tone} className="relative min-w-0 overflow-hidden">
+      <main ref={main} data-tone={tone} className="relative min-w-0 overflow-hidden">
         <Scenes id={entry?.slug ?? HOME}>
           <Stage
             id={entry?.slug ?? HOME}
@@ -68,6 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {children}
         <IndexRail current={slug} pinned={!entry} />
+        {entry && <Panel slug={entry.slug} bounds={main} />}
         <Toolbar slug={entry?.slug} info={opened} onInfo={entry && (() => setInfo(!info))} />
       </main>
     </div>

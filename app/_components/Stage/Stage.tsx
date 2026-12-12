@@ -56,7 +56,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
       const halt = run(mount, {
         canvas: node,
         params: store,
-        still: () => still.current,
+        still: () => still.current || !!useStage.getState().paused,
         pointer: lastPointer(),
         onMounted: ({ engine }) => {
           if (wanted()) useStage.setState({ store, engine, drawn: id });

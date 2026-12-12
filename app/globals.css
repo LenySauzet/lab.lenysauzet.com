@@ -120,6 +120,10 @@
   }
 }
 
+@utility glass-surface {
+  @apply glass-rim border border-border/60 bg-card/75 backdrop-blur-[6px] backdrop-saturate-[115%] [--rim-highlight:0.16] [--rim-ink:var(--foreground)] supports-[color:oklch(from_red_l_c_h)]:border-0;
+}
+
 @utility halo {
   text-shadow:
     0 0 6px var(--ink-halo),
