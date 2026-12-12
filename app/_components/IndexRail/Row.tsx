@@ -23,7 +23,7 @@ export function Title({ shown, children, className }: { shown: MotionValue<numbe
 }
 
 function Tick({ className }: { className?: string }) {
-  return <span aria-hidden className={cn('h-px w-3 shrink-0 bg-ink-faint', EASE, className)} />;
+  return <span data-tick aria-hidden className={cn('h-px w-3 shrink-0 origin-left bg-ink-faint', EASE, className)} />;
 }
 
 export function Gap({ className }: { className?: string }) {

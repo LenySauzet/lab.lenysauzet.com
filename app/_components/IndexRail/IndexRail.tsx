@@ -34,7 +34,9 @@ const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 8
 const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
 const VEIL = { duration: 0.5, ease: EASE } as const;
 const PRESENCE = { duration: 0.45, ease: EASE } as const;
-const ARRIVAL = { duration: 0.8, ease: EASE, delay: 0.25 } as const;
+const ARRIVAL = { duration: 0.8, ease: EASE, delay: 0.6 } as const;
+const ARRIVAL_BLUR = 8;
+const TICKS_DONE_MS = 2400;
 
 type Line = { key: string; kind: 'collection'; label: string; first: boolean } | { key: string; kind: 'entry'; entry: Entry };
 
@@ -62,6 +64,8 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const [pointed, setPointed] = useState<Entry>();
   const [widest, setWidest] = useState(0);
   const list = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const [arriving, setArriving] = useState(true);
   const timer = useRef<number>(undefined);
   const arrows = useRef<AnimatedIconHandle>(null);
   const still = usePrefersReducedMotion();
@@ -77,6 +81,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
   const arrived = useRef(false);
   const rested = useTransform(presence, (shown) => (shown === 0 ? 'none' : `blur(${(shown * REST_BLUR).toFixed(2)}px)`));
   const shift = useTransform(presence, (shown) => (shown - 1) * 12);
+  const blur = useTransform(presence, (shown) => (shown >= 1 ? 'none' : `blur(${((1 - shown) * ARRIVAL_BLUR).toFixed(2)}px)`));
 
   useEffect(() => {
     const running = animate(presence, present ? 1 : 0, still ? AT_ONCE : arrived.current ? PRESENCE : ARRIVAL);
@@ -127,6 +132,14 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  useEffect(() => {
+    list.current
+      ?.querySelectorAll<HTMLElement>('[data-tick]')
+      .forEach((tick, index) => tick.style.setProperty('--i', `${index}`));
+    const done = window.setTimeout(() => setArriving(false), TICKS_DONE_MS);
+    return () => clearTimeout(done);
+  }, []);
+
   const reach = useRef(EDGE);
   useEffect(() => {
     reach.current = widest ? widest + VEIL_MARGIN : EDGE;
@@ -142,11 +155,13 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
     };
     const follow = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
-      if (!inside && event.clientX < EDGE) {
+      const left = nav.current?.getBoundingClientRect().left ?? 0;
+      const x = event.clientX - left;
+      if (!inside && x >= 0 && x < EDGE) {
         inside = true;
         clearTimeout(timer.current);
         timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
-      } else if (inside && event.clientX > reach.current) leave();
+      } else if (inside && (x < 0 || x > reach.current)) leave();
     };
     const out = (event: PointerEvent) => !event.relatedTarget && inside && leave();
     window.addEventListener('pointermove', follow, { passive: true });
@@ -159,6 +174,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   return (
     <nav
+      ref={nav}
       aria-label="Experiments"
       inert={!present}
       onFocus={(event) => event.target.matches(':focus-visible') && setFocused(true)}
@@ -186,13 +202,20 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
       />
       <motion.div
         ref={list}
-        style={{ opacity: presence, x: shift, maskImage: EDGES, WebkitMaskImage: EDGES, width: widest ? widest + 48 : undefined }}
+        style={{
+          opacity: presence,
+          x: shift,
+          filter: blur,
+          maskImage: EDGES,
+          WebkitMaskImage: EDGES,
+          width: widest ? widest + 48 : undefined,
+        }}
         className={cn(
           'absolute inset-y-0 left-0 overflow-y-auto overscroll-contain [scrollbar-width:none]',
           opened ? 'pointer-events-auto' : 'pointer-events-none',
         )}
       >
-        <div className="flex flex-col pt-[38vh] pb-[50vh]">
+        <div data-arriving={arriving || undefined} className="flex flex-col pt-[38vh] pb-[50vh]">
           {sortShown && (
             <button
               type="button"
