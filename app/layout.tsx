@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { INFO_SCRIPT } from '@/lib/info';
 import { site } from '@/lib/site';
 
 import { bodyClassName } from './_components/document';
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INFO_SCRIPT }} />
+      </head>
       <body className={bodyClassName}>
         <ThemeProvider>
           <TooltipProvider delayDuration={400}>

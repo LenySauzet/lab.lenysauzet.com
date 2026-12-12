@@ -1,13 +1,13 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
+import { useInfoOpen } from '@/hooks/use-info-open';
 import { HOME } from '@/hooks/use-shown-entry';
 import { useShownTone } from '@/hooks/use-tone';
 import { findEntry } from '@/lib/experiments/catalogue';
 import { trackPointer } from '@/lib/stage/pointer';
-import { cn } from '@/lib/utils';
 
 import { homeNeeds, loadHome } from '../Home/scene';
 import { IndexRail, IndexToggle } from '../IndexRail';
@@ -22,7 +22,7 @@ const CORNER = 'radial-gradient(ellipse 100% 100% at 0 0, black 20%, transparent
 export function Shell({ children }: { children: ReactNode }) {
   const { slug } = useParams<{ slug?: string }>();
   const entry = slug ? findEntry(slug) : undefined;
-  const [info, setInfo] = useState(false);
+  const [info, setInfo] = useInfoOpen();
   const tone = useShownTone();
 
   useEffect(() => trackPointer(), []);
@@ -32,16 +32,14 @@ export function Shell({ children }: { children: ReactNode }) {
     const close = (event: KeyboardEvent) => event.key === 'Escape' && !event.defaultPrevented && setInfo(false);
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
-  }, [info]);
+  }, [info, setInfo]);
 
   const opened = info && !!entry;
 
   return (
     <div
-      className={cn(
-        'fixed inset-0 grid grid-cols-[0rem_minmax(0,1fr)] transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] [--info-width:clamp(34rem,42vw,48rem)] motion-reduce:transition-none',
-        opened && 'grid-cols-[var(--info-width)_minmax(0,1fr)]',
-      )}
+      data-entry={entry ? '' : undefined}
+      className="fixed inset-0 grid grid-cols-[0rem_minmax(0,1fr)] transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] [--info-width:clamp(34rem,42vw,48rem)] motion-reduce:transition-none data-entry:in-data-[info=open]:grid-cols-[var(--info-width)_minmax(0,1fr)]"
     >
       <aside aria-label="About this experiment" inert={!opened} className="flex justify-end overflow-hidden">
         {entry && <Info entry={entry} />}
@@ -70,7 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {children}
         <IndexRail current={slug} pinned={!entry} />
-        <Toolbar slug={entry?.slug} info={opened} onInfo={entry && (() => setInfo((open) => !open))} />
+        <Toolbar slug={entry?.slug} info={opened} onInfo={entry && (() => setInfo(!info))} />
       </main>
     </div>
   );

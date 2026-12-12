@@ -29,6 +29,9 @@ paths:
   panel pushes it right), not by hovering an element, so crossing the heading to reach
   `IndexToggle` keeps it open; the toggle hides it altogether, kept in local storage. Its thumbnail keeps the last frame until the next poster is ready
   (`thumbnail-layers.ts`).
+- **The panel stays open across reloads** (`useInfoOpen`, local storage). Its width comes from
+  `data-info` on `<html>`, set by `INFO_SCRIPT` before the first paint and by the setter after,
+  so a static page opens with the panel already out, never sliding.
 - **The panel's content** leaves where it stands and cascades in at the top; `data-retint`
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
