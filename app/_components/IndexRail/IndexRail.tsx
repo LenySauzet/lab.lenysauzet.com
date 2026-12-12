@@ -29,6 +29,7 @@ const EDGE = 96;
 const VEIL_BLUR = 6;
 const REST_BLUR = 3;
 const VEIL_MARGIN = 160;
+const LEAVE_MARGIN = 48;
 const RAMP = fadeRamp('to right', 0);
 const EDGES = 'linear-gradient(to bottom, transparent 72px, black 176px, black 86%, transparent)';
 const EDGE_BLUR = `linear-gradient(to bottom, black 72px, transparent 176px, transparent 86%, black), ${RAMP}`;
@@ -144,7 +145,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   const reach = useRef(EDGE);
   useEffect(() => {
-    reach.current = widest ? widest + VEIL_MARGIN : EDGE;
+    reach.current = widest ? widest + LEAVE_MARGIN : EDGE;
   }, [widest]);
 
   useEffect(() => {
