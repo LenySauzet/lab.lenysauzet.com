@@ -53,7 +53,7 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
   const hint = useHint();
 
   return (
-    <div className="glass-rim absolute top-4 right-4 z-30 flex items-center gap-0.5 rounded-full border border-border/60 bg-card/75 p-1 backdrop-blur-[6px] backdrop-saturate-[115%] supports-[color:oklch(from_red_l_c_h)]:border-0 [--rim-highlight:0.16] [--rim-ink:var(--foreground)]">
+    <div className="glass-surface absolute top-4 right-4 z-30 flex items-center gap-0.5 rounded-full p-1">
       {onInfo && (
         <button
           type="button"

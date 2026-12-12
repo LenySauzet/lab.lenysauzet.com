@@ -7,6 +7,7 @@ interface StageState {
   drawn?: string;
   store?: ParamStore;
   engine?: string;
+  paused?: boolean;
 }
 
 export const useStage = create<StageState>(() => ({}));
