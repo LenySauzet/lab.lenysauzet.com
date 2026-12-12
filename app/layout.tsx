@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { INFO_SCRIPT } from '@/lib/info';
 import { site } from '@/lib/site';
 
@@ -25,10 +24,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className={bodyClassName}>
         <ThemeProvider>
-          <TooltipProvider delayDuration={400}>
-            {children}
-            <Palette />
-          </TooltipProvider>
+          {children}
+          <Palette />
         </ThemeProvider>
       </body>
     </html>

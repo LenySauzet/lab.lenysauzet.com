@@ -12,11 +12,10 @@ paths:
 # The interface
 
 - **Tokens are the blog's**, cut to what the Lab uses: `--base-hue`, three text tiers,
-  `--primary`, the glass rim. Surfaces (palette, panel, thumbnail, tooltips) follow the
+  `--primary`, the glass rim. Surfaces (palette, panel, thumbnail, the toolbar's hint) follow the
   page's theme; what sits bare on the scene uses `--ink*` from `[data-tone]`.
 - **Ported, not shared yet.** `components/prose/` (`SectionHeading` without its dotted
-  rule, `Table`) and `components/ui/` (`badge`, `command`, `table` from the blog, `tooltip`
-  from the portfolio): change one in every repo until a shared package replaces them.
+  rule, `Table`) and `components/ui/` (`badge`, `command`, `table` from the blog): change one in every repo until a shared package replaces them.
 - **Animated icons** in `components/icons/` come from the `@hugeicons-animated` registry
   (`components.json`), reshaped on arrival: plain components taking `ref`, driven through
   `useIconAnimation`'s handle, never on mount or hover of their own.
@@ -38,5 +37,6 @@ paths:
 - **The panel's content** leaves where it stands and cascades in at the top; `data-retint`
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
-- **Tooltips open on keyboard focus only**, or returning to the tab reopens the last one
-  clicked.
+- **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`): it glides to
+  the button pointed at, resizes, and slides its label in from the side it travels to. It
+  opens on keyboard focus only, or returning to the tab reopens the last one clicked.
