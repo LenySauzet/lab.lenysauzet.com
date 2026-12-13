@@ -10,7 +10,7 @@ import { Hint, useHint } from '@/components/Hint';
 import { Delete02Icon } from '@/components/icons/delete-02';
 import { Download01Icon } from '@/components/icons/download-01';
 import { FileEditIcon } from '@/components/icons/file-edit';
-import { Tick01Icon } from '@/components/icons/tick-01';
+import { Tick02Icon } from '@/components/icons/tick-02';
 import { nextName, parseSaved, savedKey, type Look } from '@/lib/panel/presets';
 import { cn } from '@/lib/utils';
 
@@ -156,7 +156,7 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
       <div className="relative flex shrink-0 items-center">
         <IconButton
           label={editing ? 'Confirm' : 'Rename'}
-          icon={editing ? Tick01Icon : FileEditIcon}
+          icon={editing ? Tick02Icon : FileEditIcon}
           glyph={13}
           hint={hint}
           keepsFocus={editing}
