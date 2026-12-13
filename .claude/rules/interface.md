@@ -46,7 +46,9 @@ paths:
   About's Controls table, beside its type and default (`typeOf`, `defaultOf`). Every
   change goes through the store, so the address bar and presets follow. A select is
   `Choice`, Radix's in the panel's glass, which hands focus back to its row only after the
-  keyboard so a click leaves no ring. An experiment's presets sit in one such
+  keyboard so a click leaves no ring. Its row presses inside an unscaled trigger, the anchor the
+  popover measures; the popover fades and zooms in and out like the blog's (`tw-animate-css`), and
+  an option lights on hover or keyboard focus, not on the focus it gets on opening. An experiment's presets sit in one such
   select headed by Default, reading Custom once a value moves; a visitor's
   looks (`lib/panel/presets.ts`) reorder, rename, overwrite and delete. Once the pointer leaves, the panel rests after half
   a second (`use-panel-rest.ts`, `glass-rest`): its content and rim fade to 40% and its glass
