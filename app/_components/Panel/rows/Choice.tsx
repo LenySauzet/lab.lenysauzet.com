@@ -58,7 +58,7 @@ export function Choice({ label, value, options, onChange, placeholder }: ChoiceP
               <Select.Item
                 key={option}
                 value={option}
-                className="relative flex h-7 cursor-pointer items-center rounded-md pr-7 pl-2.5 outline-none select-none transition-colors duration-150 hover:bg-foreground/[0.08] hover:text-foreground focus-visible:bg-foreground/[0.08] focus-visible:text-foreground data-[state=checked]:text-foreground"
+                className="relative flex h-7 cursor-pointer items-center rounded-md pr-7 pl-2.5 outline-none select-none transition-colors duration-150 data-highlighted:bg-foreground/[0.08] data-highlighted:text-foreground data-[state=checked]:text-foreground"
               >
                 <Select.ItemText>{option}</Select.ItemText>
                 <Select.ItemIndicator className="absolute right-2 grid place-items-center">
