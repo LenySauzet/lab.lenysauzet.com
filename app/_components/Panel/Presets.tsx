@@ -9,8 +9,8 @@ import { useRef, useState, useSyncExternalStore, type SubmitEvent } from 'react'
 import { Hint, useHint } from '@/components/Hint';
 import { Delete02Icon } from '@/components/icons/delete-02';
 import { Download01Icon } from '@/components/icons/download-01';
+import { FileDownloadIcon } from '@/components/icons/file-download';
 import { FileEditIcon } from '@/components/icons/file-edit';
-import { Tick02Icon } from '@/components/icons/tick-02';
 import { nextName, parseSaved, savedKey, type Look } from '@/lib/panel/presets';
 import { cn } from '@/lib/utils';
 
@@ -156,7 +156,7 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
       <div className="relative flex shrink-0 items-center">
         <IconButton
           label={editing ? 'Confirm' : 'Rename'}
-          icon={editing ? Tick02Icon : FileEditIcon}
+          icon={editing ? FileDownloadIcon : FileEditIcon}
           glyph={13}
           hint={hint}
           keepsFocus={editing}
