@@ -1,12 +1,13 @@
 'use client';
 
 import { animate, type AnimationPlaybackControls } from 'motion/react';
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 
 import { clamp, resist } from '@/lib/panel/drag';
 import { prefersReducedMotion } from '@/lib/motion';
 
 const RETURN = { type: 'spring', stiffness: 400, damping: 34 } as const;
+const MOVE = typeof window !== 'undefined' && 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
 
 interface Range {
   minX: number;
@@ -28,21 +29,40 @@ export function usePanelDrag(bounds: RefObject<HTMLElement | null>) {
   const at = useRef({ x: 0, y: 0 });
   const held = useRef<Held>(undefined);
   const settling = useRef<AnimationPlaybackControls>(undefined);
+  const release = useRef<() => void>(undefined);
   const [dragging, setDragging] = useState(false);
 
-  useEffect(() => () => settling.current?.stop(), []);
+  useEffect(
+    () => () => {
+      settling.current?.stop();
+      release.current?.();
+    },
+    [],
+  );
 
   const put = (x: number, y: number) => {
     at.current = { x, y };
     if (panel.current) panel.current.style.translate = `${x}px ${y}px`;
   };
 
-  const start = (event: PointerEvent<HTMLElement>) => {
+  const move = (event: PointerEvent) => {
+    const from = held.current;
+    if (!from || from.id !== event.pointerId) return;
+    put(
+      resist(from.x + event.clientX - from.px, from.minX, from.maxX),
+      resist(from.y + event.clientY - from.py, from.minY, from.maxY),
+    );
+  };
+
+  const start = (event: ReactPointerEvent<HTMLElement>) => {
     const area = bounds.current?.getBoundingClientRect();
     const box = panel.current?.getBoundingClientRect();
     if (!area || !box || event.button !== 0) return;
     settling.current?.stop();
-    event.currentTarget.setPointerCapture(event.pointerId);
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    handle.addEventListener(MOVE, move as EventListener);
+    release.current = () => handle.removeEventListener(MOVE, move as EventListener);
     const { x, y } = at.current;
     held.current = {
       id: event.pointerId,
@@ -58,19 +78,12 @@ export function usePanelDrag(bounds: RefObject<HTMLElement | null>) {
     setDragging(true);
   };
 
-  const move = (event: PointerEvent<HTMLElement>) => {
-    const from = held.current;
-    if (!from || from.id !== event.pointerId) return;
-    put(
-      resist(from.x + event.clientX - from.px, from.minX, from.maxX),
-      resist(from.y + event.clientY - from.py, from.minY, from.maxY),
-    );
-  };
-
   const end = () => {
     const from = held.current;
     if (!from) return;
     held.current = undefined;
+    release.current?.();
+    release.current = undefined;
     setDragging(false);
     const released = at.current;
     const target = { x: clamp(released.x, from.minX, from.maxX), y: clamp(released.y, from.minY, from.maxY) };
@@ -82,5 +95,5 @@ export function usePanelDrag(bounds: RefObject<HTMLElement | null>) {
     });
   };
 
-  return { panel, dragging, start, move, end };
+  return { panel, dragging, start, end };
 }

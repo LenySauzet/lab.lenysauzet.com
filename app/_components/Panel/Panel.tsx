@@ -67,7 +67,7 @@ interface ControlsProps {
 }
 
 function Controls({ slug, store, bounds, onClose }: ControlsProps) {
-  const { panel, dragging, start, move, end } = usePanelDrag(bounds);
+  const { panel, dragging, start, end } = usePanelDrag(bounds);
   const hint = useHint();
   const paused = useStage((state) => !!state.paused);
   const groups = Object.entries(store.params.schema).filter(([, entry]) => entry.kind === 'group');
@@ -85,11 +85,10 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
       role="region"
       aria-label="Controls"
       data-dragging={dragging || undefined}
-      className="glass-surface flex max-h-[calc(100dvh-5.5rem)] w-72 flex-col rounded-xl shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
+      className="glass-surface flex max-h-[calc(100dvh-5.5rem)] w-72 will-change-[translate] flex-col rounded-xl shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
     >
       <header
         onPointerDown={(event) => (event.target as HTMLElement).closest('button') || start(event)}
-        onPointerMove={move}
         onPointerUp={end}
         onPointerCancel={end}
         className="flex h-11 shrink-0 cursor-grab touch-none items-center justify-between border-b border-foreground/[0.06] pr-1.5 pl-2 select-none active:cursor-grabbing"
