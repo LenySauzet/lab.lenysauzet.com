@@ -1,0 +1,121 @@
+{
+  "orb": {
+    "fingerprint": "cf7a4bad906941e7",
+    "poster": "poster-90502d8e4c.jpg",
+    "thumbnail": "thumbnail-2d969d9c6d.jpg",
+    "video": "video-34d2f42c00.mp4",
+    "preview": "preview-b73a48cf28.mp4"
+  },
+  "home": {
+    "fingerprint": "758e52ac21883fab",
+    "poster": "poster-7f27ade765.jpg",
+    "thumbnail": "thumbnail-1aac52b63d.jpg",
+    "video": "video-bc60d37371.mp4",
+    "preview": "preview-0172955736.mp4"
+  },
+  "capsule": {
+    "fingerprint": "fd91ea7148670f8d",
+    "poster": "poster-fbead83e04.jpg",
+    "thumbnail": "thumbnail-29a9940201.jpg",
+    "video": "video-a046541ccd.mp4",
+    "preview": "preview-6d2a106e8e.mp4"
+  },
+  "chalk": {
+    "fingerprint": "f17e2ce2e75b02d8",
+    "poster": "poster-98a3a73187.jpg",
+    "thumbnail": "thumbnail-ffd3c48ebe.jpg",
+    "video": "video-90de38c4fe.mp4",
+    "preview": "preview-d8a07d8d47.mp4"
+  },
+  "cone": {
+    "fingerprint": "5c5e3e393e94189a",
+    "poster": "poster-9cae874eaf.jpg",
+    "thumbnail": "thumbnail-db01ebc848.jpg",
+    "video": "video-e69aed778c.mp4",
+    "preview": "preview-ccaab70557.mp4"
+  },
+  "cube": {
+    "fingerprint": "538f11e82d5f3766",
+    "poster": "poster-0b1d1c1262.jpg",
+    "thumbnail": "thumbnail-944fe23608.jpg",
+    "video": "video-996549c033.mp4",
+    "preview": "preview-1259b362be.mp4"
+  },
+  "dodecahedron": {
+    "fingerprint": "8662608d0ba3798b",
+    "poster": "poster-c6d66b673d.jpg",
+    "thumbnail": "thumbnail-820e1c65e3.jpg",
+    "video": "video-2b7abff792.mp4",
+    "preview": "preview-0e177eb950.mp4"
+  },
+  "garnet": {
+    "fingerprint": "ceb0bad5bae62521",
+    "poster": "poster-321166e96d.jpg",
+    "thumbnail": "thumbnail-c3f297ba5b.jpg",
+    "video": "video-5fd56d11b0.mp4",
+    "preview": "preview-c104fdd229.mp4"
+  },
+  "icosahedron": {
+    "fingerprint": "279ce3e812cca818",
+    "poster": "poster-3e71fa179f.jpg",
+    "thumbnail": "thumbnail-a83ce04f97.jpg",
+    "video": "video-5621b20e26.mp4",
+    "preview": "preview-ab86b57460.mp4"
+  },
+  "jade": {
+    "fingerprint": "d6cedaaae63232d7",
+    "poster": "poster-7600ecc1fe.jpg",
+    "thumbnail": "thumbnail-d1bfce6897.jpg",
+    "video": "video-62b980cb41.mp4",
+    "preview": "preview-3fa668ce37.mp4"
+  },
+  "knot": {
+    "fingerprint": "676c6f5ed0409a04",
+    "poster": "poster-a464fab077.jpg",
+    "thumbnail": "thumbnail-c17571af38.jpg",
+    "video": "video-1c8859f298.mp4",
+    "preview": "preview-d5ff9085a8.mp4"
+  },
+  "monolith": {
+    "fingerprint": "7ca6e14207931f3f",
+    "poster": "poster-06a495083e.jpg",
+    "thumbnail": "thumbnail-dea102308c.jpg",
+    "video": "video-915cce1b70.mp4",
+    "preview": "preview-7421a17f47.mp4"
+  },
+  "octahedron": {
+    "fingerprint": "1b047762225e4998",
+    "poster": "poster-7f22618224.jpg",
+    "thumbnail": "thumbnail-1aab806b3a.jpg",
+    "video": "video-c4b8412ac6.mp4",
+    "preview": "preview-82f9c97915.mp4"
+  },
+  "paper": {
+    "fingerprint": "ccc0dcf153160f20",
+    "poster": "poster-f2605c63e0.jpg",
+    "thumbnail": "thumbnail-3b459d51d5.jpg",
+    "video": "video-43d8d45706.mp4",
+    "preview": "preview-165f3e61f2.mp4"
+  },
+  "porcelain": {
+    "fingerprint": "814fc4ca1d2e2822",
+    "poster": "poster-2fe2b94051.jpg",
+    "thumbnail": "thumbnail-bf62af0f30.jpg",
+    "video": "video-0d760efb0b.mp4",
+    "preview": "preview-26680ffc4d.mp4"
+  },
+  "tetrahedron": {
+    "fingerprint": "cc1387ae64b351ce",
+    "poster": "poster-cd99e18476.jpg",
+    "thumbnail": "thumbnail-624942de6f.jpg",
+    "video": "video-a2723ec006.mp4",
+    "preview": "preview-db39730c25.mp4"
+  },
+  "torus": {
+    "fingerprint": "5653964c85b37769",
+    "poster": "poster-e8413c7e8a.jpg",
+    "thumbnail": "thumbnail-381e76ae5b.jpg",
+    "video": "video-275b3ea3d3.mp4",
+    "preview": "preview-2f6387fe74.mp4"
+  }
+}

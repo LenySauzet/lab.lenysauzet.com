@@ -32,8 +32,8 @@ const VERTICALS = [LEFT, LEFT + CELL, LEFT + CELL + COLUMN];
 const HORIZONTALS = [TOP, TOP + CELL];
 
 const INKS = {
-  dark: { text: '#ffffff', muted: 'rgba(255,255,255,0.8)' },
-  light: { text: '#111113', muted: 'rgba(17,17,19,0.8)' },
+  dark: { text: '#ffffff', muted: 'rgba(255,255,255,0.8)', ground: '#0a0a0b' },
+  light: { text: '#111113', muted: 'rgba(17,17,19,0.8)', ground: '#f4f4f5' },
 };
 
 const font = (file: string) => readFile(join(process.cwd(), 'assets/fonts', file));
@@ -68,16 +68,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const entry = await entryOrNotFound(params);
   const ink = INKS[shareTone(entry.meta, (await entry.params()).defaults)];
   const [geist, departure] = await Promise.all([font('Geist-Medium.woff'), font('DepartureMono-Regular.woff')]);
+  const backdrop = mediaOf(entry.slug)?.poster;
 
   return new ImageResponse(
-    <div style={{ display: 'flex', width: '100%', height: '100%', position: 'relative' }}>
-      <img
-        src={mediaOf(entry.slug).poster}
-        alt=""
-        width={WIDTH}
-        height={HEIGHT}
-        style={{ position: 'absolute', objectFit: 'cover' }}
-      />
+    <div style={{ display: 'flex', width: '100%', height: '100%', position: 'relative', background: ink.ground }}>
+      {backdrop && (
+        <img src={backdrop} alt="" width={WIDTH} height={HEIGHT} style={{ position: 'absolute', objectFit: 'cover' }} />
+      )}
       <Guides color={ink.text} />
       <svg
         width={MARK_SIZE}

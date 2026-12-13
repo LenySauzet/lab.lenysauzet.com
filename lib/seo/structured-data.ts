@@ -36,7 +36,7 @@ export const experimentData = ({ slug, meta }: Described) => ({
   dateModified: changedOn({ slug, meta }),
   genre: meta.collection,
   keywords: meta.stack.join(', '),
-  image: mediaOf(slug).poster,
+  image: mediaOf(slug)?.poster,
   inLanguage: 'en',
   isAccessibleForFree: true,
   author: person,
