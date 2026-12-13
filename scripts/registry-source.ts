@@ -27,12 +27,16 @@ export interface Redirect {
   permanent: true;
 }
 
-export function redirectsOf(formerly: Readonly<Record<string, readonly string[] | undefined>>): Redirect[] {
+export function redirectsOf(
+  formerly: Readonly<Record<string, readonly string[] | undefined>>,
+  routes: readonly string[],
+): Redirect[] {
   const owners = new Map<string, string>();
   for (const [slug, names] of Object.entries(formerly)) {
     for (const name of names ?? []) {
       if (!isSlug(name)) throw new Error(`experiments/${slug}: former name "${name}" is not a slug`);
-      if (name in formerly) throw new Error(`experiments/${slug}: "${name}" is still an experiment of its own`);
+      if (Object.hasOwn(formerly, name)) throw new Error(`experiments/${slug}: "${name}" is still an experiment of its own`);
+      if (routes.includes(name)) throw new Error(`experiments/${slug}: "${name}" is a route of the lab`);
       const owner = owners.get(name);
       if (owner) throw new Error(`experiments/${slug}: "${name}" was already ${owner}'s name`);
       owners.set(name, slug);

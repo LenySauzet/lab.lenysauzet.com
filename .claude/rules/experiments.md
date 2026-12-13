@@ -67,10 +67,11 @@ Commit it with the change.
   every scene and records nothing: run it after touching the kit or the stage, which no
   fingerprint covers (an experiment's own three.js is in its own).
   CI runs `--stale`, which only warns.
-- Nothing is deleted while recording. After each production deploy, and weekly, CI's
-  sweep lists `lab/` and deletes what neither the last five versions of the manifest on
-  `main` nor any open branch names, once it is a week old: a rollback, a preview and a
-  recording not yet pushed keep their files. Nothing else may write to `lab/`.
+- Nothing is deleted while recording. CI's sweep, on each push of the manifest to `main`
+  and weekly, lists `lab/` and deletes a file older than a week that nothing names: not
+  the manifest of a production release from the last thirty days (the last five at
+  least, so a rollback keeps its media), nor of any branch. It stops rather than guess
+  when a manifest or GitHub cannot be read. Nothing else may write to `lab/`.
 - `record` drops the entry of an experiment that no longer exists; `--stale` warns of it.
 - Playwright's clock drives time, one frame per step, so a slow machine films the same
   clip; the pointer traces a slow loop and the clip's last half second fades into its

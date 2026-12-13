@@ -38,4 +38,7 @@ writeFileSync(OUT, registrySource(slugs));
 const metas = await Promise.all(
   slugs.map(async (slug) => [slug, ((await import(`@lab/${slug}/meta`)).default as ExperimentMeta).formerly] as const),
 );
-writeFileSync(REDIRECTS, `${JSON.stringify(redirectsOf(Object.fromEntries(metas)), null, 2)}\n`);
+const routes = readdirSync(join(ROOT, 'app'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && /^[a-z]/.test(entry.name))
+  .map((entry) => entry.name);
+writeFileSync(REDIRECTS, `${JSON.stringify(redirectsOf(Object.fromEntries(metas), routes), null, 2)}\n`);

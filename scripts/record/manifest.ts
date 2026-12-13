@@ -45,20 +45,3 @@ export const filesOf = (recordings: Recordings) =>
   Object.entries(recordings).flatMap(([name, recording]) =>
     recording ? ASSET_NAMES.map((asset) => `${name}/${recording[asset]}`) : [],
   );
-
-const GRACE = 7 * 24 * 60 * 60 * 1000;
-
-export const PREFIX = 'lab/';
-
-export interface Stored {
-  key: string;
-  uploaded: Date;
-}
-
-export function doomed(objects: readonly Stored[], kept: readonly Recordings[], now: Date) {
-  const used = new Set(kept.flatMap(filesOf).map((file) => `${PREFIX}${file}`));
-  return objects
-    .filter(({ key, uploaded }) => key.startsWith(PREFIX) && !used.has(key) && now.getTime() - uploaded.getTime() > GRACE)
-    .map(({ key }) => key)
-    .sort();
-}

@@ -30,15 +30,17 @@ describe('registrySource', () => {
 
 describe('redirectsOf', () => {
   it('sends a former name, and every page under it, to the experiment that took it over', () => {
-    expect(redirectsOf({ sphere: ['orb', 'ball'], cube: undefined })).toEqual([
+    expect(redirectsOf({ sphere: ['orb', 'ball'], cube: undefined }, [])).toEqual([
       { source: '/orb/:path*', destination: '/sphere/:path*', permanent: true },
       { source: '/ball/:path*', destination: '/sphere/:path*', permanent: true },
     ]);
   });
 
-  it('refuses a former name that is still an experiment, belongs to two, or is not a slug', () => {
-    expect(() => redirectsOf({ sphere: ['cube'], cube: [] })).toThrow('still an experiment');
-    expect(() => redirectsOf({ sphere: ['orb'], ball: ['orb'] })).toThrow("already sphere's name");
-    expect(() => redirectsOf({ sphere: ['Orb'] })).toThrow('not a slug');
+  it('refuses a former name that is still an experiment, belongs to two, is a route, or is not a slug', () => {
+    expect(() => redirectsOf({ sphere: ['cube'], cube: [] }, [])).toThrow('still an experiment');
+    expect(() => redirectsOf({ sphere: ['constructor'] }, [])).not.toThrow();
+    expect(() => redirectsOf({ sphere: ['orb'], ball: ['orb'] }, [])).toThrow("already sphere's name");
+    expect(() => redirectsOf({ sphere: ['Orb'] }, [])).toThrow('not a slug');
+    expect(() => redirectsOf({ sphere: ['about'] }, ['about'])).toThrow('a route of the lab');
   });
 });

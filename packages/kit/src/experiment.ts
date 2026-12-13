@@ -40,7 +40,9 @@ function isDay(text: string): boolean {
   return DAY.test(text) && new Date(`${text}T00:00:00Z`).toISOString().startsWith(text);
 }
 
-export function defineExperiment<V extends AnyValues = AnyValues>(meta: ExperimentMeta<V>): ExperimentMeta<V> {
+export function defineExperiment<V extends AnyValues = AnyValues>(
+  meta: ExperimentMeta<V>,
+): ExperimentMeta<V> {
   if (!isDay(meta.date)) throw new Error(`"${meta.title}": date "${meta.date}" is not YYYY-MM-DD`);
   if (meta.updated !== undefined) {
     if (!isDay(meta.updated)) throw new Error(`"${meta.title}": updated "${meta.updated}" is not YYYY-MM-DD`);

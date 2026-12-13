@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { contentName, doomed, fingerprintOf, staleIn, workspaceOf } from './manifest';
+import { contentName, fingerprintOf, staleIn, workspaceOf } from './manifest';
 
 let root: string;
 
@@ -66,33 +66,5 @@ describe('staleIn', () => {
       'cube',
       'torus',
     ]);
-  });
-});
-
-describe('doomed', () => {
-  const take = (tag: string) => ({
-    fingerprint: tag,
-    poster: `p-${tag}`,
-    thumbnail: `t-${tag}`,
-    video: `v-${tag}`,
-    preview: `r-${tag}`,
-  });
-  const now = new Date('2026-12-20T00:00:00Z');
-  const old = new Date('2026-12-01T00:00:00Z');
-  const fresh = new Date('2026-12-18T00:00:00Z');
-
-  it('deletes what no kept manifest names, once its grace has passed', () => {
-    const objects = [
-      { key: 'lab/orb/p-1', uploaded: old },
-      { key: 'lab/orb/p-2', uploaded: old },
-      { key: 'lab/orb/p-3', uploaded: old },
-      { key: 'lab/cube/p-9', uploaded: fresh },
-      { key: 'lab/sphere/p-4', uploaded: old },
-    ];
-    expect(doomed(objects, [{ orb: take('2') }, { orb: take('3') }], now)).toEqual(['lab/orb/p-1', 'lab/sphere/p-4']);
-  });
-
-  it('never touches anything outside lab/', () => {
-    expect(doomed([{ key: 'Ankhora/demo.mp4', uploaded: old }], [], now)).toEqual([]);
   });
 });
