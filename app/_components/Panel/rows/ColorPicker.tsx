@@ -36,6 +36,7 @@ interface ColorPickerProps {
 
 export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
   const pointer = useRef(false);
+  const picking = useRef(false);
   return (
     <Popover.Root>
       <Popover.Trigger
@@ -69,16 +70,18 @@ export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
           sideOffset={8}
           collisionPadding={8}
           onCloseAutoFocus={(event) => pointer.current && event.preventDefault()}
+          onInteractOutside={(event) => picking.current && event.preventDefault()}
+          onEscapeKeyDown={(event) => picking.current && event.preventDefault()}
           className="glass-surface z-50 flex w-56 origin-(--radix-popover-content-transform-origin) flex-col gap-3 rounded-lg p-3 text-xs text-muted-foreground shadow-[0_12px_32px_-16px_rgb(0_0_0/0.5)] outline-none duration-100 data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none"
         >
-          <Picker value={value} onChange={onChange} />
+          <Picker value={value} onChange={onChange} onPicking={(on) => (picking.current = on)} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
   );
 }
 
-function Picker({ value, onChange }: Omit<ColorPickerProps, 'label'>) {
+function Picker({ value, onChange, onPicking }: Omit<ColorPickerProps, 'label'> & { onPicking: (on: boolean) => void }) {
   const [hsv, setHsv] = useState(() => hsvOf(parseHex(value) ?? '#000000'));
   const shown = hsvFor(value, hsv);
   if (shown !== hsv) setHsv(shown);
@@ -94,7 +97,7 @@ function Picker({ value, onChange }: Omit<ColorPickerProps, 'label'>) {
       <Hue hsv={shown} onChange={pick} />
       <div className="flex items-center gap-1.5">
         <HexField value={value} onChange={onChange} />
-        <Dropper onPick={onChange} />
+        <Dropper onPick={onChange} onPicking={onPicking} />
       </div>
     </>
   );
@@ -232,15 +235,20 @@ function HexField({ value, onChange }: Omit<ColorPickerProps, 'label'>) {
   );
 }
 
-function Dropper({ onPick }: { onPick: (value: string) => void }) {
+function Dropper({ onPick, onPicking }: { onPick: (value: string) => void; onPicking: (on: boolean) => void }) {
   const supported = useSyncExternalStore(never, canPick, () => false);
   if (!supported) return null;
 
-  const pick = () =>
-    new window.EyeDropper!().open().then(
-      ({ sRGBHex }) => onPick(parseHex(sRGBHex) ?? sRGBHex),
-      () => undefined,
-    );
+  const pick = () => {
+    onPicking(true);
+    new window.EyeDropper!()
+      .open()
+      .then(
+        ({ sRGBHex }) => onPick(parseHex(sRGBHex) ?? sRGBHex),
+        () => undefined,
+      )
+      .finally(() => onPicking(false));
+  };
 
   return (
     <button
