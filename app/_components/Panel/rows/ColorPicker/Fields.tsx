@@ -174,11 +174,14 @@ function Copy({ text }: { text: string }) {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = () => {
-    void navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), COPIED);
-    });
+    navigator.clipboard.writeText(text).then(
+      () => {
+        setCopied(true);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setCopied(false), COPIED);
+      },
+      () => setCopied(false),
+    );
   };
 
   return (

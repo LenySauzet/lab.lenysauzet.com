@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   channelsOf,
   cssOf,
+  hexOfBytes,
   readoutLength,
   readoutOf,
   fromChannels,
@@ -126,6 +127,13 @@ describe('cssOf', () => {
     expect(cssOf(half, 'hex', true)).toBe('#7C5CFF80');
     expect(cssOf(violet, 'rgb', true)).toBe('rgb(124 92 255)');
     expect(cssOf(half, 'rgb')).toBe('rgb(124 92 255)');
+  });
+});
+
+describe('hexOfBytes', () => {
+  it('reads a pixel as a hex, ignoring its alpha byte', () => {
+    expect(hexOfBytes(new Uint8ClampedArray([124, 92, 255, 128]))).toBe('#7c5cff');
+    expect(hexOfBytes([0, 0, 0])).toBe('#000000');
   });
 });
 

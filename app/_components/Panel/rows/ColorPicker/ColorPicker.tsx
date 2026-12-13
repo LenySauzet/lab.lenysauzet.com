@@ -87,7 +87,7 @@ function Picker({ value, alpha, onChange, onPicking }: PickerProps) {
     onPicking(true);
     setPicking(true);
     void pickFromStage()
-      .then((hex) => hex && pick({ ...hsvaOf(hex), a: shown.a }))
+      .then((hex) => hex && pick({ ...hsvFor(hex, shown), a: shown.a }))
       .finally(() => {
         onPicking(false);
         setPicking(false);

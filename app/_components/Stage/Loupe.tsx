@@ -1,13 +1,14 @@
 'use client';
 
 import { PipetteIcon } from '@hugeicons/core-free-icons';
+import { useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useColorFormat } from '@/hooks/use-color-format';
 import { useLoupe } from '@/hooks/use-loupe';
 import { useStage } from '@/hooks/use-stage';
-import { hsvaOf, readoutLength, readoutOf } from '@/lib/panel/color';
+import { hexOfBytes, hsvaOf, readoutLength, readoutOf } from '@/lib/panel/color';
 import { cardAt, LOUPE_CELLS, pixelAt } from '@/lib/stage/loupe';
 
 const CENTER = Math.floor(LOUPE_CELLS / 2);
@@ -38,6 +39,8 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
   const lens = useRef<HTMLCanvasElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ x: number; y: number }>(undefined);
+  const moved = useRef(false);
+  const reduced = useReducedMotion();
   const [hex, setHex] = useState<string>();
 
   useEffect(() => {
@@ -53,33 +56,37 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
 
   useEffect(() => {
     let frame = 0;
-    let waiting = false;
+    let waitingOn: unknown;
+    let ground: string | undefined;
     const read = (canvas: HTMLCanvasElement) => {
-      waiting = false;
+      waitingOn = undefined;
       const at = pointer.current;
       const context = lens.current?.getContext('2d', { willReadFrequently: true });
       const pixel = at && pixelAt(at, canvas.getBoundingClientRect(), canvas);
       if (!context || !pixel) return setHex(undefined);
-      context.fillStyle = backdropOf(canvas);
+      ground ??= backdropOf(canvas);
+      context.fillStyle = ground;
       context.fillRect(0, 0, LOUPE_CELLS, LOUPE_CELLS);
       context.drawImage(canvas, pixel.x - CENTER, pixel.y - CENTER, LOUPE_CELLS, LOUPE_CELLS, 0, 0, LOUPE_CELLS, LOUPE_CELLS);
-      const [r, g, b] = context.getImageData(CENTER, CENTER, 1, 1).data;
-      setHex(`#${[r, g, b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`);
+      setHex(hexOfBytes(context.getImageData(CENTER, CENTER, 1, 1).data));
     };
     const tick = () => {
-      const capture = useStage.getState().capture;
-      if (pointer.current && capture && !waiting) {
-        waiting = true;
+      const { capture, paused } = useStage.getState();
+      const due = moved.current || !(paused || reduced);
+      if (pointer.current && capture && capture !== waitingOn && due) {
+        waitingOn = capture;
+        moved.current = false;
         capture(read);
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [reduced]);
 
   const follow = (x: number, y: number) => {
     pointer.current = { x, y };
+    moved.current = true;
     const node = card.current;
     if (!node) return;
     const at = cardAt(

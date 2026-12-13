@@ -1,3 +1,5 @@
+import { decimals } from '@lab/kit';
+
 import { clamp } from '@/lib/utils';
 
 export interface Hsva {
@@ -45,10 +47,7 @@ const NUDGES: Record<string, readonly ['s' | 'v', -1 | 1]> = {
   ArrowDown: ['v', -1],
 };
 
-const round = (value: number, step: number) => {
-  const digits = Math.max(0, -Math.floor(Math.log10(step)));
-  return Number((Math.round(value / step) * step).toFixed(digits));
-};
+const round = (value: number, step: number) => Number((Math.round(value / step) * step).toFixed(decimals(step)));
 
 const toRgb = (values: readonly number[]) => [values[0], values[1], values[2]] as const;
 
@@ -87,6 +86,10 @@ const pair = (fraction: number) =>
 
 export function hsvaOf(hex: string): Hsva {
   return { ...hsvOfRgb(rgbOfHex(hex)), a: hex.length === 9 ? parseInt(hex.slice(7), 16) / 255 : 1 };
+}
+
+export function hexOfBytes([r, g, b]: Iterable<number>) {
+  return `#${[r, g, b].map((byte) => pair(byte / 255)).join('')}`;
 }
 
 export function hexOf(hsva: Hsva, alpha = false) {
@@ -171,7 +174,7 @@ export function readoutOf(hsva: Hsva, format: Format) {
 
 export function readoutLength(format: Format) {
   if (format === 'hex') return 7;
-  const widest = CHANNELS[format].map(({ max, step }) => max.toFixed(Math.max(0, -Math.floor(Math.log10(step)))).length);
+  const widest = CHANNELS[format].map(({ max, step }) => max.toFixed(decimals(step)).length);
   return FORMAT_NAMES[format].length + widest.reduce((sum, width) => sum + width + 1, 0);
 }
 
