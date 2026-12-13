@@ -57,7 +57,8 @@ paths:
   filters the rows through `searchSchema` (`lib/panel/search.ts`): labels, keys and
   descriptions, accents ignored, a group kept whole when its name matches. The glass button,
   field and `inline-code` utilities in `globals.css` copy the blog's outline button and inline
-  code. The toolbar's Controls button and the panel's close share `usePanelOpen`. The panel
+  code. The toolbar's Controls button and the panel's close share `usePanelOpen`. Every section
+  starts folded. The panel
   drags by its header (`use-panel-drag.ts`): it follows the pointer exactly, resists past its
   bounds (`lib/panel/drag.ts`) and springs back inside on release. Its top bound is its resting
   row, so it never settles over the toolbar and the heading. Dragged down, it shrinks to keep its inset

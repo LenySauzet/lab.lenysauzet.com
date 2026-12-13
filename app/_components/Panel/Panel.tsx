@@ -85,7 +85,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
   const paused = useStage((state) => !!state.paused);
   const groups = Object.entries(store.params.schema).filter(([, entry]) => entry.kind === 'group');
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries([[PRESETS, true], ...groups.map(([key, entry]) => [key, !(entry.kind === 'group' && entry.collapsed)])]),
+    Object.fromEntries([PRESETS, ...groups.map(([key]) => key)].map((key) => [key, false])),
   );
   const folded = Object.values(open).every((shown) => !shown);
 
@@ -200,7 +200,7 @@ function SchemaRows({ store, schema, open, expanded, onToggle }: SchemaRowsProps
   for (const [key, entry] of Object.entries(schema)) {
     if (entry.kind === 'group') {
       sections.push(
-        <Section key={key} title={labelOf(key, entry)} open={expanded || (open[key] ?? true)} onToggle={() => onToggle(key)}>
+        <Section key={key} title={labelOf(key, entry)} open={expanded || !!open[key]} onToggle={() => onToggle(key)}>
           {Object.entries(entry.params).map(([name, control]) =>
             control.kind === 'group' ? null : <ControlRow key={name} store={store} name={name} control={control} />,
           )}

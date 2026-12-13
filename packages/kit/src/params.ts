@@ -43,7 +43,6 @@ export interface Button extends Named {
 export interface Group<S extends Schema = Schema> extends Named {
   kind: 'group';
   params: S;
-  collapsed?: boolean;
 }
 
 export type Control = Slider | Color | Select | Toggle | Vector2 | Button;
