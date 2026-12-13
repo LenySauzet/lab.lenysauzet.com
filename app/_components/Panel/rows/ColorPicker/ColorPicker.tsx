@@ -1,6 +1,6 @@
 'use client';
 
-import { ColorPickerIcon } from '@hugeicons/core-free-icons';
+import { PipetteIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Popover } from 'radix-ui';
 import { useRef, useState, type ReactNode } from 'react';
@@ -82,11 +82,16 @@ function Picker({ value, alpha, onChange, onPicking }: PickerProps) {
     onChange(hexOf(next, alpha));
   };
 
+  const [picking, setPicking] = useState(false);
   const sample = () => {
     onPicking(true);
+    setPicking(true);
     void pickFromStage()
       .then((hex) => hex && pick({ ...hsvaOf(hex), a: shown.a }))
-      .finally(() => onPicking(false));
+      .finally(() => {
+        onPicking(false);
+        setPicking(false);
+      });
   };
 
   return (
@@ -96,10 +101,11 @@ function Picker({ value, alpha, onChange, onPicking }: PickerProps) {
         <button
           type="button"
           aria-label="Pick a colour from the scene"
+          aria-pressed={picking}
           onClick={sample}
-          className="grid size-7 shrink-0 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,scale] duration-150 hover:text-foreground focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90"
+          className="grid size-7 shrink-0 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,background-color,scale] duration-150 hover:text-foreground aria-pressed:bg-primary/20 aria-pressed:text-primary focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90"
         >
-          <HugeiconsIcon icon={ColorPickerIcon} size={15} />
+          <HugeiconsIcon icon={PipetteIcon} size={13} />
         </button>
         <div className="flex flex-1 flex-col gap-3 py-1">
           <Hue hsva={shown} onChange={pick} />

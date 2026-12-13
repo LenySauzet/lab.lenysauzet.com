@@ -12,6 +12,7 @@ type Rgb = readonly [number, number, number];
 export const FORMATS = ['hex', 'rgb', 'hsl', 'oklch'] as const;
 export type Format = (typeof FORMATS)[number];
 export type ChannelFormat = Exclude<Format, 'hex'>;
+export const FORMAT_NAMES: Record<Format, string> = { hex: 'Hex', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH' };
 
 export interface Channel {
   label: string;
@@ -162,6 +163,10 @@ export function cssOf(hsva: Hsva, format: Format, alpha = false) {
   const [x, y, z] = channelsOf(hsva, format);
   const body = format === 'rgb' ? `${x} ${y} ${z}` : format === 'hsl' ? `${x} ${y}% ${z}%` : `${x}% ${y} ${z}`;
   return `${format}(${body}${alpha && hsva.a < 1 ? ` / ${Math.round(hsva.a * 100)}%` : ''})`;
+}
+
+export function readoutOf(hsva: Hsva, format: Format) {
+  return format === 'hex' ? hexOf(hsva).toUpperCase() : `${FORMAT_NAMES[format]} ${channelsOf(hsva, format).join(' ')}`;
 }
 
 export function nudgeHsv(hsva: Hsva, key: string, coarse: boolean): Hsva | undefined {

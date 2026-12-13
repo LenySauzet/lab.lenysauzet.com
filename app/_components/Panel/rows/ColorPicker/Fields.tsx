@@ -12,6 +12,7 @@ import {
   CHANNELS,
   channelsOf,
   cssOf,
+  FORMAT_NAMES,
   FORMATS,
   fromChannels,
   hexOf,
@@ -26,7 +27,6 @@ import { cn } from '@/lib/utils';
 
 import { ITEM, MENU } from '../row';
 
-const NAMES = { hex: 'Hex', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH' } as const;
 const OPACITY: Channel = { label: 'Opacity', max: 100, step: 1 };
 const COPIED = 1200;
 const SWAP = {
@@ -65,7 +65,7 @@ export function Fields({ hsva, alpha, onChange }: FieldsProps) {
             <Select.Viewport>
               {FORMATS.map((option) => (
                 <Select.Item key={option} value={option} className={ITEM}>
-                  <Select.ItemText>{NAMES[option]}</Select.ItemText>
+                  <Select.ItemText>{FORMAT_NAMES[option]}</Select.ItemText>
                   <Select.ItemIndicator className="absolute right-2 grid place-items-center">
                     <HugeiconsIcon icon={Tick02Icon} size={12} />
                   </Select.ItemIndicator>

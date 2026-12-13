@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { channelsOf, cssOf, fromChannels, hexOf, hsvaOf, hsvFor, nudgeAlong, nudgeHsv, parseHex } from './color';
+import { channelsOf, cssOf, readoutOf, fromChannels, hexOf, hsvaOf, hsvFor, nudgeAlong, nudgeHsv, parseHex } from './color';
 
 const violet = hsvaOf('#7c5cff');
 
@@ -112,6 +112,13 @@ describe('cssOf', () => {
     expect(cssOf(half, 'hex', true)).toBe('#7C5CFF80');
     expect(cssOf(violet, 'rgb', true)).toBe('rgb(124 92 255)');
     expect(cssOf(half, 'rgb')).toBe('rgb(124 92 255)');
+  });
+});
+
+describe('readoutOf', () => {
+  it('reads the colour the way the loupe shows it', () => {
+    expect(readoutOf(violet, 'hex')).toBe('#7C5CFF');
+    expect(readoutOf(violet, 'rgb')).toBe('RGB 124 92 255');
   });
 });
 

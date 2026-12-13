@@ -1,23 +1,23 @@
 'use client';
 
-import { ColorPickerIcon } from '@hugeicons/core-free-icons';
+import { PipetteIcon } from '@hugeicons/core-free-icons';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useColorFormat } from '@/hooks/use-color-format';
 import { useLoupe } from '@/hooks/use-loupe';
 import { useStage } from '@/hooks/use-stage';
-import { cssOf, hsvaOf } from '@/lib/panel/color';
+import { hsvaOf, readoutOf } from '@/lib/panel/color';
 import { cardAt, LOUPE_CELLS, pixelAt } from '@/lib/stage/loupe';
 
 const CENTER = Math.floor(LOUPE_CELLS / 2);
-const CELL = 10;
+const CELL = 7;
 const SIDE = LOUPE_CELLS * CELL;
-const ICON = ColorPickerIcon.map(([, { d }]) => String(d)).join(' ');
+const SHAPE = PipetteIcon.map(([, { d }]) => `<path d="${String(d)}"/>`).join('');
 const CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON}" stroke="white" stroke-width="3.5"/><path d="${ICON}" stroke="black" stroke-width="1.5"/></svg>`,
-)}") 3 21, crosshair`;
-const GRID = `linear-gradient(to right, rgb(0 0 0 / 0.1) 1px, transparent 1px) -1px 0 / ${CELL}px ${CELL}px, linear-gradient(to bottom, rgb(0 0 0 / 0.1) 1px, transparent 1px) 0 -1px / ${CELL}px ${CELL}px`;
+  `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><g fill="white" stroke="white" stroke-width="3">${SHAPE}</g><g fill="black" stroke="black" stroke-width="1.5">${SHAPE}</g></svg>`,
+)}") 3 19, crosshair`;
+const GRID = `linear-gradient(to right, rgb(0 0 0 / 0.08) 1px, transparent 1px) -1px 0 / ${CELL}px ${CELL}px, linear-gradient(to bottom, rgb(0 0 0 / 0.08) 1px, transparent 1px) 0 -1px / ${CELL}px ${CELL}px`;
 
 function backdropOf(node: Element | null): string {
   for (let at = node; at; at = at.parentElement) {
@@ -111,29 +111,29 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
       <div
         ref={card}
         data-shown={hex ? '' : undefined}
-        className="glass-surface pointer-events-none fixed top-0 left-0 flex items-center gap-3 rounded-xl p-2 pr-4 text-xs opacity-0 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.5)] transition-opacity duration-150 data-shown:opacity-100"
+        className="glass-surface pointer-events-none fixed top-0 left-0 flex items-center gap-2.5 rounded-xl p-1.5 pr-3 text-[11px] opacity-0 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.5)] transition-opacity duration-150 data-shown:opacity-100"
       >
-        <div className="relative overflow-hidden rounded-lg" style={{ width: SIDE, height: SIDE }}>
+        <div className="relative overflow-hidden rounded-md" style={{ width: SIDE, height: SIDE }}>
           <canvas ref={lens} width={LOUPE_CELLS} height={LOUPE_CELLS} className="size-full [image-rendering:pixelated]" />
           <span aria-hidden className="absolute inset-0" style={{ background: GRID }} />
           <span
             aria-hidden
-            className="absolute rounded-[3px] border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.75),inset_0_0_0_1px_rgb(0_0_0/0.75)]"
+            className="absolute rounded-[2px] border-[1.5px] border-white shadow-[0_0_0_1px_rgb(0_0_0/0.75),inset_0_0_0_1px_rgb(0_0_0/0.75)]"
             style={{ left: CENTER * CELL - 2, top: CENTER * CELL - 2, width: CELL + 4, height: CELL + 4 }}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <span className="flex items-center gap-2 text-foreground tabular-nums">
+        <div className="flex flex-col gap-1.5">
+          <span className="flex items-center gap-1.5 text-muted-foreground tabular-nums">
             <span
               aria-hidden
-              className="size-3.5 rounded-sm shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"
+              className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"
               style={{ background: hex }}
             />
-            {hex && cssOf(hsvaOf(hex), format)}
+            {hex && readoutOf(hsvaOf(hex), format)}
           </span>
-          <span className="flex items-center gap-1.5 text-subtle-foreground">
+          <span className="flex items-center gap-1.5 text-foreground">
             Click to pick
-            <kbd className="rounded border border-foreground/15 px-1 font-sans text-[10px]">esc</kbd>
+            <kbd className="rounded border border-foreground/15 px-1 font-sans text-[10px] text-subtle-foreground">esc</kbd>
           </span>
         </div>
       </div>
