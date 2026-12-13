@@ -6,6 +6,7 @@ import type { Entry } from './types';
 
 const entry = (slug: string, meta: Partial<ExperimentMeta>): Entry => ({
   slug,
+  params: async () => ({}) as never,
   load: async () => ({ mount: () => ({}), params: {} as never }),
   meta: {
     title: slug,
