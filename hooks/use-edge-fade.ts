@@ -36,8 +36,12 @@ export function useEdgeFade(reach = 80) {
       });
     };
     const resized = new ResizeObserver(draw);
-    resized.observe(node);
-    const refilled = new MutationObserver(draw);
+    const observe = () => [node, ...node.children].forEach((child) => resized.observe(child));
+    observe();
+    const refilled = new MutationObserver(() => {
+      observe();
+      draw();
+    });
     refilled.observe(node, { childList: true, subtree: true });
     node.addEventListener('scroll', draw, { passive: true });
     draw();
