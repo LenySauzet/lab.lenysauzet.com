@@ -16,6 +16,7 @@ bun run type-check   # Route types (next typegen), then tsc --noEmit
 bun run test         # Vitest, single run
 bun run test:watch
 bun run registry     # Regenerate lib/experiments/registry.generated.ts
+bun run record       # Film what changed onto the CDN (--check, --all, <name>)
 ```
 
 `bun test` runs Bun's own runner and will **not** work. Always `bun run test`.
@@ -57,7 +58,7 @@ before using an API.
 | `packages/kit` | `@lab/kit`, the contract every experiment is written against |
 | `packages/specimen` | `@lab/specimen`, the placeholder scene the stand-in experiments and the home share |
 | `experiments/<slug>/` | One workspace package per experiment |
-| `scripts/` | The registry, generated from `experiments/` before every run |
+| `scripts/` | The registry, generated from `experiments/` before every run, and `record`, the media |
 
 ## Testing
 

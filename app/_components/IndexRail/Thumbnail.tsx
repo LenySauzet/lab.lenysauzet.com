@@ -28,11 +28,11 @@ function Frame({
   onReady: () => void;
   onPlayed: () => void;
 }) {
+  const media = mediaOf(entry.slug);
   const [missing, setMissing] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const media = mediaOf(entry.slug);
 
-  if (missing) {
+  if (missing || !media) {
     return (
       <div className="absolute inset-0 grid place-items-center bg-card p-4 text-center font-mono text-[0.6875rem] tracking-wider text-subtle-foreground uppercase">
         {entry.meta.title}
@@ -43,7 +43,7 @@ function Frame({
   return (
     <div className="absolute inset-0">
       <Image
-        src={media.poster}
+        src={media.thumbnail}
         alt=""
         fill
         unoptimized
@@ -58,7 +58,7 @@ function Frame({
         )}
       />
       <video
-        src={media.video}
+        src={media.preview}
         autoPlay
         muted
         loop
@@ -83,6 +83,7 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
   if (next !== layers) setLayers(next);
 
   const visible = layers.length > 0;
+  const isReady = (layer: Layer<Entry>) => layer.ready || !mediaOf(layer.entry.slug);
 
   useEffect(() => {
     if (!visible) return;
@@ -109,13 +110,13 @@ export function Thumbnail({ entry: pointed }: { entry: Entry | undefined }) {
       ref={node}
       aria-hidden
       initial={false}
-      animate={{ opacity: shown && layers.some((layer) => layer.ready) ? 1 : 0 }}
+      animate={{ opacity: shown && layers.some(isReady) ? 1 : 0 }}
       transition={still ? AT_ONCE : FADE}
       onAnimationComplete={() => !shown && setLayers([])}
       className="pointer-events-none fixed top-0 left-0 z-40 aspect-video w-56 overflow-hidden rounded-lg bg-card shadow-lg"
     >
       {layers.map((layer) => (
-        <div key={layer.entry.slug} className={cn('absolute inset-0', !layer.ready && 'opacity-0')}>
+        <div key={layer.entry.slug} className={cn('absolute inset-0', !isReady(layer) && 'opacity-0')}>
           <Frame
             entry={layer.entry}
             played={played.has(layer.entry.slug)}

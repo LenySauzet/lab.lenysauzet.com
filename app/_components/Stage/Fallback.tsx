@@ -10,7 +10,7 @@ const REASONS: Record<Shortfall | 'error', string> = {
 export function Fallback({ media, reason }: { media?: string; reason: Shortfall | 'error' }) {
   const recording = media ? mediaOf(media) : undefined;
   return (
-    <div className="absolute inset-0 grid place-items-center">
+    <div data-fallback className="absolute inset-0 grid place-items-center">
       {recording && (
         <video
           src={recording.video}

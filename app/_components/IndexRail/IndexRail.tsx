@@ -124,7 +124,10 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
 
   useEffect(() => {
     if (!opened) return;
-    for (const { slug } of catalogue) new Image().src = mediaOf(slug).poster;
+    for (const { slug } of catalogue) {
+      const media = mediaOf(slug);
+      if (media) new Image().src = media.thumbnail;
+    }
   }, [opened]);
 
   useEffect(() => {

@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
             id={entry?.slug ?? HOME}
             load={entry?.load ?? loadHome}
             needs={entry?.meta.needs ?? homeNeeds}
-            media={entry?.slug}
+            media={entry?.slug ?? HOME}
           />
         </Scenes>
         {entry && (
