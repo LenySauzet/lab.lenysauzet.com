@@ -115,7 +115,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
           <Hint shown={hint.shown} />
         </div>
       </header>
-      <div className="divide-y divide-foreground/[0.05] overflow-y-auto overscroll-contain py-1 [scrollbar-width:none]">
+      <div className="divide-y divide-foreground/[0.05] overflow-y-auto rounded-b-xl overscroll-contain py-1 [scrollbar-width:none]">
         <Section title="Presets" open={open[PRESETS]} onToggle={() => toggle(PRESETS)}>
           <Presets store={store} slug={slug} />
         </Section>
