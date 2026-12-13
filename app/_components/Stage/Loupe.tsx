@@ -132,10 +132,9 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
             />
             {hex && readoutOf(hsvaOf(hex), format)}
           </span>
-          <span className="flex h-4 items-center justify-between gap-3 text-foreground">
-            Click to pick
-            <kbd className="rounded border border-foreground/15 px-1 font-sans text-[10px] leading-[14px] text-subtle-foreground">esc</kbd>
-          </span>
+          <kbd className="ml-auto flex h-4 items-center rounded border border-foreground/15 px-1 font-sans text-[10px] text-subtle-foreground">
+            esc
+          </kbd>
         </div>
       </div>
     </div>
