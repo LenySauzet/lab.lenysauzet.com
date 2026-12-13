@@ -16,7 +16,7 @@ bun run type-check   # Route types (next typegen), then tsc --noEmit
 bun run test         # Vitest, single run
 bun run test:watch
 bun run registry     # Regenerate lib/experiments/registry.generated.ts
-bun run record       # Film what changed onto the CDN (--check, --all, <name>, --prune)
+bun run record       # Film what changed onto the CDN (--check, --all, <name>)
 ```
 
 `bun test` runs Bun's own runner and will **not** work. Always `bun run test`.

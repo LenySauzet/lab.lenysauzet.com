@@ -1,6 +1,10 @@
+import { POSTER_SIZE } from '@/lib/cdn';
+
+const SCALE = 2;
+
 export const RECORDING = {
-  viewport: { width: 960, height: 540 },
-  scale: 2,
+  viewport: { width: POSTER_SIZE.width / SCALE, height: POSTER_SIZE.height / SCALE },
+  scale: SCALE,
   fps: 30,
   seconds: 8,
   fade: 0.5,
@@ -8,6 +12,8 @@ export const RECORDING = {
   thumbnail: 640,
   sway: { x: 0.3, y: 0.18 },
 } as const;
+
+export const SCENE_ONLY = 'body *:not(canvas) { visibility: hidden !important; } canvas { visibility: visible !important; }';
 
 export const FRAMES = Math.round((RECORDING.seconds + RECORDING.fade) * RECORDING.fps);
 export const FADE_FRAMES = Math.round(RECORDING.fade * RECORDING.fps);

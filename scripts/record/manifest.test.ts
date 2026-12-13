@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { contentName, fingerprintOf, retiredIn, staleIn, workspaceOf } from './manifest';
+import { contentName, fingerprintOf, staleIn, sweep, workspaceOf } from './manifest';
 
 let root: string;
 
@@ -31,23 +31,21 @@ describe('workspaceOf', () => {
 });
 
 describe('fingerprintOf', () => {
-  const of = () => fingerprintOf(root, workspaceOf(root, 'experiments/orb'), { fps: 30 });
+  const files = ['experiments/orb/experiment.ts', 'experiments/orb/package.json', 'packages/specimen/src/scene.ts'];
+  const of = (settings = { fps: 30 }) => fingerprintOf(root, files, settings);
 
-  it('changes with the experiment, with what it draws with, and with the recording settings', () => {
+  it('changes with any file it is given, and with the recording settings', () => {
     const before = of();
     write('packages/specimen/src/scene.ts', 'scene, lit');
     const after = of();
     expect(after).not.toBe(before);
     write('experiments/orb/experiment.ts', 'orb, larger');
     expect(of()).not.toBe(after);
-    expect(fingerprintOf(root, ['experiments/orb'], { fps: 60 })).not.toBe(fingerprintOf(root, ['experiments/orb'], { fps: 30 }));
+    expect(of({ fps: 60 })).not.toBe(of());
   });
 
-  it('ignores the kit and installed modules', () => {
-    const before = of();
-    write('packages/kit/src/run.ts', 'kit, faster');
-    write('experiments/orb/node_modules/three/index.js', 'three');
-    expect(of()).toBe(before);
+  it('does not depend on the order the files are listed in', () => {
+    expect(fingerprintOf(root, [...files].reverse(), { fps: 30 })).toBe(of());
   });
 });
 
@@ -71,7 +69,7 @@ describe('staleIn', () => {
   });
 });
 
-describe('retiredIn', () => {
+describe('sweep', () => {
   const take = (tag: string) => ({
     fingerprint: tag,
     poster: `p-${tag}`,
@@ -80,13 +78,11 @@ describe('retiredIn', () => {
     preview: `r-${tag}`,
   });
 
-  it('lists the files no kept manifest names any more, and keeps what main and the branch still use', () => {
-    const history = [{ orb: take('1') }, { orb: take('2') }, { orb: take('3'), cube: take('1') }];
-    expect(
-      retiredIn(history, [
-        { orb: take('2'), cube: take('1') },
-        { orb: take('3'), cube: take('1') },
-      ]),
-    ).toEqual(['orb/p-1', 'orb/r-1', 'orb/t-1', 'orb/v-1']);
+  it('deletes what nothing kept names, and holds back what main, an open branch or the working copy still shows', () => {
+    const retired = ['orb/p-1', 'orb/p-2', 'orb/p-3', 'cube/p-1'];
+    expect(sweep(retired, [{ orb: take('2') }, { orb: take('3') }])).toEqual({
+      gone: ['orb/p-1', 'cube/p-1'],
+      waiting: ['orb/p-2', 'orb/p-3'],
+    });
   });
 });

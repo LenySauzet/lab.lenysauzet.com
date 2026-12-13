@@ -1,23 +1,23 @@
 import type { Browser } from 'playwright';
 
-import { FADE_FRAMES, pointerAt, RECORDING } from './plan';
+import { FADE_FRAMES, pointerAt, RECORDING, SCENE_ONLY } from './plan';
 
-export interface Target {
-  name: string;
+const READY = 30_000;
+const LIMIT = 180_000;
+
+export interface Shot {
   path: string;
   alone?: boolean;
 }
 
-const READY = 30_000;
-const SCENE_ONLY = 'body *:not(canvas) { visibility: hidden !important; } canvas { visibility: visible !important; }';
-
 export async function capture(
   browser: Browser,
-  origin: string,
-  target: Target,
+  url: string,
+  shot: Shot,
   frames: number,
   onFrame: (png: Buffer, index: number) => Promise<unknown> | void,
 ) {
+  const deadline = performance.now() + LIMIT;
   const context = await browser.newContext({
     viewport: RECORDING.viewport,
     deviceScaleFactor: RECORDING.scale,
@@ -30,10 +30,13 @@ export async function capture(
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
     await page.clock.install();
-    await page.goto(`${origin}${target.path}`);
-    if (target.alone) await page.addStyleTag({ content: SCENE_ONLY });
+    await page.goto(`${url}${shot.path}`);
+    if (shot.alone) await page.addStyleTag({ content: SCENE_ONLY });
     await page.waitForFunction(
-      () => document.querySelector('[data-fallback]') || getComputedStyle(document.querySelector('canvas')!).opacity === '1',
+      () => {
+        const canvas = document.querySelector('canvas');
+        return document.querySelector('[data-fallback]') || (canvas && getComputedStyle(canvas).opacity === '1');
+      },
       null,
       { timeout: READY },
     );
@@ -47,6 +50,7 @@ export async function capture(
     const step = 1000 / RECORDING.fps;
     const clip = { x: 0, y: 0, ...RECORDING.viewport, scale: RECORDING.scale };
     for (let index = 0; index < frames; index++) {
+      if (performance.now() > deadline) throw new Error('it took too long');
       const { x, y } = pointerAt(index - FADE_FRAMES);
       await page.mouse.move(x, y);
       await page.clock.runFor(step);

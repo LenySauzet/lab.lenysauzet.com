@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { encodeArgs, FADE_FRAMES, FRAMES, isBlank, pointerAt, RECORDING } from './plan';
+import { encodeArgs, FADE_FRAMES, FRAMES, isBlank, pointerAt, RECORDING, stillArgs } from './plan';
 
 describe('pointerAt', () => {
   it('comes back to where it started once the loop is over, so the motion has no seam', () => {
@@ -27,7 +27,6 @@ describe('encodeArgs', () => {
   const graph = args[args.indexOf('-filter_complex') + 1];
 
   it('records the fade on top of the loop, and folds it back over its start', () => {
-    expect(FRAMES).toBe((RECORDING.seconds + RECORDING.fade) * RECORDING.fps);
     expect(graph).toContain(`trim=end_frame=${FADE_FRAMES}`);
     expect(graph).toContain(`trim=start_frame=${FADE_FRAMES}`);
     expect(graph).toContain(`xfade=transition=fade:duration=${RECORDING.fade}:offset=${RECORDING.seconds - RECORDING.fade}`);
@@ -37,6 +36,16 @@ describe('encodeArgs', () => {
     expect(args.slice(-1)).toEqual(['preview.mp4']);
     expect(args).toContain('video.mp4');
     expect(graph).toContain(`scale=${RECORDING.thumbnail}:-2`);
+  });
+});
+
+describe('stillArgs', () => {
+  it('writes the poster at full size and the thumbnail at the preview size, from the first frame of the loop', () => {
+    const args = stillArgs('still.png', { poster: 'poster.jpg', thumbnail: 'thumbnail.jpg' });
+    expect(args.slice(args.indexOf('-i'), args.indexOf('-i') + 2)).toEqual(['-i', 'still.png']);
+    expect(args[args.indexOf('poster.jpg') - 3]).toBe('[full]');
+    expect(args[args.indexOf('thumbnail.jpg') - 3]).toBe('[thumb]');
+    expect(args[args.indexOf('-filter_complex') + 1]).toContain(`scale=${RECORDING.thumbnail}:-2`);
   });
 });
 

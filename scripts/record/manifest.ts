@@ -1,17 +1,19 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-import type { Recording, Recordings } from '@/lib/cdn';
+import type { Media, Recordings } from '@/lib/cdn';
 
 export const ASSETS = {
   poster: 'jpg',
   thumbnail: 'jpg',
   video: 'mp4',
   preview: 'mp4',
-} as const satisfies Record<keyof Omit<Recording, 'fingerprint'>, string>;
+} as const satisfies Record<keyof Media, string>;
 
 export type Asset = keyof typeof ASSETS;
+
+export const ASSET_NAMES = Object.keys(ASSETS) as Asset[];
 
 const SHARED = new Set(['@lab/kit']);
 
@@ -21,19 +23,9 @@ export function workspaceOf(root: string, dir: string): string[] {
   return [dir, ...linked.flatMap((name) => workspaceOf(root, `packages/${name.slice('@lab/'.length)}`))];
 }
 
-function filesIn(root: string, dir: string): string[] {
-  const path = join(root, dir);
-  if (!existsSync(path)) return [];
-  return readdirSync(path, { recursive: true, encoding: 'utf8' })
-    .filter((file) => !file.split('/').includes('node_modules'))
-    .map((file) => join(path, file))
-    .filter((file) => statSync(file).isFile())
-    .map((file) => relative(root, file));
-}
-
-export function fingerprintOf(root: string, sources: readonly string[], settings: unknown) {
+export function fingerprintOf(root: string, files: readonly string[], settings: unknown) {
   const hash = createHash('sha256').update(JSON.stringify(settings));
-  for (const file of [...new Set(sources.flatMap((dir) => filesIn(root, dir)))].sort()) {
+  for (const file of [...new Set(files)].sort()) {
     hash
       .update(file)
       .update('\0')
@@ -49,12 +41,15 @@ export const contentName = (asset: Asset, bytes: Uint8Array) =>
 export const staleIn = (recordings: Recordings, fingerprints: Record<string, string>) =>
   Object.keys(fingerprints).filter((name) => recordings[name]?.fingerprint !== fingerprints[name]);
 
-const filesOf = (recordings: Recordings) =>
+export const filesOf = (recordings: Recordings) =>
   Object.entries(recordings).flatMap(([name, recording]) =>
-    recording ? (Object.keys(ASSETS) as Asset[]).map((asset) => `${name}/${recording[asset]}`) : [],
+    recording ? ASSET_NAMES.map((asset) => `${name}/${recording[asset]}`) : [],
   );
 
-export function retiredIn(history: readonly Recordings[], kept: readonly Recordings[]) {
+export function sweep(retired: readonly string[], kept: readonly Recordings[]) {
   const used = new Set(kept.flatMap(filesOf));
-  return [...new Set(history.flatMap(filesOf))].filter((file) => !used.has(file)).sort();
+  return {
+    gone: retired.filter((file) => !used.has(file)),
+    waiting: retired.filter((file) => used.has(file)),
+  };
 }
