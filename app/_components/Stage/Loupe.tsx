@@ -11,7 +11,7 @@ import { hsvaOf, readoutOf } from '@/lib/panel/color';
 import { cardAt, LOUPE_CELLS, pixelAt } from '@/lib/stage/loupe';
 
 const CENTER = Math.floor(LOUPE_CELLS / 2);
-const CELL = 7;
+const CELL = 5;
 const SIDE = LOUPE_CELLS * CELL;
 const [GLASS, ...BULB] = PipetteIcon.map(([, { d }]) => `<path d="${String(d)}"/>`);
 const SHAPE = [GLASS, ...BULB].join('');
@@ -123,8 +123,8 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
             style={{ left: CENTER * CELL - 2, top: CENTER * CELL - 2, width: CELL + 4, height: CELL + 4 }}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-1.5 text-muted-foreground tabular-nums">
+        <div className="flex flex-col gap-[3px]">
+          <span className="flex h-4 items-center gap-1.5 text-muted-foreground tabular-nums">
             <span
               aria-hidden
               className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"
@@ -132,9 +132,9 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
             />
             {hex && readoutOf(hsvaOf(hex), format)}
           </span>
-          <span className="flex items-center gap-1.5 text-foreground">
+          <span className="flex h-4 items-center gap-1.5 text-foreground">
             Click to pick
-            <kbd className="rounded border border-foreground/15 px-1 font-sans text-[10px] text-subtle-foreground">esc</kbd>
+            <kbd className="rounded border border-foreground/15 px-1 font-sans text-[10px] leading-[14px] text-subtle-foreground">esc</kbd>
           </span>
         </div>
       </div>
