@@ -51,7 +51,7 @@ export function Panel({ slug, bounds }: PanelProps) {
           animate={HERE}
           exit={still ? undefined : AWAY}
           transition={still ? AT_ONCE : SHOW}
-          className="absolute top-16 right-4 z-30 origin-top-right"
+          className="absolute top-18 right-4 z-30 origin-top-right"
         >
           <Controls key={slug} slug={slug} store={store} bounds={bounds} onClose={() => setOpen(false)} />
         </motion.div>
@@ -87,7 +87,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
       role="region"
       aria-label="Controls"
       data-dragging={dragging || undefined}
-      className="glass-surface flex max-h-[calc(100dvh-5rem-var(--panel-y,0px))] w-72 will-change-[translate] flex-col rounded-xl p-(--rim-width) shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
+      className="glass-surface flex max-h-[calc(100dvh-5.5rem-var(--panel-y,0px))] w-72 will-change-[translate] flex-col rounded-xl p-(--rim-width) shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
     >
       <header
         onPointerDown={(event) => (event.target as HTMLElement).closest('button') || start(event)}
