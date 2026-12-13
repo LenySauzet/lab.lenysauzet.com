@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { contentName, fingerprintOf, staleIn, sweep, workspaceOf } from './manifest';
+import { contentName, doomed, fingerprintOf, staleIn, workspaceOf } from './manifest';
 
 let root: string;
 
@@ -69,7 +69,7 @@ describe('staleIn', () => {
   });
 });
 
-describe('sweep', () => {
+describe('doomed', () => {
   const take = (tag: string) => ({
     fingerprint: tag,
     poster: `p-${tag}`,
@@ -77,12 +77,22 @@ describe('sweep', () => {
     video: `v-${tag}`,
     preview: `r-${tag}`,
   });
+  const now = new Date('2026-12-20T00:00:00Z');
+  const old = new Date('2026-12-01T00:00:00Z');
+  const fresh = new Date('2026-12-18T00:00:00Z');
 
-  it('deletes what nothing kept names, and holds back what main, an open branch or the working copy still shows', () => {
-    const retired = ['orb/p-1', 'orb/p-2', 'orb/p-3', 'cube/p-1'];
-    expect(sweep(retired, [{ orb: take('2') }, { orb: take('3') }])).toEqual({
-      gone: ['orb/p-1', 'cube/p-1'],
-      waiting: ['orb/p-2', 'orb/p-3'],
-    });
+  it('deletes what no kept manifest names, once its grace has passed', () => {
+    const objects = [
+      { key: 'lab/orb/p-1', uploaded: old },
+      { key: 'lab/orb/p-2', uploaded: old },
+      { key: 'lab/orb/p-3', uploaded: old },
+      { key: 'lab/cube/p-9', uploaded: fresh },
+      { key: 'lab/sphere/p-4', uploaded: old },
+    ];
+    expect(doomed(objects, [{ orb: take('2') }, { orb: take('3') }], now)).toEqual(['lab/orb/p-1', 'lab/sphere/p-4']);
+  });
+
+  it('never touches anything outside lab/', () => {
+    expect(doomed([{ key: 'Ankhora/demo.mp4', uploaded: old }], [], now)).toEqual([]);
   });
 });

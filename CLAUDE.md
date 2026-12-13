@@ -58,7 +58,7 @@ before using an API.
 | `packages/kit` | `@lab/kit`, the contract every experiment is written against |
 | `packages/specimen` | `@lab/specimen`, the placeholder scene the stand-in experiments and the home share |
 | `experiments/<slug>/` | One workspace package per experiment |
-| `scripts/` | The registry, generated from `experiments/` before every run, and `record`, the media |
+| `scripts/` | The registry, generated from `experiments/` before every run, with the former names' redirects; `record`, the media; `sweep`, which CI runs to delete media nothing shows |
 
 ## Testing
 

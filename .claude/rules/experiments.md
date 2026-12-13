@@ -46,6 +46,10 @@ experiment: ESLint enforces it.
    experiment and its params as one lazy pair of chunks, and the params alone for the
    server, which writes them into the experiment's Markdown at `/<slug>/index.md`.
 
+**Renaming** one keeps its old address: `formerly: ['orb']` in `meta.ts` redirects
+`/orb` and every page under it, permanently. Keep it for good; the registry refuses a
+former name that is an experiment again, or claimed twice.
+
 `draft: true` keeps it out of production; previews and local runs show it, never indexed:
 out of the sitemap, `llms.txt` and the lab's structured data (`indexed`).
 
@@ -57,15 +61,17 @@ cannot run it and the share card's backdrop, and a thumbnail and preview at 640 
 Index. They go to the CDN under `lab/<name>/`, named by their content and cached for a
 year, and `lib/recordings.json` records them with a fingerprint of the experiment's files
 in git, the `@lab` packages it draws with (`@lab/kit` aside) and the recording settings.
-Commit it, and `scripts/record/retired.json`, with the change.
+Commit it with the change.
 
 - `bun run record` films what changed; `record orb` or `--all` force it. `--check` runs
-  every scene and records nothing: run it after touching the kit, the stage or three.js.
+  every scene and records nothing: run it after touching the kit or the stage, which no
+  fingerprint covers (an experiment's own three.js is in its own).
   CI runs `--stale`, which only warns.
-- A replaced file is deleted at once unless `origin/main` or an open branch still shows
-  it; then it waits in `retired.json`, and every run, or `--prune` alone, deletes what
-  nothing shows any more.
-  Nothing else writes to `lab/`, or it is never cleaned.
+- Nothing is deleted while recording. After each production deploy, and weekly, CI's
+  sweep lists `lab/` and deletes what neither the last five versions of the manifest on
+  `main` nor any open branch names, once it is a week old: a rollback, a preview and a
+  recording not yet pushed keep their files. Nothing else may write to `lab/`.
+- `record` drops the entry of an experiment that no longer exists; `--stale` warns of it.
 - Playwright's clock drives time, one frame per step, so a slow machine films the same
   clip; the pointer traces a slow loop and the clip's last half second fades into its
   first. A scene that fails (an error, the fallback, a blank frame, three minutes) keeps

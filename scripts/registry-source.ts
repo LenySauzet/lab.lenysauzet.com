@@ -20,3 +20,23 @@ export const registrySource = (slugs: readonly string[]) =>
     '];',
     '',
   ].join('\n');
+
+export interface Redirect {
+  source: string;
+  destination: string;
+  permanent: true;
+}
+
+export function redirectsOf(formerly: Readonly<Record<string, readonly string[] | undefined>>): Redirect[] {
+  const owners = new Map<string, string>();
+  for (const [slug, names] of Object.entries(formerly)) {
+    for (const name of names ?? []) {
+      if (!isSlug(name)) throw new Error(`experiments/${slug}: former name "${name}" is not a slug`);
+      if (name in formerly) throw new Error(`experiments/${slug}: "${name}" is still an experiment of its own`);
+      const owner = owners.get(name);
+      if (owner) throw new Error(`experiments/${slug}: "${name}" was already ${owner}'s name`);
+      owners.set(name, slug);
+    }
+  }
+  return [...owners].map(([name, slug]) => ({ source: `/${name}/:path*`, destination: `/${slug}/:path*`, permanent: true }));
+}

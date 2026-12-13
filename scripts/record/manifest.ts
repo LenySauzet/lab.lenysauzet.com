@@ -46,10 +46,19 @@ export const filesOf = (recordings: Recordings) =>
     recording ? ASSET_NAMES.map((asset) => `${name}/${recording[asset]}`) : [],
   );
 
-export function sweep(retired: readonly string[], kept: readonly Recordings[]) {
-  const used = new Set(kept.flatMap(filesOf));
-  return {
-    gone: retired.filter((file) => !used.has(file)),
-    waiting: retired.filter((file) => used.has(file)),
-  };
+const GRACE = 7 * 24 * 60 * 60 * 1000;
+
+export const PREFIX = 'lab/';
+
+export interface Stored {
+  key: string;
+  uploaded: Date;
+}
+
+export function doomed(objects: readonly Stored[], kept: readonly Recordings[], now: Date) {
+  const used = new Set(kept.flatMap(filesOf).map((file) => `${PREFIX}${file}`));
+  return objects
+    .filter(({ key, uploaded }) => key.startsWith(PREFIX) && !used.has(key) && now.getTime() - uploaded.getTime() > GRACE)
+    .map(({ key }) => key)
+    .sort();
 }

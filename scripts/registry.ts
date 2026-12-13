@@ -2,11 +2,14 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { isSlug, registrySource } from './registry-source';
+import type { ExperimentMeta } from '@lab/kit';
+
+import { isSlug, redirectsOf, registrySource } from './registry-source';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXPERIMENTS = join(ROOT, 'experiments');
 const OUT = join(ROOT, 'lib/experiments/registry.generated.ts');
+const REDIRECTS = join(ROOT, 'lib/experiments/redirects.generated.json');
 const ENTRIES = ['meta', 'params', 'experiment'] as const;
 
 const linked = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).dependencies ?? {};
@@ -31,3 +34,8 @@ for (const slug of slugs) {
 }
 
 writeFileSync(OUT, registrySource(slugs));
+
+const metas = await Promise.all(
+  slugs.map(async (slug) => [slug, ((await import(`@lab/${slug}/meta`)).default as ExperimentMeta).formerly] as const),
+);
+writeFileSync(REDIRECTS, `${JSON.stringify(redirectsOf(Object.fromEntries(metas)), null, 2)}\n`);
