@@ -3,7 +3,7 @@
 import { DragDropVerticalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { ParamStore, Schema } from '@lab/kit';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useState, type ReactNode, type RefObject } from 'react';
 
 import { Hint, useHint } from '@/components/Hint';
@@ -32,8 +32,11 @@ import { usePanelDrag } from './use-panel-drag';
 import { usePanelRest } from './use-panel-rest';
 
 const SHOW = { duration: 0.3, ease: EASE } as const;
-const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
-const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
+const FADE: Variants = {
+  away: { opacity: 0, filter: 'blur(4px)' },
+  here: { opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
+};
+const GROW: Variants = { away: { scale: 0.96 }, here: { scale: 1 } };
 const PRESETS = 'presets';
 const REVEAL = { duration: 0.2, ease: 'easeOut' } as const;
 
@@ -52,11 +55,12 @@ export function Panel({ slug, bounds }: PanelProps) {
       {open && store && (
         <motion.div
           key="panel"
-          initial={still ? false : AWAY}
-          animate={HERE}
-          exit={still ? undefined : AWAY}
+          variants={FADE}
+          initial={still ? false : 'away'}
+          animate="here"
+          exit={still ? undefined : 'away'}
           transition={still ? AT_ONCE : SHOW}
-          className="absolute top-18 right-4 z-30 origin-top-right"
+          className="absolute top-18 right-4 z-30"
         >
           <Controls key={slug} slug={slug} store={store} bounds={bounds} onClose={() => setOpen(false)} />
         </motion.div>
@@ -93,8 +97,10 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
   const foldAll = () => setOpen((was) => Object.fromEntries(Object.keys(was).map((key) => [key, folded])));
 
   return (
-    <div
+    <motion.div
       ref={panel}
+      variants={GROW}
+      transition={still ? AT_ONCE : SHOW}
       role="region"
       aria-label="Controls"
       data-dragging={dragging || undefined}
@@ -176,7 +182,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
