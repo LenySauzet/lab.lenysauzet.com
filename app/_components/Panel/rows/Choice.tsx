@@ -48,6 +48,7 @@ export function Choice({ label, value, options, onChange, placeholder }: ChoiceP
       </Select.Trigger>
       <Select.Portal>
         <Select.Content
+          data-panel-popup
           position="popper"
           sideOffset={4}
           onCloseAutoFocus={(event) => pointer.current && event.preventDefault()}

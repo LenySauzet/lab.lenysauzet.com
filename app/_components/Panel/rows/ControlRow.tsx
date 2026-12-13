@@ -7,8 +7,9 @@ import { labelOf } from '@/lib/panel/controls';
 import { cn } from '@/lib/utils';
 
 import { Choice } from './Choice';
+import { ColorPicker } from './ColorPicker';
 import { Described } from './Described';
-import { ROW, VALUE } from './row';
+import { ROW } from './row';
 import { Track } from './Track';
 
 interface ControlRowProps {
@@ -21,12 +22,7 @@ export function ControlRow({ store, name, control }: ControlRowProps) {
   const label = labelOf(name, control);
   if (control.kind === 'button') {
     return (
-      <button
-        type="button"
-        data-row
-        onClick={() => store.trigger(name as never)}
-        className={cn(ROW, 'active:scale-[0.98]')}
-      >
+      <button type="button" data-row onClick={() => store.trigger(name as never)} className={cn(ROW, 'active:scale-[0.98]')}>
         <Described text={control.description}>{label}</Described>
       </button>
     );
@@ -51,9 +47,7 @@ function ValueRow({
 
   switch (control.kind) {
     case 'slider':
-      return (
-        <Track label={label} description={control.description} value={value as number} control={control} onChange={set} />
-      );
+      return <Track label={label} description={control.description} value={value as number} control={control} onChange={set} />;
     case 'vector2': {
       const [x, y] = value as readonly [number, number];
       const axis = (index: 0 | 1) => ({ ...control, kind: 'slider' as const, default: control.default[index] });
@@ -99,25 +93,7 @@ function ValueRow({
         </button>
       );
     case 'color':
-      return (
-        <label data-row className={cn(ROW, 'cursor-pointer has-focus-visible:ring-1 has-focus-visible:ring-foreground/30')}>
-          {named}
-          <span className="flex items-center gap-2">
-            <span className={VALUE}>{(value as string).toUpperCase()}</span>
-            <span
-              aria-hidden
-              className="size-3.5 rounded-sm shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"
-              style={{ background: value as string }}
-            />
-          </span>
-          <input
-            type="color"
-            value={value as string}
-            onChange={(event) => set(event.target.value)}
-            className="absolute inset-0 cursor-pointer opacity-0 outline-none"
-          />
-        </label>
-      );
+      return <ColorPicker label={named} value={value as string} onChange={set} />;
     case 'select':
       return <Choice label={named} value={value as string} options={control.options} onChange={set} />;
   }

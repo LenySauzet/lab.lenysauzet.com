@@ -2,7 +2,8 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 
-const IN_USE = 'input:not([type=color]), [role=option], :focus-visible';
+const IN_USE = 'input, :focus-visible';
+const POPUP = '[data-panel-popup]';
 const DELAY = 500;
 const WAKE = 150;
 
@@ -44,8 +45,8 @@ export function usePanelRest(panel: RefObject<HTMLElement | null>) {
     cancelAnimationFrame(state.current.frame);
     state.current.frame = requestAnimationFrame(() => {
       const active = document.activeElement;
-      const ours = active instanceof HTMLElement && (panel.current?.contains(active) || !!active.closest('[role=listbox]'));
-      state.current.held = !!ours && active.matches(IN_USE);
+      const ours = active instanceof HTMLElement && !!panel.current?.contains(active);
+      state.current.held = (active instanceof HTMLElement && !!active.closest(POPUP)) || (ours && active.matches(IN_USE));
       update();
     });
   };

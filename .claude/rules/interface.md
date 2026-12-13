@@ -42,11 +42,13 @@ paths:
   transition still wins.
 - **The controls panel** (`Panel/`) renders the scene's schema from `useStage().store`; every
   change goes through the store, so the address bar and presets follow. Pure logic sits in
-  `lib/panel/` (slider geometry, drag bounds, presets, search).
+  `lib/panel/` (slider geometry, drag bounds, presets, search, colour).
   - It rests through `glass-rest` (`use-panel-rest.ts`): content and rim fade, never the
     panel's own opacity, which Chromium leaves without its blur when interrupted. The delay
     lives in TypeScript, since a CSS `transition-delay` freezes an interrupted wake halfway.
-  - `Choice` presses inside an unscaled trigger: the popover measures the trigger as it opens.
+  - `Choice` and `ColorPicker` press inside an unscaled trigger: the popover measures the
+    trigger as it opens. Their popovers carry `data-panel-popup`, which keeps the panel awake.
+  - `ColorPicker` holds hue and saturation in HSV, so a grey or black hex keeps them.
   - Its height is capped by the room below it (`--panel-y`), so opening sections scrolls it.
 - **The toolbar has one hint**, not a tooltip per button (`components/Hint`), sized by its
   label in CSS. Its position, width and the arriving label's offset run on one spring, so
