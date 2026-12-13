@@ -135,9 +135,9 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
       <AnimatePresence initial={false}>
         {query !== undefined && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            initial={{ height: 0, opacity: 0, filter: 'blur(4px)' }}
+            animate={{ height: 'auto', opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+            exit={{ height: 0, opacity: 0, filter: 'blur(4px)' }}
             transition={still ? AT_ONCE : REVEAL}
             className="shrink-0 overflow-hidden"
           >
