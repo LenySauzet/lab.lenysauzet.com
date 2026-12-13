@@ -29,6 +29,7 @@ import { ControlRow } from './rows/ControlRow';
 import { IconButton } from './IconButton';
 import { Section } from './Section';
 import { usePanelDrag } from './use-panel-drag';
+import { usePanelRest } from './use-panel-rest';
 
 const SHOW = { duration: 0.3, ease: EASE } as const;
 const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
@@ -73,6 +74,7 @@ interface ControlsProps {
 
 function Controls({ slug, store, bounds, onClose }: ControlsProps) {
   const { panel, dragging, start, end } = usePanelDrag(bounds);
+  const { resting, watch: rest } = usePanelRest(panel);
   const { watch } = useEdgeFade(40);
   const hint = useHint();
   const still = usePrefersReducedMotion();
@@ -96,7 +98,9 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
       role="region"
       aria-label="Controls"
       data-dragging={dragging || undefined}
-      className="glass-surface flex max-h-[calc(100dvh-5.5rem-var(--panel-y,0px))] w-72 will-change-[translate] flex-col rounded-xl p-(--rim-width) shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
+      data-resting={(resting && !dragging) || undefined}
+      {...rest}
+      className="glass-surface flex max-h-[calc(100dvh-5.5rem-var(--panel-y,0px))] w-72 will-change-[translate] flex-col rounded-xl p-(--rim-width) shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-[box-shadow,opacity] duration-150 data-resting:opacity-60 data-resting:delay-1000 data-resting:duration-300 motion-reduce:data-resting:duration-0 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
     >
       <header
         onPointerDown={(event) => (event.target as HTMLElement).closest('button') || start(event)}
