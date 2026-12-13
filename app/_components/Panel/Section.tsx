@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 const FOLD = { duration: 0.2, ease: 'easeOut' } as const;
 const CONTENT: Variants = {
   folded: { height: 0, opacity: 0, y: -4, overflow: 'hidden' },
-  open: { height: 'auto', opacity: 1, y: 0, transitionEnd: { overflow: 'visible' } },
+  open: { height: 'auto', opacity: 1, y: 0, overflow: 'hidden', transitionEnd: { overflow: 'visible' } },
 };
 
 interface SectionProps {
