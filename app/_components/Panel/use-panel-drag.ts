@@ -7,6 +7,7 @@ import { clamp, resist } from '@/lib/panel/drag';
 import { prefersReducedMotion } from '@/lib/motion';
 
 const INSET = 16;
+const SHORTEST = 160;
 const RETURN = { type: 'spring', stiffness: 400, damping: 34 } as const;
 const MOVE = typeof window !== 'undefined' && 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
 
@@ -76,7 +77,7 @@ export function usePanelDrag(bounds: RefObject<HTMLElement | null>) {
       minX: x + area.left + INSET - box.left,
       maxX: x + area.right - INSET - box.right,
       minY: 0,
-      maxY: y + area.bottom - INSET - box.bottom,
+      maxY: y + area.bottom - INSET - box.top - Math.min(box.height, SHORTEST),
     };
     setDragging(true);
   };
