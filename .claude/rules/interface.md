@@ -48,7 +48,9 @@ paths:
   presets only apply; a visitor's looks (`lib/panel/presets.ts`) reorder, rename, overwrite
   and delete. The toolbar's Controls button and the panel's close share `usePanelOpen`. The panel
   drags by its header (`use-panel-drag.ts`): it follows the pointer exactly, resists past the
-  stage's edge (`lib/panel/drag.ts`) and springs back inside on release.
+  stage's edge (`lib/panel/drag.ts`) and springs back inside on release. Its height never
+  exceeds the room below it (`--panel-y`), so opening sections scrolls it, never pushes it
+  off screen.
 - **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`), sized by its
   label in CSS. Its position, width and the arriving label's offset run on one spring, so
   the label lands with the bubble. No `layout`: its projection re-places leaving labels on

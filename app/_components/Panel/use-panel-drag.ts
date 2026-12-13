@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { clamp, resist } from '@/lib/panel/drag';
 import { prefersReducedMotion } from '@/lib/motion';
 
+const INSET = 16;
 const RETURN = { type: 'spring', stiffness: 400, damping: 34 } as const;
 const MOVE = typeof window !== 'undefined' && 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
 
@@ -42,7 +43,9 @@ export function usePanelDrag(bounds: RefObject<HTMLElement | null>) {
 
   const put = (x: number, y: number) => {
     at.current = { x, y };
-    if (panel.current) panel.current.style.translate = `${x}px ${y}px`;
+    if (!panel.current) return;
+    panel.current.style.translate = `${x}px ${y}px`;
+    panel.current.style.setProperty('--panel-y', `${y}px`);
   };
 
   const move = (event: PointerEvent) => {
@@ -70,10 +73,10 @@ export function usePanelDrag(bounds: RefObject<HTMLElement | null>) {
       py: event.clientY,
       x,
       y,
-      minX: x + area.left - box.left,
-      maxX: x + area.right - box.right,
-      minY: y + area.top - box.top,
-      maxY: y + area.bottom - box.bottom,
+      minX: x + area.left + INSET - box.left,
+      maxX: x + area.right - INSET - box.right,
+      minY: y + area.top + INSET - box.top,
+      maxY: y + area.bottom - INSET - box.bottom,
     };
     setDragging(true);
   };
