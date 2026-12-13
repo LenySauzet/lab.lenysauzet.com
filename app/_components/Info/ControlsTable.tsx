@@ -42,7 +42,7 @@ export function ControlsTable({ controls }: { controls: ReadonlyMap<string, Cont
         {rows.map((row) => (
           <li key={row.key} className="flex flex-col gap-3 p-4 text-muted-foreground">
             <span className="flex items-baseline gap-2">
-              <code className="inline-code text-foreground">{row.name}</code>
+              <span className="font-medium text-foreground">{row.name}</span>
               <span className="font-mono text-xs text-subtle-foreground">{row.type}</span>
             </span>
             {row.description && <span className="text-foreground">{row.description}</span>}

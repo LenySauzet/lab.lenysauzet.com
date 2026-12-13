@@ -2,51 +2,53 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 
-const IN_USE = 'input, [role=option], :focus-visible';
+const IN_USE = 'input:not([type=color]), [role=option], :focus-visible';
 const DELAY = 500;
-const RETURN = 150;
+const WAKE = 150;
 
 export function usePanelRest(panel: RefObject<HTMLElement | null>) {
   const [resting, setResting] = useState(true);
-  const state = useRef({ near: false, held: false, resting: true, woke: 0, timer: 0 });
+  const state = useRef({ near: false, held: false, resting: true, woke: 0, timer: 0, frame: 0 });
 
   const rest = (value: boolean) => {
-    const now = state.current;
-    if (value === now.resting) return;
-    now.resting = value;
-    if (!value) now.woke = performance.now();
+    const live = state.current;
+    if (value === live.resting) return;
+    live.resting = value;
+    if (!value) live.woke = performance.now();
     setResting(value);
   };
 
   const update = () => {
-    const now = state.current;
-    window.clearTimeout(now.timer);
-    if (now.near || now.held) return rest(false);
-    if (performance.now() - now.woke < RETURN) return rest(true);
-    now.timer = window.setTimeout(() => rest(true), DELAY);
+    const live = state.current;
+    window.clearTimeout(live.timer);
+    if (live.near || live.held) return rest(false);
+    if (performance.now() - live.woke < WAKE) return rest(true);
+    live.timer = window.setTimeout(() => rest(true), DELAY);
   };
 
   const settle = useEffectEvent(() => {
-    state.current.near = !!panel.current?.matches(':hover');
+    state.current.near = !matchMedia('(hover: hover)').matches || !!panel.current?.matches(':hover');
     update();
   });
 
   useEffect(() => {
-    const now = state.current;
-    const frame = requestAnimationFrame(settle);
+    const live = state.current;
+    live.frame = requestAnimationFrame(settle);
     return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(now.timer);
+      cancelAnimationFrame(live.frame);
+      window.clearTimeout(live.timer);
     };
   }, []);
 
-  const recheck = () =>
-    requestAnimationFrame(() => {
+  const recheck = () => {
+    cancelAnimationFrame(state.current.frame);
+    state.current.frame = requestAnimationFrame(() => {
       const active = document.activeElement;
       const ours = active instanceof HTMLElement && (panel.current?.contains(active) || !!active.closest('[role=listbox]'));
       state.current.held = !!ours && active.matches(IN_USE);
       update();
     });
+  };
 
   return {
     resting,

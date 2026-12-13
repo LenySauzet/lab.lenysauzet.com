@@ -18,15 +18,15 @@ import { useEdgeFade } from '@/hooks/use-edge-fade';
 import { usePanelOpen } from '@/hooks/use-panel-open';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useStage } from '@/hooks/use-stage';
+import { AT_ONCE, EASE, QUICK } from '@/lib/motion';
 import { labelOf } from '@/lib/panel/controls';
 import { searchSchema } from '@/lib/panel/search';
-import { AT_ONCE, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-import { Presets } from './Presets';
-import { FIELD } from './rows/row';
-import { ControlRow } from './rows/ControlRow';
 import { IconButton } from './IconButton';
+import { Presets } from './Presets';
+import { ControlRow } from './rows/ControlRow';
+import { FIELD } from './rows/row';
 import { Section } from './Section';
 import { usePanelDrag } from './use-panel-drag';
 import { usePanelRest } from './use-panel-rest';
@@ -36,9 +36,9 @@ const FADE: Variants = {
   away: { opacity: 0, filter: 'blur(4px)' },
   here: { opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
 };
+const SEARCH: Variants = { away: { ...FADE.away, height: 0 }, here: { ...FADE.here, height: 'auto' } };
 const GROW: Variants = { away: { scale: 0.96 }, here: { scale: 1 } };
 const PRESETS = 'presets';
-const REVEAL = { duration: 0.2, ease: 'easeOut' } as const;
 
 interface PanelProps {
   slug: string;
@@ -94,7 +94,10 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
   const schema = searching ? searchSchema(store.params.schema, query ?? '') : store.params.schema;
 
   const toggle = (key: string) => setOpen((was) => ({ ...was, [key]: !was[key] }));
-  const foldAll = () => setOpen((was) => Object.fromEntries(Object.keys(was).map((key) => [key, folded])));
+  const foldAll = () => {
+    setQuery(undefined);
+    setOpen((was) => Object.fromEntries(Object.keys(was).map((key) => [key, folded])));
+  };
 
   return (
     <motion.div
@@ -146,10 +149,11 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
         <AnimatePresence initial={false}>
           {query !== undefined && (
             <motion.div
-              initial={{ height: 0, opacity: 0, filter: 'blur(4px)' }}
-              animate={{ height: 'auto', opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
-              exit={{ height: 0, opacity: 0, filter: 'blur(4px)' }}
-              transition={still ? AT_ONCE : REVEAL}
+              variants={SEARCH}
+              initial="away"
+              animate="here"
+              exit="away"
+              transition={still ? AT_ONCE : QUICK}
               className="shrink-0 overflow-hidden"
             >
               <div className="px-2 pt-2 pb-1">
@@ -176,7 +180,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
               <Presets store={store} slug={slug} />
             </Section>
           )}
-          <SchemaRows store={store} schema={schema} open={open} expanded={searching} onToggle={toggle} />
+          <SchemaRows store={store} schema={schema} open={open} expanded={searching} onToggle={searching ? () => {} : toggle} />
           {searching && Object.keys(schema).length === 0 && (
             <p className="px-4 py-3 text-xs text-subtle-foreground">No controls match.</p>
           )}

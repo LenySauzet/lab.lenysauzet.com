@@ -5,10 +5,10 @@ import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform } 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
+import { FOLLOW_SPRING } from '@/lib/motion';
 import { formatValue, fractionOf, nudge, scrub } from '@/lib/panel/controls';
 import { collides, dotsOf, giveOf, gripAt, leanOf, stepsOf, type Span } from '@/lib/panel/track';
-import { FOLLOW_SPRING } from '@/lib/motion';
-import { cn } from '@/lib/utils';
+import { clamp, cn } from '@/lib/utils';
 
 import { Described } from './Described';
 import { ROW, VALUE } from './row';
@@ -25,8 +25,6 @@ interface TrackProps {
   onChange: (value: number) => void;
 }
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-
 export function Track({ label, description, value, control, onChange }: TrackProps) {
   const still = usePrefersReducedMotion();
   const row = useRef<HTMLDivElement>(null);
@@ -38,7 +36,7 @@ export function Track({ label, description, value, control, onChange }: TrackPro
   const [clear, setClear] = useState(false);
   const [dots, setDots] = useState<number[]>([]);
 
-  const fraction = clamp01(fractionOf(value, control));
+  const fraction = clamp(fractionOf(value, control), 0, 1);
   const steps = stepsOf(control.min, control.max, control.step);
   const text = formatValue(control as Slider, value);
 
@@ -120,6 +118,7 @@ export function Track({ label, description, value, control, onChange }: TrackPro
       onKeyDown={key}
       onDoubleClick={() => onChange(control.default)}
       onPointerDown={(event) => {
+        if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         const box = event.currentTarget.getBoundingClientRect();
         const held = { left: box.left, width: box.width, raw: (event.clientX - box.left) / box.width };
@@ -143,7 +142,10 @@ export function Track({ label, description, value, control, onChange }: TrackPro
       onPointerUp={release}
       onPointerCancel={release}
       style={{ scaleX, scaleY, transformOrigin }}
-      className={cn(ROW, 'cursor-grab touch-none data-dragging:cursor-grabbing data-dragging:bg-foreground/[0.06] data-dragging:text-foreground/90')}
+      className={cn(
+        ROW,
+        'cursor-grab touch-none data-dragging:cursor-grabbing data-dragging:bg-foreground/[0.06] data-dragging:text-foreground/90',
+      )}
     >
       <motion.span
         aria-hidden

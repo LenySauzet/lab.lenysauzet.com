@@ -2,7 +2,7 @@
 
 import { DragDropVerticalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { matchPreset, sameValue, type AnyValues, type ParamStore } from '@lab/kit';
+import type { AnyValues, ParamStore } from '@lab/kit';
 import { Reorder, useDragControls } from 'motion/react';
 import { useRef, useState, useSyncExternalStore, type SubmitEvent } from 'react';
 
@@ -11,17 +11,14 @@ import { Delete02Icon } from '@/components/icons/delete-02';
 import { Download01Icon } from '@/components/icons/download-01';
 import { FileDownloadIcon } from '@/components/icons/file-download';
 import { FileEditIcon } from '@/components/icons/file-edit';
-import { nextName, parseSaved, savedKey, type Look } from '@/lib/panel/presets';
+import { DEFAULT_PRESET, nextName, parseSaved, presetOf, sameValues, savedKey, type Look } from '@/lib/panel/presets';
 import { cn } from '@/lib/utils';
 
 import { IconButton } from './IconButton';
 import { Choice } from './rows/Choice';
 import { FIELD, ROW } from './rows/row';
 
-const DEFAULT = 'Default';
 const CUSTOM = 'Custom';
-
-const same = (a: AnyValues, b: AnyValues) => Object.keys(a).every((key) => sameValue(a[key], b[key]));
 
 interface PresetsProps {
   store: ParamStore;
@@ -37,7 +34,7 @@ export function Presets({ store, slug }: PresetsProps) {
   const [looks, setLooks] = useState<Look[]>(() => parseSaved(store.params, localStorage.getItem(savedKey(slug))));
   const [name, setName] = useState('');
   const placeholder = nextName([...Object.keys(store.params.presets), ...looks.map((look) => look.name)]);
-  const built = same(store.params.defaults as AnyValues, values) ? DEFAULT : matchPreset(store.params, values);
+  const built = presetOf(store.params, values);
 
   const keep = (next: Look[]) => {
     setLooks(next);
@@ -70,16 +67,16 @@ export function Presets({ store, slug }: PresetsProps) {
       <Choice
         label="Preset"
         value={built}
-        options={[DEFAULT, ...Object.keys(store.params.presets)]}
+        options={[DEFAULT_PRESET, ...Object.keys(store.params.presets)]}
         placeholder={CUSTOM}
-        onChange={(preset) => (preset === DEFAULT ? store.reset() : store.applyPreset(preset))}
+        onChange={(preset) => (preset === DEFAULT_PRESET ? store.reset() : store.applyPreset(preset))}
       />
       <Reorder.Group axis="y" values={looks} onReorder={keep} className="flex flex-col gap-1">
         {looks.map((look) => (
           <Saved
             key={look.id}
             look={look}
-            active={built !== DEFAULT && same(look.values, values)}
+            active={built !== DEFAULT_PRESET && sameValues(look.values, values)}
             onApply={() => store.set(look.values as never)}
             onRename={(next) => change(look.id, { name: next })}
             onOverwrite={() => change(look.id, { values })}
@@ -144,12 +141,15 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
           onBlur={(event) => commit(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.currentTarget.blur();
-            if (event.key === 'Escape') setEditing(false);
+            if (event.key === 'Escape') {
+              event.currentTarget.value = look.name;
+              event.currentTarget.blur();
+            }
           }}
           className={cn(FIELD, 'h-6 flex-1 px-2')}
         />
       ) : (
-        <button type="button" onClick={onApply} className="flex h-full min-w-0 flex-1 items-center text-left outline-none">
+        <button type="button" onClick={onApply} className="flex h-full min-w-0 flex-1 items-center rounded-sm text-left outline-none focus-visible:ring-1 focus-visible:ring-foreground/30">
           <span className="truncate">{look.name}</span>
         </button>
       )}

@@ -27,7 +27,7 @@ export function IconButton({ label, icon, hint, onClick, glyph: size = 15, keeps
       onClick={onClick}
       onMouseDown={keepsFocus ? (event) => event.preventDefault() : undefined}
       className={cn(
-        'grid size-8 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,scale] duration-150 hover:text-foreground focus-visible:text-foreground active:scale-90',
+        'grid size-8 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,scale] duration-150 hover:text-foreground focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90',
         className,
       )}
     >

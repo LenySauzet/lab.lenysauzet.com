@@ -1,10 +1,17 @@
-import { normalize, type AnyValues, type Params, type Value } from '@lab/kit';
+import { matchPreset, normalize, sameValue, type AnyValues, type Params, type Value } from '@lab/kit';
 
 export interface Look {
   id: string;
   name: string;
   values: AnyValues;
 }
+
+export const DEFAULT_PRESET = 'Default';
+
+export const sameValues = (a: AnyValues, b: AnyValues) => Object.keys(a).every((key) => sameValue(a[key], b[key]));
+
+export const presetOf = (params: Params, values: AnyValues) =>
+  sameValues(params.defaults as AnyValues, values) ? DEFAULT_PRESET : matchPreset(params, values);
 
 export const savedKey = (slug: string) => `lab:presets:${slug}`;
 

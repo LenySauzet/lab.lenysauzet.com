@@ -1,3 +1,5 @@
+import { clamp } from '@/lib/utils';
+
 export type Span = readonly [number, number];
 
 const GRIP_INSET = 6;
@@ -8,8 +10,7 @@ const GIVE_FALLOFF = 120;
 const STEP_RESISTANCE = 0.2;
 const MAX_DOTS = 20;
 
-export const gripAt = (fraction: number, width: number) =>
-  Math.min(Math.max(fraction * width - GRIP_INSET, GRIP_MARGIN), width - GRIP_MARGIN);
+export const gripAt = (fraction: number, width: number) => clamp(fraction * width - GRIP_INSET, GRIP_MARGIN, width - GRIP_MARGIN);
 
 export const collides = (x: number, [from, to]: Span) => x > from - CLEARANCE && x < to + CLEARANCE;
 
@@ -22,8 +23,8 @@ export function giveOf(raw: number, width: number) {
 export function leanOf(raw: number, settled: number, stepFraction: number) {
   const limit = stepFraction * STEP_RESISTANCE;
   if (!limit) return settled;
-  const pulled = Math.min(Math.max(raw, 0), 1);
-  return Math.min(Math.max(settled + limit * Math.tanh((pulled - settled) / limit), 0), 1);
+  const pulled = clamp(raw, 0, 1);
+  return clamp(settled + limit * Math.tanh((pulled - settled) / limit), 0, 1);
 }
 
 export function stepsOf(min: number, max: number, step: number | undefined) {

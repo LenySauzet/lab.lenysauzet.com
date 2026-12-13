@@ -71,4 +71,4 @@ code it guards.
 |---|---|
 | `experiments/`, `packages/`, `scripts/`, `lib/experiments/` | `.claude/rules/experiments.md` |
 | `app/_components/Stage`, `Shell`, `lib/stage/`, `hooks/use-stage.ts`, `hooks/use-tone.ts` | `.claude/rules/stage.md` |
-| `app/_components/IndexRail`, `Info`, `Palette`, `Toolbar`, `components/`, `app/globals.css` | `.claude/rules/interface.md` |
+| `app/_components/IndexRail`, `Info`, `Palette`, `Panel`, `Toolbar`, `components/`, `lib/panel/`, `app/globals.css` | `.claude/rules/interface.md` |

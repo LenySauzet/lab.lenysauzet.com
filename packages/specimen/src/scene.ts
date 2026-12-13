@@ -43,7 +43,6 @@ const DISTANCE = 6.5;
 const SWAY = { x: 0.16, y: 0.1 };
 const TURN = { x: 0.3, y: 0.18 };
 const AIM = 0.45;
-const SWAY_DEFAULT = 3;
 const FOLLOW = 2.5;
 const HALO_CENTRE = vec2(0.45, 0.55);
 const EDGE_WIDTH = 1.75;
@@ -189,7 +188,7 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], stag
     const pointer = start ? pointerAt(start.x, start.y, innerWidth, innerHeight) : { x: 0, y: 0 };
     const view = params.get().parallax ? { ...pointer } : { ...STILL };
     const place = () => {
-      const reach = params.get().sway / SWAY_DEFAULT;
+      const reach = params.get().sway / params.params.defaults.sway;
       const x = view.x * reach;
       const y = view.y * reach;
       const yaw = x * TURN.x;

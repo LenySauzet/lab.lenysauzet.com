@@ -6,10 +6,9 @@ import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useId, type ReactNode } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
-import { AT_ONCE } from '@/lib/motion';
+import { AT_ONCE, QUICK } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-const FOLD = { duration: 0.2, ease: 'easeOut' } as const;
 const CONTENT: Variants = {
   folded: { height: 0, opacity: 0, y: -4, overflow: 'hidden' },
   open: { height: 'auto', opacity: 1, y: 0, overflow: 'hidden', transitionEnd: { overflow: 'visible' } },
@@ -52,7 +51,7 @@ export function Section({ title, open, onToggle, children }: SectionProps) {
             initial="folded"
             animate="open"
             exit="folded"
-            transition={still ? AT_ONCE : FOLD}
+            transition={still ? AT_ONCE : QUICK}
             className="-mx-2 px-2"
           >
             <div className="flex flex-col gap-1 pt-1 pb-0.5">{children}</div>
