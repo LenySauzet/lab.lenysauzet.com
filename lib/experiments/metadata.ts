@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { mediaOf } from '@/lib/cdn';
 import { findEntry } from '@/lib/experiments/catalogue';
 import { markdownOf } from '@/lib/seo/markdown';
 
@@ -19,7 +18,7 @@ export function metadataOf(slug: string, preview: boolean): Metadata {
     title,
     description: summary,
     alternates: { canonical: `/${slug}`, types: { 'text/markdown': markdownOf(slug) } },
-    openGraph: { title, description: summary, url: `/${slug}`, images: [mediaOf(slug).poster] },
+    openGraph: { title, description: summary, url: `/${slug}` },
     twitter: { card: 'summary_large_image' },
     ...((draft || preview) && { robots: { index: false } }),
   };

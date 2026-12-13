@@ -21,5 +21,9 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['app/_components/ShareCard/**'],
+    rules: { '@next/next/no-img-element': 'off' },
+  },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'lib/experiments/registry.generated.ts']),
 ]);
