@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { useColorFormat } from '@/hooks/use-color-format';
 import { useLoupe } from '@/hooks/use-loupe';
 import { useStage } from '@/hooks/use-stage';
-import { hsvaOf, readoutOf } from '@/lib/panel/color';
+import { hsvaOf, readoutLength, readoutOf } from '@/lib/panel/color';
 import { cardAt, LOUPE_CELLS, pixelAt } from '@/lib/stage/loupe';
 
 const CENTER = Math.floor(LOUPE_CELLS / 2);
@@ -130,7 +130,7 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
               className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"
               style={{ background: hex }}
             />
-            {hex && readoutOf(hsvaOf(hex), format)}
+            <span style={{ minWidth: `${readoutLength(format)}ch` }}>{hex && readoutOf(hsvaOf(hex), format)}</span>
           </span>
           <kbd className="ml-auto flex h-4 items-center rounded border border-foreground/15 px-1 font-sans text-[10px] text-subtle-foreground">
             esc

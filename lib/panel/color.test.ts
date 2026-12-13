@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { channelsOf, cssOf, readoutOf, fromChannels, hexOf, hsvaOf, hsvFor, nudgeAlong, nudgeHsv, parseHex } from './color';
+import {
+  channelsOf,
+  cssOf,
+  readoutLength,
+  readoutOf,
+  fromChannels,
+  hexOf,
+  hsvaOf,
+  hsvFor,
+  nudgeAlong,
+  nudgeHsv,
+  parseHex,
+} from './color';
 
 const violet = hsvaOf('#7c5cff');
 
@@ -121,6 +133,15 @@ describe('readoutOf', () => {
   it('reads the colour the way the loupe shows it', () => {
     expect(readoutOf(violet, 'hex')).toBe('#7C5CFF');
     expect(readoutOf(violet, 'rgb')).toBe('RGB 124 92 255');
+  });
+
+  it('never reads longer than the room each format keeps', () => {
+    for (const format of ['hex', 'rgb', 'hsl', 'oklch'] as const) {
+      for (const hex of ['#ffffff', '#000000', '#ff0000', '#0000ff', '#00ff00', '#7c5cff', '#ff00ff', '#00ffff']) {
+        expect(readoutOf(hsvaOf(hex), format).length).toBeLessThanOrEqual(readoutLength(format));
+      }
+    }
+    expect([readoutLength('rgb'), readoutLength('oklch')]).toEqual([15, 18]);
   });
 });
 

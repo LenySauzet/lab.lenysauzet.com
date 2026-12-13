@@ -169,6 +169,12 @@ export function readoutOf(hsva: Hsva, format: Format) {
   return format === 'hex' ? hexOf(hsva).toUpperCase() : `${FORMAT_NAMES[format]} ${channelsOf(hsva, format).join(' ')}`;
 }
 
+export function readoutLength(format: Format) {
+  if (format === 'hex') return 7;
+  const widest = CHANNELS[format].map(({ max, step }) => max.toFixed(Math.max(0, -Math.floor(Math.log10(step)))).length);
+  return FORMAT_NAMES[format].length + widest.reduce((sum, width) => sum + width + 1, 0);
+}
+
 export function nudgeHsv(hsva: Hsva, key: string, coarse: boolean): Hsva | undefined {
   const nudge = NUDGES[key];
   if (!nudge) return undefined;
