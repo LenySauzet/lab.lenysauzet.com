@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { contentName, fingerprintOf, staleIn, workspaceOf } from './manifest';
+import { contentName, fingerprintOf, retiredIn, staleIn, workspaceOf } from './manifest';
 
 let root: string;
 
@@ -68,5 +68,25 @@ describe('staleIn', () => {
       'cube',
       'torus',
     ]);
+  });
+});
+
+describe('retiredIn', () => {
+  const take = (tag: string) => ({
+    fingerprint: tag,
+    poster: `p-${tag}`,
+    thumbnail: `t-${tag}`,
+    video: `v-${tag}`,
+    preview: `r-${tag}`,
+  });
+
+  it('lists the files no kept manifest names any more, and keeps what main and the branch still use', () => {
+    const history = [{ orb: take('1') }, { orb: take('2') }, { orb: take('3'), cube: take('1') }];
+    expect(
+      retiredIn(history, [
+        { orb: take('2'), cube: take('1') },
+        { orb: take('3'), cube: take('1') },
+      ]),
+    ).toEqual(['orb/p-1', 'orb/r-1', 'orb/t-1', 'orb/v-1']);
   });
 });

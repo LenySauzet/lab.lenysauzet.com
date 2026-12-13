@@ -10,7 +10,7 @@ import { chromium, type Browser } from 'playwright';
 import type { Recording, Recordings } from '@/lib/cdn';
 
 import { capture, type Target } from './record/capture';
-import { ASSETS, contentName, fingerprintOf, staleIn, workspaceOf, type Asset } from './record/manifest';
+import { ASSETS, contentName, fingerprintOf, retiredIn, staleIn, workspaceOf, type Asset } from './record/manifest';
 import { encodeArgs, FADE_FRAMES, FRAMES, isBlank, RECORDING, stillArgs } from './record/plan';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -19,6 +19,20 @@ const BUCKET = 'lenysauzet-assets';
 const PORT = 4799;
 const ORIGIN = `http://localhost:${PORT}`;
 const TYPES = { jpg: 'image/jpeg', mp4: 'video/mp4' } as const;
+
+function finished(child: ChildProcess) {
+  let output = '';
+  child.stdout?.on('data', (chunk) => (output += chunk));
+  child.stderr?.on('data', (chunk) => (output += chunk));
+  return new Promise<string>((resolve, reject) => {
+    child.on('error', reject);
+    child.on('close', (code) =>
+      code === 0 ? resolve(output) : reject(new Error(`${child.spawnfile} failed: ${output.trim()}`)),
+    );
+  });
+}
+
+const run = (command: string[]) => finished(spawn(command[0], command.slice(1), { cwd: ROOT }));
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -43,6 +57,18 @@ if (flag('stale')) {
   process.exit(0);
 }
 
+if (flag('prune')) {
+  const show = (revision: string) => finished(spawn('git', ['show', `${revision}:lib/recordings.json`], { cwd: ROOT }));
+  const revisions = (await run(['git', 'log', '--all', '--format=%H', '--', 'lib/recordings.json'])).split('\n').filter(Boolean);
+  const history = await Promise.all(revisions.map(async (revision) => JSON.parse(await show(revision)) as Recordings));
+  await run(['git', 'fetch', '--quiet', 'origin', 'main']);
+  const main = JSON.parse(await show('origin/main').catch(() => '{}')) as Recordings;
+  const retired = retiredIn(history, [main, recordings]);
+  for (const file of retired) await run(['bunx', 'wrangler', 'r2', 'object', 'delete', `${BUCKET}/lab/${file}`, '--remote']);
+  console.log(retired.length ? `Deleted ${retired.join(', ')}` : 'Nothing to delete.');
+  process.exit(0);
+}
+
 const unknown = named.filter((name) => !targets.some((target) => target.name === name));
 if (unknown.length) throw new Error(`Unknown: ${unknown.join(', ')}`);
 
@@ -52,20 +78,6 @@ if (!chosen.length) {
   console.log('Every recording is up to date.');
   process.exit(0);
 }
-
-function finished(child: ChildProcess) {
-  let output = '';
-  child.stdout?.on('data', (chunk) => (output += chunk));
-  child.stderr?.on('data', (chunk) => (output += chunk));
-  return new Promise<string>((resolve, reject) => {
-    child.on('error', reject);
-    child.on('close', (code) =>
-      code === 0 ? resolve(output) : reject(new Error(`${child.spawnfile} failed: ${output.trim()}`)),
-    );
-  });
-}
-
-const run = (command: string[]) => finished(spawn(command[0], command.slice(1), { cwd: ROOT }));
 
 async function luma(png: string) {
   const stats = await run(['ffmpeg', '-i', png, '-vf', 'signalstats,metadata=print:file=-', '-f', 'null', '-']);

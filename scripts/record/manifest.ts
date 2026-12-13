@@ -48,3 +48,13 @@ export const contentName = (asset: Asset, bytes: Uint8Array) =>
 
 export const staleIn = (recordings: Recordings, fingerprints: Record<string, string>) =>
   Object.keys(fingerprints).filter((name) => recordings[name]?.fingerprint !== fingerprints[name]);
+
+const filesOf = (recordings: Recordings) =>
+  Object.entries(recordings).flatMap(([name, recording]) =>
+    recording ? (Object.keys(ASSETS) as Asset[]).map((asset) => `${name}/${recording[asset]}`) : [],
+  );
+
+export function retiredIn(history: readonly Recordings[], kept: readonly Recordings[]) {
+  const used = new Set(kept.flatMap(filesOf));
+  return [...new Set(history.flatMap(filesOf))].filter((file) => !used.has(file)).sort();
+}

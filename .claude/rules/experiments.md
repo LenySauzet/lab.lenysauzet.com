@@ -59,6 +59,9 @@ year, and `lib/recordings.json` records them with a fingerprint of the experimen
 and the `@lab` packages it draws with, `@lab/kit` aside. Commit it with the change.
 
 - `bun run record` films what changed since; `record orb` or `--all` force it.
+- `--prune`, after the merge, deletes the files no manifest names any more, on `main` or
+  here: a recording replaced on a branch stays on the CDN until then, since production
+  still shows it.
 - `--check` runs every scene, records nothing: run it after touching the kit, the stage
   or three.js. CI runs `--stale`, which only warns.
 - Playwright's clock drives time, one frame per step, so a slow machine films the same
