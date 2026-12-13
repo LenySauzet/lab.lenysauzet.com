@@ -47,9 +47,9 @@ paths:
   change goes through the store, so the address bar and presets follow. An experiment's
   presets only apply; a visitor's looks (`lib/panel/presets.ts`) reorder, rename, overwrite
   and delete. The toolbar's Controls button and the panel's close share `usePanelOpen`. The panel
-  drags by its header (`use-panel-drag.ts`): it follows the pointer exactly, resists past the
-  stage's sides and bottom (`lib/panel/drag.ts`) and springs back inside on release; it stops
-  hard at its resting row, never over the toolbar and the heading. Its height never
+  drags by its header (`use-panel-drag.ts`): it follows the pointer exactly, resists past its
+  bounds (`lib/panel/drag.ts`) and springs back inside on release. Its top bound is its resting
+  row, so it never settles over the toolbar and the heading. Its height never
   exceeds the room below it (`--panel-y`), so opening sections scrolls it, never pushes it
   off screen. Its scrolling body fades at an edge only while there is more to
   scroll that way, through `useEdgeFade`, shared with About and the palette.

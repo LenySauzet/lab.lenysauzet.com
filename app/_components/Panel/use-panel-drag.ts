@@ -53,7 +53,7 @@ export function usePanelDrag(bounds: RefObject<HTMLElement | null>) {
     if (!from || from.id !== event.pointerId) return;
     put(
       resist(from.x + event.clientX - from.px, from.minX, from.maxX),
-      Math.max(from.minY, resist(from.y + event.clientY - from.py, from.minY, from.maxY)),
+      resist(from.y + event.clientY - from.py, from.minY, from.maxY),
     );
   };
 
