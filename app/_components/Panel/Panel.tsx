@@ -13,14 +13,18 @@ import { Cancel01Icon } from '@/components/icons/cancel-01';
 import { PauseIcon } from '@/components/icons/pause';
 import { PlayIcon } from '@/components/icons/play';
 import { RefreshIcon } from '@/components/icons/refresh';
+import { Search01Icon } from '@/components/icons/search-01';
 import { useEdgeFade } from '@/hooks/use-edge-fade';
 import { usePanelOpen } from '@/hooks/use-panel-open';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useStage } from '@/hooks/use-stage';
 import { labelOf } from '@/lib/panel/controls';
+import { searchSchema } from '@/lib/panel/search';
 import { AT_ONCE, EASE } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 
 import { Presets } from './Presets';
+import { FIELD } from './rows/row';
 import { ControlRow } from './rows/ControlRow';
 import { IconButton } from './IconButton';
 import { Section } from './Section';
@@ -30,6 +34,7 @@ const SHOW = { duration: 0.3, ease: EASE } as const;
 const AWAY = { opacity: 0, scale: 0.96, filter: 'blur(4px)' };
 const HERE = { opacity: 1, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } };
 const PRESETS = 'presets';
+const REVEAL = { duration: 0.2, ease: 'easeOut' } as const;
 
 interface PanelProps {
   slug: string;
@@ -70,12 +75,17 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
   const { panel, dragging, start, end } = usePanelDrag(bounds);
   const { watch } = useEdgeFade(40);
   const hint = useHint();
+  const still = usePrefersReducedMotion();
   const paused = useStage((state) => !!state.paused);
   const groups = Object.entries(store.params.schema).filter(([, entry]) => entry.kind === 'group');
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries([[PRESETS, true], ...groups.map(([key, entry]) => [key, !(entry.kind === 'group' && entry.collapsed)])]),
   );
   const folded = Object.values(open).every((shown) => !shown);
+
+  const [query, setQuery] = useState<string>();
+  const searching = !!query?.trim();
+  const schema = searching ? searchSchema(store.params.schema, query ?? '') : store.params.schema;
 
   const toggle = (key: string) => setOpen((was) => ({ ...was, [key]: !was[key] }));
   const foldAll = () => setOpen((was) => Object.fromEntries(Object.keys(was).map((key) => [key, folded])));
@@ -100,6 +110,12 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
         </div>
         <div className="relative flex items-center">
           <IconButton
+            label={query === undefined ? 'Search' : 'Close search'}
+            icon={Search01Icon}
+            hint={hint}
+            onClick={() => setQuery((was) => (was === undefined ? '' : undefined))}
+          />
+          <IconButton
             label={paused ? 'Play' : 'Pause'}
             icon={paused ? PlayIcon : PauseIcon}
             hint={hint}
@@ -116,11 +132,40 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
           <Hint shown={hint.shown} />
         </div>
       </header>
+      <AnimatePresence initial={false}>
+        {query !== undefined && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={still ? AT_ONCE : REVEAL}
+            className="shrink-0 overflow-hidden"
+          >
+            <div className="px-2 pt-2 pb-1">
+              <input
+                autoFocus
+                type="search"
+                value={query}
+                placeholder="Search controls"
+                aria-label="Search controls"
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => event.key === 'Escape' && setQuery(undefined)}
+                className={cn(FIELD, 'w-full [&::-webkit-search-cancel-button]:hidden')}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div ref={watch} className="divide-y divide-foreground/[0.05] overflow-y-auto rounded-b-[calc(var(--radius-xl)-var(--rim-width))] overscroll-contain py-1 [scrollbar-width:none]">
-        <Section title="Presets" open={open[PRESETS]} onToggle={() => toggle(PRESETS)}>
-          <Presets store={store} slug={slug} />
-        </Section>
-        <SchemaRows store={store} schema={store.params.schema} open={open} onToggle={toggle} />
+        {!searching && (
+          <Section title="Presets" open={open[PRESETS]} onToggle={() => toggle(PRESETS)}>
+            <Presets store={store} slug={slug} />
+          </Section>
+        )}
+        <SchemaRows store={store} schema={schema} open={open} expanded={searching} onToggle={toggle} />
+        {searching && Object.keys(schema).length === 0 && (
+          <p className="px-4 py-3 text-xs text-subtle-foreground">No controls match.</p>
+        )}
       </div>
     </div>
   );
@@ -130,16 +175,17 @@ interface SchemaRowsProps {
   store: ParamStore;
   schema: Schema;
   open: Record<string, boolean>;
+  expanded: boolean;
   onToggle: (key: string) => void;
 }
 
-function SchemaRows({ store, schema, open, onToggle }: SchemaRowsProps) {
+function SchemaRows({ store, schema, open, expanded, onToggle }: SchemaRowsProps) {
   const loose: ReactNode[] = [];
   const sections: ReactNode[] = [];
   for (const [key, entry] of Object.entries(schema)) {
     if (entry.kind === 'group') {
       sections.push(
-        <Section key={key} title={labelOf(key, entry)} open={open[key] ?? true} onToggle={() => onToggle(key)}>
+        <Section key={key} title={labelOf(key, entry)} open={expanded || (open[key] ?? true)} onToggle={() => onToggle(key)}>
           {Object.entries(entry.params).map(([name, control]) =>
             control.kind === 'group' ? null : <ControlRow key={name} store={store} name={name} control={control} />,
           )}

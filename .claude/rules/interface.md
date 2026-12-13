@@ -48,7 +48,9 @@ paths:
   `Choice`, Radix's in the panel's glass, which hands focus back to its row only after the
   keyboard so a click leaves no ring. An experiment's presets sit in one such
   select headed by Default, reading Custom once a value moves; a visitor's
-  looks (`lib/panel/presets.ts`) reorder, rename, overwrite and delete. The glass button,
+  looks (`lib/panel/presets.ts`) reorder, rename, overwrite and delete. The header's search
+  filters the rows through `searchSchema` (`lib/panel/search.ts`): labels, keys and
+  descriptions, accents ignored, a group kept whole when its name matches. The glass button,
   field and `inline-code` utilities in `globals.css` copy the blog's outline button and inline
   code. The toolbar's Controls button and the panel's close share `usePanelOpen`. The panel
   drags by its header (`use-panel-drag.ts`): it follows the pointer exactly, resists past its

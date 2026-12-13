@@ -16,10 +16,8 @@ import { cn } from '@/lib/utils';
 
 import { IconButton } from './IconButton';
 import { Choice } from './rows/Choice';
-import { ROW } from './rows/row';
+import { FIELD, ROW } from './rows/row';
 
-const FIELD =
-  'glass-field h-8 min-w-0 rounded-md px-3 text-xs text-foreground outline-none transition-[background-color,border-color] duration-200 placeholder:text-subtle-foreground hover:bg-foreground/[0.08] focus:border-foreground/20 focus:bg-foreground/[0.09]';
 const DEFAULT = 'Default';
 const CUSTOM = 'Custom';
 

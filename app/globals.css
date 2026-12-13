@@ -134,7 +134,7 @@
 }
 
 @utility glass-field {
-  @apply border border-foreground/10 bg-foreground/[0.06] shadow-[inset_0_1px_0_oklch(from_var(--foreground)_l_c_h/0.06)];
+  @apply border border-foreground/10 bg-foreground/[0.06] bg-[radial-gradient(ellipse_70%_100%_at_50%_0%,oklch(from_var(--foreground)_l_c_h/0.06),transparent_70%)];
 }
 
 @utility inline-code {
