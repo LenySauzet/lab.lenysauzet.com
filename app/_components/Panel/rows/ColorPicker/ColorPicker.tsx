@@ -103,7 +103,7 @@ function Picker({ value, alpha, onChange, onPicking }: PickerProps) {
           aria-label="Pick a colour from the scene"
           aria-pressed={picking}
           onClick={sample}
-          className="grid size-7 shrink-0 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,background-color,scale] duration-150 hover:text-foreground aria-pressed:bg-primary/20 aria-pressed:text-primary focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90"
+          className="grid size-7 shrink-0 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,background-color,scale] duration-150 hover:text-foreground aria-pressed:bg-foreground/[0.08] aria-pressed:text-foreground focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90"
         >
           <HugeiconsIcon icon={PipetteIcon} size={13} />
         </button>
