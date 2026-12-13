@@ -13,12 +13,12 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-export function useStored<T extends string>(key: string, options: readonly T[], fallback: T) {
+export function useStored<T extends string>(key: string, options: readonly T[], fallback: T, server = fallback) {
   const read = () => {
     const stored = localStorage.getItem(key);
     return options.find((option) => option === stored) ?? fallback;
   };
-  const value = useSyncExternalStore(subscribe, read, () => fallback);
+  const value = useSyncExternalStore(subscribe, read, () => server);
   const set = useCallback(
     (next: T) => {
       localStorage.setItem(key, next);

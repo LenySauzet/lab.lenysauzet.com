@@ -51,9 +51,9 @@ before using an API.
 | `app/(stage)/` | `/` and every `/<slug>`, under one `Shell` mounted once |
 | `app/(preview)/` | `/<slug>/preview`, the experiment alone |
 | `app/_components/` | The shell's parts: `Shell`, `Stage`, `IndexRail`, `Info`, `Toolbar`, `Palette`, `Home` (the home scene), `ThemeProvider`, `document.ts` (fonts and body classes) |
-| `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/` |
+| `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/`, `Hint/` (the one moving tooltip of a row of buttons) |
 | `hooks/` | Zustand stores and React hooks: `use-stage` (what the stage shows), `use-tone`, `use-palette`, `use-index-shown`, … |
-| `lib/` | Logic by domain: `experiments/` (catalogue, order, metadata), `stage/` (the loop, the address bar, capabilities, the pointer), `motion.ts`, `keys.ts`, `info.ts`, `site.ts`, `cdn.ts` |
+| `lib/` | Logic by domain: `experiments/` (catalogue, order, metadata), `stage/` (the loop, the address bar, capabilities, the pointer), `panel/` (row values, saved looks), `motion.ts`, `keys.ts`, `info.ts`, `site.ts`, `cdn.ts` |
 | `packages/kit` | `@lab/kit`, the contract every experiment is written against |
 | `packages/specimen` | `@lab/specimen`, the placeholder scene the stand-in experiments and the home share |
 | `experiments/<slug>/` | One workspace package per experiment |
@@ -71,4 +71,4 @@ code it guards.
 |---|---|
 | `experiments/`, `packages/`, `scripts/`, `lib/experiments/` | `.claude/rules/experiments.md` |
 | `app/_components/Stage`, `Shell`, `lib/stage/`, `hooks/use-stage.ts`, `hooks/use-tone.ts` | `.claude/rules/stage.md` |
-| `app/_components/IndexRail`, `Info`, `Palette`, `Toolbar`, `components/`, `app/globals.css` | `.claude/rules/interface.md` |
+| `app/_components/IndexRail`, `Info`, `Palette`, `Panel`, `Toolbar`, `components/`, `lib/panel/`, `app/globals.css` | `.claude/rules/interface.md` |

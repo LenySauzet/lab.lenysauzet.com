@@ -3,9 +3,11 @@ paths:
   - "app/_components/IndexRail/**"
   - "app/_components/Info/**"
   - "app/_components/Palette/**"
+  - "app/_components/Panel/**"
   - "app/_components/Toolbar/**"
   - "components/**"
   - "hooks/**"
+  - "lib/panel/**"
   - "app/globals.css"
 ---
 
@@ -32,13 +34,21 @@ paths:
   panel pushes it right), not by hovering an element, so crossing the heading to reach
   `IndexToggle` keeps it open; the toggle hides it altogether, kept in local storage. Its
   thumbnail keeps the last frame until the next poster is ready (`thumbnail-layers.ts`).
-- **The panel stays open across reloads** (`useInfoOpen`, local storage). Its width comes from
+- **About stays open across reloads** (`useInfoOpen`, local storage). Its width comes from
   `data-info` on `<html>`, set by `INFO_SCRIPT` before the first paint and by the setter after,
-  so a static page opens with the panel already out, never sliding.
-- **The panel's content** leaves where it stands and cascades in at the top; `data-retint`
+  so a static page opens with About already out, never sliding.
+- **About's content** leaves where it stands and cascades in at the top; `data-retint`
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
-- **The toolbar has one hint**, not a tooltip per button (`Toolbar/Hint.tsx`), sized by its
+- **The controls panel** (`Panel/`) renders the scene's schema from `useStage().store`; every
+  change goes through the store, so the address bar and presets follow. Pure logic sits in
+  `lib/panel/` (slider geometry, drag bounds, presets, search).
+  - It rests through `glass-rest` (`use-panel-rest.ts`): content and rim fade, never the
+    panel's own opacity, which Chromium leaves without its blur when interrupted. The delay
+    lives in TypeScript, since a CSS `transition-delay` freezes an interrupted wake halfway.
+  - `Choice` presses inside an unscaled trigger: the popover measures the trigger as it opens.
+  - Its height is capped by the room below it (`--panel-y`), so opening sections scrolls it.
+- **The toolbar has one hint**, not a tooltip per button (`components/Hint`), sized by its
   label in CSS. Its position, width and the arriving label's offset run on one spring, so
   the label lands with the bubble. No `layout`: its projection re-places leaving labels on
   every resize. A leaving label keeps the direction it left in (`usePresenceData`). Once

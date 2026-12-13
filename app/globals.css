@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant data-selected (&:where([data-selected='true']));
@@ -11,6 +12,7 @@
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+  --font-code: var(--font-code);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -46,6 +48,8 @@
   --subtle-foreground: oklch(0.5013 0.047 var(--base-hue));
   --border: oklch(0.9 0.005 var(--base-hue));
   --ring: oklch(0.705 0.015 var(--base-hue));
+  --code-inline: oklch(0.5552 0.223 var(--base-hue));
+  --shadow-pill: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 16px -6px rgb(0 0 0 / 0.12);
 }
 
 .dark,
@@ -57,6 +61,8 @@
   --subtle-foreground: oklch(66.65% 0.04 var(--base-hue));
   --border: oklch(24.84% 0.018 var(--base-hue));
   --ring: oklch(0.552 0.016 var(--base-hue));
+  --code-inline: oklch(0.8153 0.078 var(--base-hue));
+  --shadow-pill: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 20px -8px rgb(0 0 0 / 0.6);
 }
 
 [data-tone='dark'],
@@ -118,6 +124,52 @@
     mask-composite: exclude;
     pointer-events: none;
   }
+}
+
+@utility glass-surface {
+  @apply glass-rim border border-border/60 bg-card/85 backdrop-blur-[10px] backdrop-saturate-[115%] [--rim-highlight:0.16] [--rim-ink:var(--foreground)] supports-[color:oklch(from_red_l_c_h)]:border-0;
+}
+
+@utility glass-rest {
+  transition-property: background-color, backdrop-filter, box-shadow;
+  transition-duration: 150ms;
+  &::before,
+  & > * {
+    transition: opacity 150ms;
+  }
+  &[data-resting] {
+    background-color: oklch(from var(--card) l c h / 0.34);
+    backdrop-filter: blur(0px) saturate(100%);
+    box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.16);
+  }
+  &[data-resting],
+  &[data-resting]::before,
+  &[data-resting] > * {
+    transition-duration: 300ms;
+  }
+  &[data-resting]::before,
+  &[data-resting] > * {
+    opacity: 0.4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-resting],
+    &[data-resting]::before,
+    &[data-resting] > * {
+      transition-duration: 0ms;
+    }
+  }
+}
+
+@utility glass-button {
+  @apply glass-rim relative border border-border bg-card text-foreground shadow-(--shadow-pill) [--rim-highlight:0.16] [--rim-ink:var(--foreground)] supports-[color:oklch(from_red_l_c_h)]:border-0;
+}
+
+@utility glass-field {
+  @apply border border-foreground/10 bg-foreground/[0.06] bg-[radial-gradient(ellipse_70%_100%_at_50%_0%,oklch(from_var(--foreground)_l_c_h/0.06),transparent_70%)];
+}
+
+@utility inline-code {
+  @apply rounded-lg border border-border bg-card px-[0.4em] py-[0.1em] font-code text-[0.85em] text-(--code-inline);
 }
 
 @utility halo {

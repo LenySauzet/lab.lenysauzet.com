@@ -188,14 +188,17 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], stag
     const pointer = start ? pointerAt(start.x, start.y, innerWidth, innerHeight) : { x: 0, y: 0 };
     const view = params.get().parallax ? { ...pointer } : { ...STILL };
     const place = () => {
-      const yaw = view.x * TURN.x;
-      const pitch = -view.y * TURN.y;
+      const reach = params.get().sway / params.params.defaults.sway;
+      const x = view.x * reach;
+      const y = view.y * reach;
+      const yaw = x * TURN.x;
+      const pitch = -y * TURN.y;
       camera.position.set(
-        Math.sin(yaw) * Math.cos(pitch) * DISTANCE + view.x * SWAY.x,
-        Math.sin(pitch) * DISTANCE - view.y * SWAY.y,
+        Math.sin(yaw) * Math.cos(pitch) * DISTANCE + x * SWAY.x,
+        Math.sin(pitch) * DISTANCE - y * SWAY.y,
         Math.cos(yaw) * Math.cos(pitch) * DISTANCE,
       );
-      camera.lookAt(view.x * SWAY.x * AIM, -view.y * SWAY.y * AIM, 0);
+      camera.lookAt(x * SWAY.x * AIM, -y * SWAY.y * AIM, 0);
     };
     place();
     window.addEventListener(

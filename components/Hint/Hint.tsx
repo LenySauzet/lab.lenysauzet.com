@@ -40,7 +40,7 @@ const FOCUS = { duration: 0.3, ease: [0.23, 1, 0.32, 1] } as const;
 const FADE = { duration: 0.24, ease: [0.4, 0, 0.6, 1] } as const;
 const LABEL = 'flex items-center gap-1.5';
 
-const labelOf = (departure: number): Variants => ({
+const glide = (departure: number): Variants => ({
   enter: { opacity: 0, filter: BLUR },
   here: {
     x: 0,
@@ -97,9 +97,9 @@ export function useHint() {
     timer.current = window.setTimeout(hide, CLOSE_GRACE);
   };
 
-  const on = (id: string, label: ReactNode, play: () => void) => ({
+  const on = (id: string, label: ReactNode, play?: () => void) => ({
     onPointerEnter: (event: { currentTarget: HTMLElement }) => {
-      play();
+      play?.();
       clearTimeout(timer.current);
       const target = targetOf(id, label, event.currentTarget);
       const warm = current.current || performance.now() - closedAt.current < REOPEN_WINDOW;
@@ -170,7 +170,7 @@ function Bubble({ shown, still }: { shown: Shown; still: boolean }) {
   useEffect(() => () => glides.current.forEach((glide) => glide.stop()), []);
 
   return (
-    <motion.div aria-hidden style={{ x }} className="pointer-events-none absolute top-full left-0 mt-2.5">
+    <motion.div aria-hidden style={{ x }} className="pointer-events-none absolute top-full left-0 z-10 mt-2.5">
       <motion.div
         ref={bubble}
         variants={BUBBLE}
@@ -215,7 +215,7 @@ function Label({ travel, progress, still, children }: LabelProps) {
   return (
     <motion.span style={{ x: arrival }} className={`absolute inset-y-0 left-1/2 -translate-x-1/2 ${LABEL}`}>
       <motion.span
-        variants={still ? undefined : labelOf(departure ?? leaving)}
+        variants={still ? undefined : glide(departure ?? leaving)}
         initial="enter"
         animate="here"
         exit="leave"

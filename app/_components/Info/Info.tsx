@@ -24,6 +24,7 @@ import type { Entry } from '@/lib/experiments/types';
 import { EASE, MORPH } from '@/lib/motion';
 import { site, sourceOf } from '@/lib/site';
 
+import { ControlsTable } from './ControlsTable';
 import { NewBadge } from './NewBadge';
 import { ScrambledText } from './ScrambledText';
 
@@ -48,10 +49,13 @@ const ITEM: Variants = {
   shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: EASE } },
 };
 
-function Section({ label, children }: { label: string; children: ReactNode }) {
+function Section({ label, aside, children }: { label: string; aside?: string; children: ReactNode }) {
   return (
     <motion.section variants={ITEM} className="flex flex-col gap-6">
-      <SectionHeading>{label}</SectionHeading>
+      <div className="flex items-baseline justify-between gap-4">
+        <SectionHeading>{label}</SectionHeading>
+        {aside && <span className="text-sm text-subtle-foreground">{aside}</span>}
+      </div>
       {children}
     </motion.section>
   );
@@ -121,6 +125,7 @@ function Neighbour({ entry, direction }: { entry: Entry; direction: 'previous' |
 
 function Body({ entry }: { entry: Entry }) {
   const engine = useStage((state) => state.engine);
+  const controls = useStage((state) => (state.drawn === entry.slug ? state.store?.params.controls : undefined));
   const today = useToday();
   const { meta } = entry;
   const links = [
@@ -169,6 +174,12 @@ function Body({ entry }: { entry: Entry }) {
           </TableBody>
         </Table>
       </Section>
+
+      {controls?.size ? (
+        <Section label="Controls" aside={`${controls.size} ${controls.size === 1 ? 'control' : 'controls'}`}>
+          <ControlsTable controls={controls} />
+        </Section>
+      ) : null}
 
       {meta.credits?.length ? (
         <Section label="Credits">
