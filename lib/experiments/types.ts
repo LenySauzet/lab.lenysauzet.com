@@ -1,7 +1,7 @@
-import type { AnyValues, ExperimentMeta, Mount, Params, Schema } from '@lab/kit';
+import type { AnyValues, ExperimentMeta, Mount, Params, Schema, View } from '@lab/kit';
 
 export interface Loaded {
-  mount: Mount;
+  mount: Mount | View;
   params: Params;
 }
 
@@ -9,10 +9,9 @@ export interface Entry {
   slug: string;
   meta: ExperimentMeta<AnyValues>;
   params: () => Promise<Params>;
-  load: () => Promise<Loaded>;
 }
 
 export type Described = Pick<Entry, 'slug' | 'meta'>;
 
-export const loaded = <S extends Schema>(mount: Mount<S>, params: Params<S>) =>
+export const loaded = <S extends Schema>(mount: Mount<S> | View<S>, params: Params<S>) =>
   ({ mount, params }) as unknown as Loaded;

@@ -13,7 +13,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ['@lab/*', '!@lab/kit', '!@lab/kit/*', '!@lab/specimen', '!@lab/specimen/*'],
+              group: ['@lab/*', '!@lab/kit', '!@lab/kit/*', '!@lab/react', '!@lab/specimen', '!@lab/specimen/*'],
               message: 'An experiment never imports another one.',
             },
           ],
@@ -25,5 +25,5 @@ export default defineConfig([
     files: ['app/**/opengraph-image.tsx'],
     rules: { '@next/next/no-img-element': 'off' },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'lib/experiments/registry.generated.ts']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'lib/experiments/registry.generated.ts', 'lib/experiments/loaders.generated.ts']),
 ]);

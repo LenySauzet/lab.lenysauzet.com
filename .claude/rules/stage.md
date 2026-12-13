@@ -32,5 +32,6 @@ paths:
 - **`'theme'` is resolved in CSS** (`[data-tone]` in `globals.css`), never in React: the
   theme is only known in the browser, and a server-rendered attribute is not corrected on
   hydration.
-- **`bun run record` reads the stage**: it waits for the canvas's opacity to reach 1 and
-  treats `data-fallback` as a failure. Keep both, or recording breaks silently.
+- **`bun run record` reads the stage**: it waits for `data-ready` on the `data-surface`
+  element and treats `data-fallback` as a failure. Keep all three, or recording breaks
+  silently. It steps CSS and Web Animations itself, which Playwright's clock does not drive.

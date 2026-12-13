@@ -27,6 +27,7 @@
     "@lab/capsule": "workspace:*",
     "@lab/chalk": "workspace:*",
     "@lab/cone": "workspace:*",
+    "@lab/controls": "workspace:*",
     "@lab/cube": "workspace:*",
     "@lab/dodecahedron": "workspace:*",
     "@lab/garnet": "workspace:*",

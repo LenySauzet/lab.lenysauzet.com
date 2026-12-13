@@ -15,4 +15,5 @@ next-env.d.ts
 /docs/superpowers/
 
 /lib/experiments/registry.generated.ts
+/lib/experiments/loaders.generated.ts
 /lib/experiments/redirects.generated.json

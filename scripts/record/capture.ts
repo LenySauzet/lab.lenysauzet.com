@@ -3,6 +3,21 @@ import type { Browser } from 'playwright';
 import { FADE_FRAMES, pointerAt, RECORDING, SCENE_ONLY } from './plan';
 
 const READY = 30_000;
+
+export function stepAnimations(ms: number) {
+  for (const animation of document.getAnimations() as (Animation & { held?: boolean })[]) {
+    if (animation.playState === 'finished') continue;
+    if (!animation.held) {
+      animation.held = true;
+      animation.pause();
+      continue;
+    }
+    const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
+    const next = Number(animation.currentTime ?? 0) + ms;
+    if (next >= end) animation.finish();
+    else animation.currentTime = next;
+  }
+}
 const LIMIT = 180_000;
 
 export interface Shot {
@@ -32,16 +47,9 @@ export async function capture(
     await page.clock.install();
     await page.goto(`${url}${shot.path}`);
     if (shot.alone) await page.addStyleTag({ content: SCENE_ONLY });
-    await page.waitForFunction(
-      () => {
-        const canvas = document.querySelector('canvas');
-        return document.querySelector('[data-fallback]') || (canvas && getComputedStyle(canvas).opacity === '1');
-      },
-      null,
-      { timeout: READY },
-    );
+    await page.waitForSelector('[data-fallback], [data-surface][data-ready]', { timeout: READY });
     if (await page.locator('[data-fallback]').count()) throw new Error('the stage fell back');
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1);
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
     const start = pointerAt(-FADE_FRAMES);
     await page.mouse.move(start.x, start.y);
     await page.clock.runFor(RECORDING.warmup * 1000);
@@ -54,6 +62,7 @@ export async function capture(
       const { x, y } = pointerAt(index - FADE_FRAMES);
       await page.mouse.move(x, y);
       await page.clock.runFor(step);
+      await page.evaluate(stepAnimations, step);
       const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip, optimizeForSpeed: true });
       await onFrame(Buffer.from(data, 'base64'), index);
     }

@@ -7,6 +7,7 @@ import { useInfoOpen } from '@/hooks/use-info-open';
 import { HOME } from '@/hooks/use-shown-entry';
 import { useShownTone } from '@/hooks/use-tone';
 import { findEntry } from '@/lib/experiments/catalogue';
+import { loaders } from '@/lib/experiments/loaders.generated';
 import { trackPointer } from '@/lib/stage/pointer';
 
 import { homeNeeds, loadHome } from '../Home/scene';
@@ -50,7 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Scenes id={entry?.slug ?? HOME}>
           <Stage
             id={entry?.slug ?? HOME}
-            load={entry?.load ?? loadHome}
+            load={entry ? loaders[entry.slug] : loadHome}
             needs={entry?.meta.needs ?? homeNeeds}
             media={entry?.slug ?? HOME}
           />

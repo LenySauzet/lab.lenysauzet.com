@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSlug, redirectsOf, registrySource } from './registry-source';
+import { isSlug, loadersSource, redirectsOf, registrySource } from './registry-source';
 
 describe('isSlug', () => {
   it('takes kebab-case starting with a letter, which every identifier and address can carry', () => {
@@ -20,11 +20,19 @@ describe('registrySource', () => {
   });
 
   it('reads the params alone, so the server can describe the controls without loading the scene', () => {
-    expect(registrySource(['orb'])).toContain("params: async () => (await import('@lab/orb/params')).params,");
+    expect(registrySource(['orb'])).toContain("params: async () => (await import('@lab/orb/params')).params }");
   });
 
-  it('fetches the experiment and its params together', () => {
-    expect(registrySource(['orb'])).toContain("Promise.all([import('@lab/orb/experiment'), import('@lab/orb/params')])");
+  it("never reaches an experiment's code, which runs only in the browser", () => {
+    expect(registrySource(['orb'])).not.toContain('/experiment');
+  });
+});
+
+describe('loadersSource', () => {
+  it('fetches the experiment and its params together, keyed by slug', () => {
+    const source = loadersSource(['orb', 'fluid-sim']);
+    expect(source).toContain("'fluid-sim': async () =>");
+    expect(source).toContain("Promise.all([import('@lab/orb/experiment'), import('@lab/orb/params')])");
   });
 });
 

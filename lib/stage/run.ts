@@ -1,4 +1,4 @@
-import type { Mount, Mounted, ParamStore, Pointer, Size } from '@lab/kit';
+import { isView, type Mount, type Mounted, type ParamStore, type Pointer, type Size, type View } from '@lab/kit';
 
 const MAX_DPR = 2;
 const MAX_DELTA = 0.1;
@@ -12,7 +12,7 @@ export interface Clock {
 }
 
 export interface RunOptions {
-  canvas: HTMLCanvasElement;
+  surface: HTMLElement;
   params: ParamStore;
   still: () => boolean;
   onMounted?: (mounted: Mounted) => void;
@@ -26,16 +26,22 @@ const browserClock: Clock = {
   cancel: (handle) => cancelAnimationFrame(handle),
 };
 
-export function measure(canvas: HTMLCanvasElement, ratio: number): Size {
+export function measure(surface: HTMLElement, ratio: number): Size {
   const dpr = Math.min(ratio, MAX_DPR);
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  canvas.width = Math.max(1, Math.round(width * dpr));
-  canvas.height = Math.max(1, Math.round(height * dpr));
+  const width = surface.clientWidth;
+  const height = surface.clientHeight;
+  if (surface instanceof HTMLCanvasElement) {
+    surface.width = Math.max(1, Math.round(width * dpr));
+    surface.height = Math.max(1, Math.round(height * dpr));
+  }
   return { width, height, dpr };
 }
 
-export function run(mount: Mount, { canvas, params, still, pointer, onMounted, onError, clock = browserClock }: RunOptions) {
+export function run(
+  mount: Mount | View,
+  { surface, params, still, pointer, onMounted, onError, clock = browserClock }: RunOptions,
+) {
+  const canvas = surface instanceof HTMLCanvasElement ? surface : undefined;
   const controller = new AbortController();
   let mounted: Mounted | undefined;
   let handle: number | undefined;
@@ -57,7 +63,7 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
     if (resizing && settlesAt !== undefined && now >= settlesAt) {
       resizing = false;
       settlesAt = undefined;
-      mounted?.resize?.(measure(canvas, devicePixelRatio));
+      mounted?.resize?.(measure(surface, devicePixelRatio));
       dirty = true;
     }
     const moving = !still();
@@ -67,7 +73,7 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
       mounted?.frame?.({ time, delta: moving ? delta : 0 });
       const due = reads;
       reads = [];
-      due.forEach((read) => read(canvas));
+      if (canvas) due.forEach((read) => read(canvas));
     }
     handle = clock.request(tick);
   };
@@ -78,11 +84,13 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
   });
 
   Promise.resolve()
-    .then(() =>
-      controller.signal.aborted
-        ? undefined
-        : mount({ canvas, size: measure(canvas, devicePixelRatio), params, pointer, signal: controller.signal }),
-    )
+    .then(() => {
+      if (controller.signal.aborted) return undefined;
+      const context = { size: measure(surface, devicePixelRatio), params, pointer, signal: controller.signal };
+      if (isView(mount)) return mount({ ...context, root: surface });
+      if (!canvas) throw new Error('A canvas experiment needs a canvas');
+      return mount({ ...context, canvas });
+    })
     .then((result) => {
       if (!result) return;
       if (controller.signal.aborted) {
@@ -91,7 +99,7 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
       }
       mounted = result;
       onMounted?.(result);
-      resized.observe(canvas);
+      resized.observe(surface);
       handle = clock.request(tick);
     })
     .catch((error: unknown) => {
@@ -106,9 +114,11 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
       unsubscribe();
       mounted?.dispose?.();
     },
-    capture: (read: Read) => {
-      reads.push(read);
-      dirty = true;
-    },
+    capture:
+      canvas &&
+      ((read: Read) => {
+        reads.push(read);
+        dirty = true;
+      }),
   };
 }

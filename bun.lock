@@ -10,6 +10,7 @@
         "@lab/capsule": "workspace:*",
         "@lab/chalk": "workspace:*",
         "@lab/cone": "workspace:*",
+        "@lab/controls": "workspace:*",
         "@lab/cube": "workspace:*",
         "@lab/dodecahedron": "workspace:*",
         "@lab/garnet": "workspace:*",
@@ -83,6 +84,17 @@
       },
       "devDependencies": {
         "@types/three": "0.187.0",
+      },
+    },
+    "experiments/controls": {
+      "name": "@lab/controls",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/react": "workspace:*",
+        "motion": "15.0.2",
+      },
+      "peerDependencies": {
+        "react": "*",
       },
     },
     "experiments/cube": {
@@ -231,6 +243,17 @@
     "packages/kit": {
       "name": "@lab/kit",
       "version": "0.0.0",
+    },
+    "packages/react": {
+      "name": "@lab/react",
+      "version": "0.0.0",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+      },
+      "peerDependencies": {
+        "react": "*",
+        "react-dom": "*",
+      },
     },
     "packages/specimen": {
       "name": "@lab/specimen",
@@ -451,6 +474,8 @@
 
     "@lab/cone": ["@lab/cone@workspace:experiments/cone"],
 
+    "@lab/controls": ["@lab/controls@workspace:experiments/controls"],
+
     "@lab/cube": ["@lab/cube@workspace:experiments/cube"],
 
     "@lab/dodecahedron": ["@lab/dodecahedron@workspace:experiments/dodecahedron"],
@@ -474,6 +499,8 @@
     "@lab/paper": ["@lab/paper@workspace:experiments/paper"],
 
     "@lab/porcelain": ["@lab/porcelain@workspace:experiments/porcelain"],
+
+    "@lab/react": ["@lab/react@workspace:packages/react"],
 
     "@lab/specimen": ["@lab/specimen@workspace:packages/specimen"],
 

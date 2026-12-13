@@ -19,7 +19,7 @@ experiment: ESLint enforces it.
 |---|---|
 | `meta.ts` | `defineExperiment`: title, summary, description, `date` and optional `updated` (it throws on a malformed date or an `updated` before `date`), collection, stack, `needs`, `controls`, `stage.tone`, links, credits, `draft` |
 | `params.ts` | `export const params = defineParams(...)`: `slider`, `color`, `select`, `toggle`, `vector2`, `button`, `group`, presets |
-| `experiment.ts` | `export default defineMount(...)`: renders into a canvas, returns `frame`, `resize`, `dispose` and the `engine` it runs on |
+| `experiment.ts` | `export default defineMount(...)`: renders into a canvas, returns `frame`, `resize`, `dispose` and the `engine` it runs on. An interface draws with the DOM instead: `defineView` hands it a `root` element, and `defineComponent` from `@lab/react` renders a React component there, given `values` |
 
 - **`defineParams` throws** on a bad default or preset and on a key declared twice: values
   are one flat object the URL writes by name, so a mistake shows at the first render.
@@ -31,6 +31,9 @@ experiment: ESLint enforces it.
 - **Time comes from `frame({ time })`**, never a clock of the renderer's own (TSL's `time`
   node runs on `performance.now()`): only the contract's time holds under reduced motion
   and skips the gap of a hidden tab.
+- **An interface is its own React root**, sharing the page's React but not its context:
+  it styles itself with Tailwind and the page's tokens, so `'theme'` suits it. It shows no
+  pipette, having no pixels to read, and declares `react` as a peer, never a version.
 - **`stage.tone`** themes the page while the experiment is shown: fixed, `'theme'` for the
   visitor's choice, or read from the values. A specimen on a pale ground takes
   `paleStage` from `@lab/specimen/stage` in both `meta.ts` and `experiment.ts`, so the two
@@ -42,9 +45,10 @@ experiment: ESLint enforces it.
    `package.json` named `@lab/<slug>` exporting `./meta`, `./params` and `./experiment`.
 2. `bun add '@lab/<slug>@workspace:*'` at the root, or Bun does not link it.
 3. `scripts/registry.ts` checks the slug, the name, the link and the three exports, then
-   writes `lib/experiments/registry.generated.ts` (gitignored): metadata eagerly, the
-   experiment and its params as one lazy pair of chunks, and the params alone for the
-   server, which writes them into the experiment's Markdown at `/<slug>/index.md`.
+   writes, gitignored, `lib/experiments/registry.generated.ts`, the metadata and the
+   params alone, which the server reads (into `/<slug>/index.md` among others), and
+   `loaders.generated.ts`, each experiment with its params as one lazy pair of chunks,
+   which only the browser imports: an experiment's code never enters the server's graph.
 
 **Renaming** one keeps its old address: `formerly: ['orb']` in `meta.ts` redirects
 `/orb` and every page under it, permanently. Keep it for good; the registry refuses a

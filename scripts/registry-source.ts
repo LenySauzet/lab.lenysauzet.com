@@ -11,13 +11,23 @@ const load = (slug: string) =>
 
 export const registrySource = (slugs: readonly string[]) =>
   [
-    "import { loaded, type Entry } from './types';",
+    "import type { Entry } from './types';",
     '',
     ...slugs.map((slug) => `import ${identifier(slug)} from '@lab/${slug}/meta';`),
     '',
     'export const registry: readonly Entry[] = [',
-    ...slugs.map((slug) => `  { slug: '${slug}', meta: ${identifier(slug)}, params: ${params(slug)}, load: ${load(slug)} },`),
+    ...slugs.map((slug) => `  { slug: '${slug}', meta: ${identifier(slug)}, params: ${params(slug)} },`),
     '];',
+    '',
+  ].join('\n');
+
+export const loadersSource = (slugs: readonly string[]) =>
+  [
+    "import { loaded, type Loaded } from './types';",
+    '',
+    'export const loaders: Readonly<Record<string, () => Promise<Loaded>>> = {',
+    ...slugs.map((slug) => `  '${slug}': ${load(slug)},`),
+    '};',
     '',
   ].join('\n');
 
