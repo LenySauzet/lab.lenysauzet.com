@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { contentName, fingerprintOf, staleIn, sweep, workspaceOf } from './manifest';
+import { contentName, fingerprintOf, staleIn, workspaceOf } from './manifest';
 
 let root: string;
 
@@ -66,23 +66,5 @@ describe('staleIn', () => {
       'cube',
       'torus',
     ]);
-  });
-});
-
-describe('sweep', () => {
-  const take = (tag: string) => ({
-    fingerprint: tag,
-    poster: `p-${tag}`,
-    thumbnail: `t-${tag}`,
-    video: `v-${tag}`,
-    preview: `r-${tag}`,
-  });
-
-  it('deletes what nothing kept names, and holds back what main, an open branch or the working copy still shows', () => {
-    const retired = ['orb/p-1', 'orb/p-2', 'orb/p-3', 'cube/p-1'];
-    expect(sweep(retired, [{ orb: take('2') }, { orb: take('3') }])).toEqual({
-      gone: ['orb/p-1', 'cube/p-1'],
-      waiting: ['orb/p-2', 'orb/p-3'],
-    });
   });
 });

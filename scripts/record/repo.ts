@@ -9,8 +9,7 @@ import { encodeArgs, RECORDING, SCENE_ONLY, stillArgs } from './plan';
 import { run } from './shell';
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const MANIFEST = 'lib/recordings.json';
-const RETIRED = 'scripts/record/retired.json';
+export const MANIFEST = 'lib/recordings.json';
 
 export interface Scene {
   name: string;
@@ -51,19 +50,3 @@ const write = (file: string, value: unknown) => writeFileSync(join(ROOT, file), 
 
 export const readRecordings = () => read<Recordings>(MANIFEST);
 export const writeRecordings = (recordings: Recordings) => write(MANIFEST, recordings);
-export const readRetired = () => read<string[]>(RETIRED);
-export const writeRetired = (files: string[]) => write(RETIRED, [...new Set(files)].sort());
-
-export async function publishedRecordings() {
-  await run(ROOT, 'git', 'fetch', '--quiet', '--prune', 'origin');
-  const refs = (await run(ROOT, 'git', 'for-each-ref', '--format=%(refname)', 'refs/remotes/origin')).split('\n').filter(Boolean);
-  const shown = await Promise.all(
-    refs.map((ref) =>
-      run(ROOT, 'git', 'show', `${ref}:${MANIFEST}`).then(
-        (text) => JSON.parse(text) as Recordings,
-        () => ({}),
-      ),
-    ),
-  );
-  return shown;
-}

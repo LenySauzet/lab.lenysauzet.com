@@ -1,5 +1,9 @@
 import type { NextConfig } from 'next';
 
-const nextConfig: NextConfig = {};
+import redirects from './lib/experiments/redirects.generated.json';
+
+const nextConfig: NextConfig = {
+  redirects: async () => redirects,
+};
 
 export default nextConfig;

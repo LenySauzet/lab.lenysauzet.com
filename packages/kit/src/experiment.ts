@@ -31,6 +31,7 @@ export interface ExperimentMeta<V extends AnyValues = AnyValues> {
   links?: { post?: string; project?: string };
   credits?: readonly Credit[];
   draft?: boolean;
+  formerly?: readonly string[];
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

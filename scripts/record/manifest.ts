@@ -45,11 +45,3 @@ export const filesOf = (recordings: Recordings) =>
   Object.entries(recordings).flatMap(([name, recording]) =>
     recording ? ASSET_NAMES.map((asset) => `${name}/${recording[asset]}`) : [],
   );
-
-export function sweep(retired: readonly string[], kept: readonly Recordings[]) {
-  const used = new Set(kept.flatMap(filesOf));
-  return {
-    gone: retired.filter((file) => !used.has(file)),
-    waiting: retired.filter((file) => used.has(file)),
-  };
-}

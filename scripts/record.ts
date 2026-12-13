@@ -6,21 +6,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import type { Browser } from 'playwright';
 
-import type { Recording, Recordings } from '@/lib/cdn';
+import type { Recording } from '@/lib/cdn';
 
-import { put, remove } from './record/bucket';
-import { ASSET_NAMES, contentName, filesOf, staleIn, sweep, type Asset } from './record/manifest';
-import {
-  fingerprints,
-  publishedRecordings,
-  readRecordings,
-  readRetired,
-  ROOT,
-  scenes,
-  writeRecordings,
-  writeRetired,
-  type Scene,
-} from './record/repo';
+import { put } from './record/bucket';
+import { ASSET_NAMES, contentName, staleIn, type Asset } from './record/manifest';
+import { fingerprints, readRecordings, ROOT, scenes, writeRecordings, type Scene } from './record/repo';
 import { run } from './record/shell';
 
 const PORT = 4799;
@@ -36,35 +26,14 @@ if (unknown.length) throw new Error(`Unknown: ${unknown.join(', ')}`);
 const recordings = readRecordings();
 const current = await fingerprints();
 const stale = staleIn(recordings, current);
-
-async function tidy(published: Recordings[]) {
-  const { gone, waiting } = sweep(readRetired(), [...published, recordings]);
-  for (const file of gone) await remove(ROOT, file);
-  writeRetired(waiting);
-  if (gone.length) console.log(`Deleted ${gone.length} retired files.`);
-}
-
-async function retire(published: Recordings[], superseded: string[]) {
-  const { gone, waiting } = sweep(superseded, [...published, recordings]);
-  for (const file of gone) await remove(ROOT, file);
-  writeRetired([...readRetired(), ...waiting]);
-}
+const orphans = Object.keys(recordings).filter((name) => !scenes.some((scene) => scene.name === name));
 
 async function upload(scene: Scene, files: Record<Asset, string>): Promise<Recording> {
   const names = Object.fromEntries(ASSET_NAMES.map((asset) => [asset, contentName(asset, readFileSync(files[asset]))])) as Record<
     Asset,
     string
   >;
-  const uploaded: string[] = [];
-  try {
-    for (const asset of ASSET_NAMES) {
-      await put(ROOT, `${scene.name}/${names[asset]}`, files[asset]);
-      uploaded.push(`${scene.name}/${names[asset]}`);
-    }
-  } catch (error) {
-    for (const file of uploaded) await remove(ROOT, file).catch(() => undefined);
-    throw error;
-  }
+  for (const asset of ASSET_NAMES) await put(ROOT, `${scene.name}/${names[asset]}`, files[asset]);
   return { fingerprint: current[scene.name], ...names };
 }
 
@@ -112,6 +81,8 @@ async function each(chosen: Scene[], work: (browser: Browser, scene: Scene, dir:
 
 if (flag('stale')) {
   for (const name of stale) console.log(`::warning::${name} changed since it was last recorded: run \`bun run record\``);
+  for (const name of orphans)
+    console.log(`::warning::${name} is recorded but no experiment has that name: run \`bun run record\``);
   process.exit(0);
 }
 
@@ -130,9 +101,11 @@ if (flag('check')) {
   process.exit(0);
 }
 
-const published = await publishedRecordings();
-await tidy(published);
-if (flag('prune')) process.exit(0);
+for (const name of orphans) delete recordings[name];
+if (orphans.length) {
+  writeRecordings(recordings);
+  console.log(`Dropped ${orphans.join(', ')}: no experiment by that name any more.`);
+}
 
 const chosen = pick((scene) => flag('all') || stale.includes(scene.name));
 if (!chosen.length) {
@@ -143,9 +116,7 @@ if (!chosen.length) {
 const { film } = await import('./record/film');
 await each(chosen, async (browser, scene, dir) => {
   const recording = await upload(scene, await film(browser, URL, scene, dir));
-  const previous = recordings[scene.name];
   recordings[scene.name] = recording;
   writeRecordings(recordings);
-  if (previous) await retire(published, filesOf({ [scene.name]: previous }));
   return 'recorded';
 });
