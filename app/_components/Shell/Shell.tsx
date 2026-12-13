@@ -13,7 +13,7 @@ import { homeNeeds, loadHome } from '../Home/scene';
 import { IndexRail, IndexToggle } from '../IndexRail';
 import { Info } from '../Info';
 import { Panel } from '../Panel';
-import { Scenes, Stage } from '../Stage';
+import { Loupe, Scenes, Stage } from '../Stage';
 import { Toolbar } from '../Toolbar';
 
 import { Heading } from './Heading';
@@ -72,6 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <IndexRail current={slug} pinned={!entry} />
         {entry && <Panel slug={entry.slug} bounds={main} />}
         <Toolbar slug={entry?.slug} info={opened} onInfo={entry && (() => setInfo(!info))} />
+        <Loupe />
       </main>
     </div>
   );

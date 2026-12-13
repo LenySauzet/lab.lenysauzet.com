@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { hexOf, hsvFor, hsvOf, nudgeHsv, nudgeHue, parseHex } from './color';
+import { channelsOf, cssOf, fromChannels, hexOf, hsvaOf, hsvFor, nudgeAlong, nudgeHsv, parseHex } from './color';
+
+const violet = hsvaOf('#7c5cff');
 
 describe('parseHex', () => {
   it('accepts three or six digits, with or without the hash', () => {
     expect(parseHex('#7C5CFF')).toBe('#7c5cff');
     expect(parseHex('abc')).toBe('#aabbcc');
     expect(parseHex(' #FfF ')).toBe('#ffffff');
+  });
+
+  it('takes an opacity only when the control has one, and gives it one when missing', () => {
+    expect(parseHex('#7c5cff80')).toBeUndefined();
+    expect(parseHex('#7c5cff80', true)).toBe('#7c5cff80');
+    expect(parseHex('#abc8', true)).toBe('#aabbcc88');
+    expect(parseHex('#7c5cff', true)).toBe('#7c5cffff');
   });
 
   it('refuses anything else', () => {
@@ -16,40 +25,42 @@ describe('parseHex', () => {
   });
 });
 
-describe('hsvOf and hexOf', () => {
-  it('read the primaries', () => {
-    expect(hsvOf('#ff0000')).toEqual({ h: 0, s: 1, v: 1 });
-    expect(hsvOf('#00ff00')).toEqual({ h: 120, s: 1, v: 1 });
-    expect(hsvOf('#0000ff')).toEqual({ h: 240, s: 1, v: 1 });
-    expect(hsvOf('#000000')).toEqual({ h: 0, s: 0, v: 0 });
+describe('hsvaOf and hexOf', () => {
+  it('read the primaries and the opacity', () => {
+    expect(hsvaOf('#ff0000')).toEqual({ h: 0, s: 1, v: 1, a: 1 });
+    expect(hsvaOf('#0000ff')).toEqual({ h: 240, s: 1, v: 1, a: 1 });
+    expect(hsvaOf('#00ff0080').a).toBeCloseTo(0.502);
   });
 
-  it('round-trip every colour', () => {
+  it('round-trip every colour, with and without opacity', () => {
     for (const hex of ['#7c5cff', '#ff00aa', '#123456', '#808080', '#ffffff', '#010203', '#fedcba']) {
-      expect(hexOf(hsvOf(hex))).toBe(hex);
+      expect(hexOf(hsvaOf(hex))).toBe(hex);
+      expect(hexOf(hsvaOf(`${hex}33`), true)).toBe(`${hex}33`);
     }
   });
 
   it('draw a hue past the last sector', () => {
-    expect(hexOf({ h: 360, s: 1, v: 1 })).toBe('#ff0000');
+    expect(hexOf({ h: 360, s: 1, v: 1, a: 1 })).toBe('#ff0000');
   });
 });
 
 describe('hsvFor', () => {
-  const violet = hsvOf('#7c5cff');
-
   it('keeps the state when it already draws the colour', () => {
     const drifted = { ...violet, h: violet.h + 0.1 };
     expect(hsvFor('#7C5CFF', drifted)).toBe(drifted);
   });
 
   it('follows a new colour', () => {
-    expect(hsvFor('#ff0000', violet)).toEqual({ h: 0, s: 1, v: 1 });
+    expect(hsvFor('#ff0000', violet)).toEqual({ h: 0, s: 1, v: 1, a: 1 });
   });
 
   it('keeps the hue through a grey and the hue and saturation through black', () => {
     expect(hsvFor('#808080', violet).h).toBe(violet.h);
-    expect(hsvFor('#000000', violet)).toEqual({ h: violet.h, s: violet.s, v: 0 });
+    expect(hsvFor('#000000', violet)).toEqual({ ...violet, v: 0 });
+  });
+
+  it('follows the opacity of a control that has one', () => {
+    expect(hsvFor('#7c5cff00', violet, true).a).toBe(0);
   });
 
   it('ignores what is not a colour', () => {
@@ -57,8 +68,55 @@ describe('hsvFor', () => {
   });
 });
 
+describe('channelsOf and fromChannels', () => {
+  it('read a colour in each format', () => {
+    expect(channelsOf(violet, 'rgb')).toEqual([124, 92, 255]);
+    expect(channelsOf(violet, 'hsl')).toEqual([252, 100, 68]);
+    expect(channelsOf(hsvaOf('#ff0000'), 'oklch')).toEqual([62.8, 0.258, 29.2]);
+    expect(channelsOf(hsvaOf('#ffffff'), 'oklch')).toEqual([100, 0, 0]);
+  });
+
+  it('round-trip through RGB and OKLCH, and within a unit through whole-number HSL', () => {
+    for (const hex of ['#7c5cff', '#ff00aa', '#123456', '#fedcba', '#000000', '#ffffff']) {
+      const hsva = hsvaOf(hex);
+      for (const format of ['rgb', 'oklch'] as const) {
+        expect(hexOf(fromChannels(format, channelsOf(hsva, format), hsva))).toBe(hex);
+      }
+      const back = channelsOf(fromChannels('hsl', channelsOf(hsva, 'hsl'), hsva), 'rgb');
+      channelsOf(hsva, 'rgb').forEach((channel, index) => expect(Math.abs(back[index] - channel)).toBeLessThanOrEqual(2));
+    }
+  });
+
+  it('clamps what is typed and keeps the opacity', () => {
+    const half = { ...violet, a: 0.5 };
+    expect(hexOf(fromChannels('rgb', [300, -4, 0], half))).toBe('#ff0000');
+    expect(fromChannels('rgb', [300, -4, 0], half).a).toBe(0.5);
+  });
+
+  it('brings a colour outside sRGB back inside', () => {
+    expect(hexOf(fromChannels('oklch', [70, 0.4, 150], violet))).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('cssOf', () => {
+  it('writes the colour in the chosen format', () => {
+    expect(cssOf(violet, 'hex')).toBe('#7C5CFF');
+    expect(cssOf(violet, 'rgb')).toBe('rgb(124 92 255)');
+    expect(cssOf(violet, 'hsl')).toBe('hsl(252 100% 68%)');
+    expect(cssOf(violet, 'oklch')).toMatch(/^oklch\([\d.]+% [\d.]+ [\d.]+\)$/);
+  });
+
+  it('adds the opacity only when there is some to add', () => {
+    const half = { ...violet, a: 0.5 };
+    expect(cssOf(half, 'rgb', true)).toBe('rgb(124 92 255 / 50%)');
+    expect(cssOf(half, 'hex', true)).toBe('#7C5CFF80');
+    expect(cssOf(violet, 'rgb', true)).toBe('rgb(124 92 255)');
+    expect(cssOf(half, 'rgb')).toBe('rgb(124 92 255)');
+  });
+});
+
 describe('nudgeHsv', () => {
-  const mid = { h: 200, s: 0.5, v: 0.5 };
+  const mid = { h: 200, s: 0.5, v: 0.5, a: 1 };
 
   it('moves saturation across and brightness up and down', () => {
     expect(nudgeHsv(mid, 'ArrowRight', false)?.s).toBeCloseTo(0.51);
@@ -71,13 +129,19 @@ describe('nudgeHsv', () => {
   });
 });
 
-describe('nudgeHue', () => {
+describe('nudgeAlong', () => {
+  const hue = { max: 360, step: 1 };
+
   it('steps, jumps to the ends and stays in range', () => {
-    expect(nudgeHue(200, 'ArrowUp', false)).toBe(201);
-    expect(nudgeHue(200, 'ArrowLeft', true)).toBe(190);
-    expect(nudgeHue(355, 'ArrowRight', true)).toBe(360);
-    expect(nudgeHue(200, 'Home', false)).toBe(0);
-    expect(nudgeHue(200, 'End', false)).toBe(360);
-    expect(nudgeHue(200, 'Tab', false)).toBeUndefined();
+    expect(nudgeAlong(200, 'ArrowUp', false, hue)).toBe(201);
+    expect(nudgeAlong(200, 'ArrowLeft', true, hue)).toBe(190);
+    expect(nudgeAlong(355, 'ArrowRight', true, hue)).toBe(360);
+    expect(nudgeAlong(200, 'Home', false, hue)).toBe(0);
+    expect(nudgeAlong(200, 'End', false, hue)).toBe(360);
+    expect(nudgeAlong(200, 'Tab', false, hue)).toBeUndefined();
+  });
+
+  it('lands on the step without float drift', () => {
+    expect(nudgeAlong(0.1, 'ArrowUp', false, { max: 0.4, step: 0.001 })).toBe(0.101);
   });
 });

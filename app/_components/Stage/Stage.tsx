@@ -41,7 +41,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
     const wanted = () => useStage.getState().wanted === id;
     const fail = (reason: Shortfall | 'error') => {
       setFailure(reason);
-      if (wanted()) useStage.setState({ drawn: id, store: undefined, engine: undefined });
+      if (wanted()) useStage.setState({ drawn: id, store: undefined, engine: undefined, capture: undefined });
     };
 
     (async () => {
@@ -53,13 +53,13 @@ export function Stage({ load, needs, id, media }: StageProps) {
       if (cancelled) return;
       const store = createParamStore(params, read(params, location.search));
       const unwatch = store.subscribe(() => write(params, store.get()));
-      const halt = run(mount, {
+      const { stop: halt, capture } = run(mount, {
         canvas: node,
         params: store,
         still: () => still.current || !!useStage.getState().paused,
         pointer: lastPointer(),
         onMounted: ({ engine }) => {
-          if (wanted()) useStage.setState({ store, engine, drawn: id });
+          if (wanted()) useStage.setState({ store, engine, capture, drawn: id });
           setShown(true);
         },
         onError: () => fail('error'),
@@ -67,7 +67,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
       stop = () => {
         halt();
         unwatch();
-        if (useStage.getState().store === store) useStage.setState({ store: undefined, engine: undefined });
+        if (useStage.getState().store === store) useStage.setState({ store: undefined, engine: undefined, capture: undefined });
       };
     })().catch(() => !cancelled && fail('error'));
 

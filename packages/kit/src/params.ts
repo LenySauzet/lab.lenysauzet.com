@@ -15,6 +15,7 @@ export interface Slider extends Named {
 export interface Color extends Named {
   kind: 'color';
   default: string;
+  alpha?: boolean;
 }
 
 export interface Select<O extends string = string> extends Named {
@@ -61,18 +62,10 @@ type ValueOf<C> = C extends Slider
           ? readonly [number, number]
           : never;
 
-type UnionToIntersection<U> = (U extends unknown ? (u: U) => void : never) extends (
-  i: infer I,
-) => void
-  ? I
-  : never;
+type UnionToIntersection<U> = (U extends unknown ? (u: U) => void : never) extends (i: infer I) => void ? I : never;
 
 type Leaves<S extends Schema> = {
-  [K in keyof S]: S[K] extends Group<infer G>
-    ? Leaves<G>
-    : S[K] extends Button
-      ? never
-      : { [P in K]: ValueOf<S[K]> };
+  [K in keyof S]: S[K] extends Group<infer G> ? Leaves<G> : S[K] extends Button ? never : { [P in K]: ValueOf<S[K]> };
 }[keyof S];
 
 type Flatten<T> = { [K in keyof T]: T[K] };
@@ -110,6 +103,7 @@ export const group = <S extends Schema>(params: S, options: Omit<Group, 'kind' |
 });
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const HEX_ALPHA = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
 
 function snap(value: number, min: number, max: number, step: number | undefined): number {
   const clamped = Math.min(max, Math.max(min, value));
@@ -127,19 +121,16 @@ export function decimals(step: number | undefined): number {
 export function normalize(control: ValueControl, raw: unknown): Value | undefined {
   switch (control.kind) {
     case 'slider':
-      return typeof raw === 'number' && Number.isFinite(raw)
-        ? snap(raw, control.min, control.max, control.step)
-        : undefined;
+      return typeof raw === 'number' && Number.isFinite(raw) ? snap(raw, control.min, control.max, control.step) : undefined;
     case 'color':
-      return typeof raw === 'string' && HEX.test(raw) ? raw.toLowerCase() : undefined;
+      if (typeof raw !== 'string' || !(control.alpha ? HEX_ALPHA : HEX).test(raw)) return undefined;
+      return control.alpha && raw.length === 7 ? `${raw.toLowerCase()}ff` : raw.toLowerCase();
     case 'select':
       return typeof raw === 'string' && control.options.includes(raw) ? raw : undefined;
     case 'toggle':
       return typeof raw === 'boolean' ? raw : undefined;
     case 'vector2':
-      return Array.isArray(raw) &&
-        raw.length === 2 &&
-        raw.every((n) => typeof n === 'number' && Number.isFinite(n))
+      return Array.isArray(raw) && raw.length === 2 && raw.every((n) => typeof n === 'number' && Number.isFinite(n))
         ? [snap(raw[0], control.min, control.max, control.step), snap(raw[1], control.min, control.max, control.step)]
         : undefined;
   }

@@ -4,6 +4,8 @@ const MAX_DPR = 2;
 const MAX_DELTA = 0.1;
 const SETTLE = 120;
 
+export type Read = (canvas: HTMLCanvasElement) => void;
+
 export interface Clock {
   request: (callback: (now: number) => void) => number;
   cancel: (handle: number) => void;
@@ -42,6 +44,7 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
   let dirty = true;
   let resizing = false;
   let settlesAt: number | undefined;
+  let reads: Read[] = [];
 
   const unsubscribe = params.subscribe(() => {
     dirty = true;
@@ -62,6 +65,9 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
     if (moving || dirty) {
       dirty = false;
       mounted?.frame?.({ time, delta: moving ? delta : 0 });
+      const due = reads;
+      reads = [];
+      due.forEach((read) => read(canvas));
     }
     handle = clock.request(tick);
   };
@@ -92,11 +98,17 @@ export function run(mount: Mount, { canvas, params, still, pointer, onMounted, o
       if (!controller.signal.aborted) onError?.(error);
     });
 
-  return () => {
-    controller.abort();
-    if (handle !== undefined) clock.cancel(handle);
-    resized.disconnect();
-    unsubscribe();
-    mounted?.dispose?.();
+  return {
+    stop: () => {
+      controller.abort();
+      if (handle !== undefined) clock.cancel(handle);
+      resized.disconnect();
+      unsubscribe();
+      mounted?.dispose?.();
+    },
+    capture: (read: Read) => {
+      reads.push(read);
+      dirty = true;
+    },
   };
 }

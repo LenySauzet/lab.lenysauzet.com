@@ -93,7 +93,7 @@ function ValueRow({
         </button>
       );
     case 'color':
-      return <ColorPicker label={named} value={value as string} onChange={set} />;
+      return <ColorPicker label={named} value={value as string} alpha={control.alpha} onChange={set} />;
     case 'select':
       return <Choice label={named} value={value as string} options={control.options} onChange={set} />;
   }

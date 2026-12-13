@@ -24,6 +24,7 @@ experiment: ESLint enforces it.
 - **`defineParams` throws** on a bad default or preset and on a key declared twice: values
   are one flat object the URL writes by name, so a mistake shows at the first render.
 - **A value is always normalised**: sliders clamp and snap, an unreadable value is dropped.
+  A colour is a `#rrggbb` hex, or `#rrggbbaa` when it declares `alpha: true`.
   The URL holds only what differs from the defaults, or from `?preset=`.
 - **The store tells a listener only about its own key**, so a slider drives a uniform
   without rendering React.
