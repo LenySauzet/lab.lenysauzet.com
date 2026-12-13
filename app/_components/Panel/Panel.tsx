@@ -85,7 +85,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
       role="region"
       aria-label="Controls"
       data-dragging={dragging || undefined}
-      className="glass-surface flex max-h-[calc(100dvh-5rem-var(--panel-y,0px))] w-72 will-change-[translate] flex-col rounded-xl shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
+      className="glass-surface flex max-h-[calc(100dvh-5rem-var(--panel-y,0px))] w-72 will-change-[translate] flex-col rounded-xl p-(--rim-width) shadow-[0_8px_24px_-16px_rgb(0_0_0/0.4)] transition-shadow duration-300 data-dragging:shadow-[0_16px_32px_-16px_rgb(0_0_0/0.5)]"
     >
       <header
         onPointerDown={(event) => (event.target as HTMLElement).closest('button') || start(event)}
@@ -115,7 +115,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
           <Hint shown={hint.shown} />
         </div>
       </header>
-      <div className="divide-y divide-foreground/[0.05] overflow-y-auto rounded-b-xl overscroll-contain py-1 [scrollbar-width:none]">
+      <div className="divide-y divide-foreground/[0.05] overflow-y-auto rounded-b-[calc(var(--radius-xl)-var(--rim-width))] overscroll-contain py-1 [scrollbar-width:none]">
         <Section title="Presets" open={open[PRESETS]} onToggle={() => toggle(PRESETS)}>
           <Presets store={store} slug={slug} />
         </Section>
