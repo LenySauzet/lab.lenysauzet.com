@@ -13,9 +13,10 @@ import { cardAt, LOUPE_CELLS, pixelAt } from '@/lib/stage/loupe';
 const CENTER = Math.floor(LOUPE_CELLS / 2);
 const CELL = 7;
 const SIDE = LOUPE_CELLS * CELL;
-const SHAPE = PipetteIcon.map(([, { d }]) => `<path d="${String(d)}"/>`).join('');
+const [GLASS, ...BULB] = PipetteIcon.map(([, { d }]) => `<path d="${String(d)}"/>`);
+const SHAPE = [GLASS, ...BULB].join('');
 const CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><g fill="white" stroke="white" stroke-width="3">${SHAPE}</g><g fill="black" stroke="black" stroke-width="1.5">${SHAPE}</g></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><g fill="white" stroke="white" stroke-width="3">${SHAPE}</g><g stroke="black" stroke-width="1.5"><g fill="white">${GLASS}</g><g fill="black">${BULB.join('')}</g></g></svg>`,
 )}") 3 19, crosshair`;
 const GRID = `linear-gradient(to right, rgb(0 0 0 / 0.08) 1px, transparent 1px) -1px 0 / ${CELL}px ${CELL}px, linear-gradient(to bottom, rgb(0 0 0 / 0.08) 1px, transparent 1px) 0 -1px / ${CELL}px ${CELL}px`;
 
