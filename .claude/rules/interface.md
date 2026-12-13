@@ -49,7 +49,7 @@ paths:
   keyboard so a click leaves no ring. An experiment's presets sit in one such
   select headed by Default, reading Custom once a value moves; a visitor's
   looks (`lib/panel/presets.ts`) reorder, rename, overwrite and delete. Once the pointer leaves, the panel rests at
-  60% after a second (`use-panel-rest.ts`), unless a field, an open select or keyboard
+  40% after half a second (`use-panel-rest.ts`), unless a field, an open select or keyboard
   focus holds it, and never on touch. The header's search
   filters the rows through `searchSchema` (`lib/panel/search.ts`): labels, keys and
   descriptions, accents ignored, a group kept whole when its name matches. The glass button,
