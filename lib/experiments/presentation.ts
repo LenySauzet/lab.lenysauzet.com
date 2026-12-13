@@ -1,3 +1,5 @@
+import { toneOf, type AnyValues, type ExperimentMeta, type Tone } from '@lab/kit';
+
 import { site, sourceOf } from '@/lib/site';
 
 import type { Described } from './types';
@@ -13,3 +15,8 @@ export const linksOf = ({ slug, meta }: Described) =>
     meta.links?.project && { label: 'See the project', href: `${site.portfolio}/#${meta.links.project}` },
     { label: 'View the source', href: sourceOf(slug) },
   ].filter((link) => !!link);
+
+export function shareTone(meta: ExperimentMeta, values: AnyValues): Tone {
+  const tone = toneOf(meta, values);
+  return tone === 'theme' ? 'dark' : tone;
+}

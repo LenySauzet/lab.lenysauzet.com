@@ -22,7 +22,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['app/_components/ShareCard/**'],
+    files: ['app/**/opengraph-image.tsx'],
     rules: { '@next/next/no-img-element': 'off' },
   },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'lib/experiments/registry.generated.ts']),

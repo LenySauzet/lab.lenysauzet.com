@@ -48,9 +48,9 @@ before using an API.
 
 | Path | What it holds |
 |---|---|
-| `app/(stage)/` | `/` and every `/<slug>`, under one `Shell` mounted once |
+| `app/(stage)/` | `/` and every `/<slug>`, under one `Shell` mounted once, with each one's Markdown and share card |
 | `app/(preview)/` | `/<slug>/preview`, the experiment alone |
-| `app/_components/` | The shell's parts: `Shell`, `Stage`, `IndexRail`, `Info`, `Toolbar`, `Palette`, `Home` (the home scene), `ShareCard` (each experiment's share image, drawn at build over its poster; the home shares its scene alone, `lab/home/poster.jpg`), `ThemeProvider`, `document.ts` (fonts and body classes) |
+| `app/_components/` | The shell's parts: `Shell`, `Stage`, `IndexRail`, `Info`, `Toolbar`, `Palette`, `Home` (the home scene), `ThemeProvider`, `document.ts` (fonts and body classes) |
 | `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/`, `Hint/` (the one moving tooltip of a row of buttons) |
 | `hooks/` | Zustand stores and React hooks: `use-stage` (what the stage shows), `use-tone`, `use-palette`, `use-index-shown`, … |
 | `lib/` | Logic by domain: `experiments/` (catalogue, order, metadata, presentation), `seo/` (structured data crediting the portfolio's person, the Markdown of each experiment and `llms.txt`), `stage/` (the loop, the address bar, capabilities, the pointer, the loupe), `panel/` (row values, saved looks, colour), `motion.ts`, `keys.ts`, `info.ts`, `site.ts`, `cdn.ts` |

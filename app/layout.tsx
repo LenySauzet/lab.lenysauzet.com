@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { mediaOf } from '@/lib/cdn';
 import { INFO_SCRIPT } from '@/lib/info';
-import { site } from '@/lib/site';
+import { SHARE_SIZE, site } from '@/lib/site';
 
 import { bodyClassName } from './_components/document';
 import { Palette } from './_components/Palette';
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     siteName: site.name,
     type: 'website',
-    images: [{ url: mediaOf('home').poster, width: 1200, height: 630, alt: site.name }],
+    images: [{ url: mediaOf('home').poster, ...SHARE_SIZE, alt: site.name }],
   },
   twitter: { card: 'summary_large_image' },
 };
