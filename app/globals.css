@@ -134,7 +134,7 @@
 }
 
 @utility glass-field {
-  @apply glass-rim relative border border-border bg-foreground/[0.06] [--rim-highlight:0.12] [--rim-ink:var(--foreground)] supports-[color:oklch(from_red_l_c_h)]:border-0;
+  @apply border border-foreground/10 bg-foreground/[0.06] shadow-[inset_0_1px_0_oklch(from_var(--foreground)_l_c_h/0.06)];
 }
 
 @utility inline-code {

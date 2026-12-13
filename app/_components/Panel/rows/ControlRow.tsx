@@ -1,13 +1,12 @@
 'use client';
 
-import { ArrowUpDownIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import type { Control, ParamStore, Value } from '@lab/kit';
 
 import { useParam } from '@/hooks/use-param';
 import { labelOf } from '@/lib/panel/controls';
 import { cn } from '@/lib/utils';
 
+import { Choice } from './Choice';
 import { Described } from './Described';
 import { ROW, VALUE } from './row';
 import { Track } from './Track';
@@ -120,23 +119,6 @@ function ValueRow({
         </label>
       );
     case 'select':
-      return (
-        <label data-row className={cn(ROW, 'cursor-pointer has-focus-visible:ring-1 has-focus-visible:ring-foreground/30')}>
-          {named}
-          <span className="flex items-center gap-1">
-            <span className={VALUE}>{value as string}</span>
-            <HugeiconsIcon icon={ArrowUpDownIcon} size={12} className="text-subtle-foreground" />
-          </span>
-          <select
-            value={value as string}
-            onChange={(event) => set(event.target.value)}
-            className="absolute inset-0 cursor-pointer opacity-0 outline-none"
-          >
-            {control.options.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </select>
-        </label>
-      );
+      return <Choice label={named} value={value as string} options={control.options} onChange={set} />;
   }
 }

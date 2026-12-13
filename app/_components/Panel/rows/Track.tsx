@@ -33,7 +33,7 @@ export function Track({ label, description, value, control, onChange }: TrackPro
   const name = useRef<HTMLSpanElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
   const spans = useRef<Span[]>([]);
-  const drag = useRef<{ x: number; from: number; fraction: number; width: number; raw: number }>(undefined);
+  const drag = useRef<{ left: number; width: number; raw: number }>(undefined);
   const [dragging, setDragging] = useState(false);
   const [clear, setClear] = useState(false);
   const [dots, setDots] = useState<number[]>([]);
@@ -121,27 +121,29 @@ export function Track({ label, description, value, control, onChange }: TrackPro
       onDoubleClick={() => onChange(control.default)}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
-        const span = event.currentTarget.offsetWidth;
-        drag.current = { x: event.clientX, from: value, fraction, width: span, raw: fraction };
+        const box = event.currentTarget.getBoundingClientRect();
+        const held = { left: box.left, width: box.width, raw: (event.clientX - box.left) / box.width };
+        drag.current = held;
         setDragging(true);
+        onChange(scrub(control.min, event.clientX - held.left, held.width, control));
       }}
       onPointerMove={(event) => {
         const held = drag.current;
         if (!held) return;
-        const moved = event.clientX - held.x;
-        held.raw = held.fraction + moved / held.width;
+        const at = event.clientX - held.left;
+        held.raw = at / held.width;
         if (!still) {
           const stretch = giveOf(held.raw, held.width);
           if (stretch) side.current = Math.sign(stretch);
           give.set(stretch);
         }
-        onChange(scrub(held.from, moved, held.width, control));
+        onChange(scrub(control.min, at, held.width, control));
         settle();
       }}
       onPointerUp={release}
       onPointerCancel={release}
       style={{ scaleX, scaleY, transformOrigin }}
-      className={cn(ROW, 'cursor-ew-resize touch-none data-dragging:bg-foreground/[0.06] data-dragging:text-foreground/90')}
+      className={cn(ROW, 'cursor-grab touch-none data-dragging:cursor-grabbing data-dragging:bg-foreground/[0.06] data-dragging:text-foreground/90')}
     >
       <motion.span
         aria-hidden

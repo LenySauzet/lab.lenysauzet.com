@@ -13,10 +13,11 @@ interface IconButtonProps {
   hint: ReturnType<typeof useHint>;
   onClick: () => void;
   glyph?: number;
+  keepsFocus?: boolean;
   className?: string;
 }
 
-export function IconButton({ label, icon, hint, onClick, glyph: size = 15, className }: IconButtonProps) {
+export function IconButton({ label, icon, hint, onClick, glyph: size = 15, keepsFocus, className }: IconButtonProps) {
   const { glyph, play } = useGlyph(icon, size);
   return (
     <button
@@ -24,6 +25,7 @@ export function IconButton({ label, icon, hint, onClick, glyph: size = 15, class
       aria-label={label}
       {...hint.on(label, label, play)}
       onClick={onClick}
+      onMouseDown={keepsFocus ? (event) => event.preventDefault() : undefined}
       className={cn(
         'grid size-8 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,scale] duration-150 hover:text-foreground focus-visible:text-foreground active:scale-90',
         className,

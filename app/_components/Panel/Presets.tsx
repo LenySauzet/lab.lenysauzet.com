@@ -1,23 +1,25 @@
 'use client';
 
-import { ArrowUpDownIcon, DragDropVerticalIcon } from '@hugeicons/core-free-icons';
+import { DragDropVerticalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { matchPreset, sameValue, type AnyValues, type ParamStore } from '@lab/kit';
 import { Reorder, useDragControls } from 'motion/react';
-import { useState, useSyncExternalStore, type SubmitEvent } from 'react';
+import { useRef, useState, useSyncExternalStore, type SubmitEvent } from 'react';
 
 import { Hint, useHint } from '@/components/Hint';
 import { Delete02Icon } from '@/components/icons/delete-02';
 import { Download01Icon } from '@/components/icons/download-01';
 import { FileEditIcon } from '@/components/icons/file-edit';
+import { Tick01Icon } from '@/components/icons/tick-01';
 import { nextName, parseSaved, savedKey, type Look } from '@/lib/panel/presets';
 import { cn } from '@/lib/utils';
 
 import { IconButton } from './IconButton';
-import { ROW, VALUE } from './rows/row';
+import { Choice } from './rows/Choice';
+import { ROW } from './rows/row';
 
 const FIELD =
-  'glass-field h-8 min-w-0 rounded-md px-3 text-xs text-foreground outline-none transition-[background-color] duration-200 placeholder:text-subtle-foreground hover:bg-foreground/[0.08] focus:bg-foreground/[0.09]';
+  'glass-field h-8 min-w-0 rounded-md px-3 text-xs text-foreground outline-none transition-[background-color,border-color] duration-200 placeholder:text-subtle-foreground hover:bg-foreground/[0.08] focus:border-foreground/20 focus:bg-foreground/[0.09]';
 const DEFAULT = 'Default';
 const CUSTOM = 'Custom';
 
@@ -52,23 +54,6 @@ export function Presets({ store, slug }: PresetsProps) {
 
   return (
     <div className="flex flex-col gap-1">
-      <label className={cn(ROW, 'cursor-pointer has-focus-visible:ring-1 has-focus-visible:ring-foreground/30')}>
-        <span>Preset</span>
-        <span className="flex items-center gap-1">
-          <span className={VALUE}>{built ?? CUSTOM}</span>
-          <HugeiconsIcon icon={ArrowUpDownIcon} size={12} className="text-subtle-foreground" />
-        </span>
-        <select
-          value={built ?? CUSTOM}
-          onChange={(event) => (event.target.value === DEFAULT ? store.reset() : store.applyPreset(event.target.value))}
-          className="absolute inset-0 cursor-pointer opacity-0 outline-none"
-        >
-          {!built && <option disabled>{CUSTOM}</option>}
-          {[DEFAULT, ...Object.keys(store.params.presets)].map((preset) => (
-            <option key={preset}>{preset}</option>
-          ))}
-        </select>
-      </label>
       <form onSubmit={save} className="flex gap-1">
         <input
           value={name}
@@ -84,6 +69,13 @@ export function Presets({ store, slug }: PresetsProps) {
           Save
         </button>
       </form>
+      <Choice
+        label="Preset"
+        value={built}
+        options={[DEFAULT, ...Object.keys(store.params.presets)]}
+        placeholder={CUSTOM}
+        onChange={(preset) => (preset === DEFAULT ? store.reset() : store.applyPreset(preset))}
+      />
       <Reorder.Group axis="y" values={looks} onReorder={keep} className="flex flex-col gap-1">
         {looks.map((look) => (
           <Saved
@@ -115,6 +107,7 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
   const hint = useHint();
   const [editing, setEditing] = useState(false);
   const [lifted, setLifted] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
 
   const commit = (text: string) => {
     setEditing(false);
@@ -132,7 +125,8 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
         ROW,
         'gap-1 overflow-visible pl-1',
         active && 'bg-foreground/[0.1] text-foreground hover:bg-foreground/[0.1]',
-        lifted && 'z-10 border border-foreground/10 bg-card shadow-[0_12px_24px_-12px_rgb(0_0_0/0.5)] hover:bg-card',
+        lifted &&
+          'z-10 border border-foreground/10 bg-[color-mix(in_oklab,var(--card),var(--foreground)_3%)] shadow-[0_12px_24px_-12px_rgb(0_0_0/0.5)] transition-none hover:bg-[color-mix(in_oklab,var(--card),var(--foreground)_3%)]',
       )}
     >
       <span
@@ -144,6 +138,7 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
       </span>
       {editing ? (
         <input
+          ref={field}
           autoFocus
           defaultValue={look.name}
           aria-label="New name"
@@ -162,11 +157,12 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
       )}
       <div className="relative flex shrink-0 items-center">
         <IconButton
-          label="Rename"
-          icon={FileEditIcon}
+          label={editing ? 'Confirm' : 'Rename'}
+          icon={editing ? Tick01Icon : FileEditIcon}
           glyph={13}
           hint={hint}
-          onClick={() => setEditing(true)}
+          keepsFocus={editing}
+          onClick={() => (editing ? field.current?.blur() : setEditing(true))}
           className="size-6"
         />
         <IconButton label="Overwrite" icon={Download01Icon} glyph={13} hint={hint} onClick={onOverwrite} className="size-6" />
