@@ -1,13 +1,13 @@
 'use client';
 
-import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Select } from 'radix-ui';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
-import { Copy01Icon } from '@/components/icons/copy-01';
 import { useColorFormat } from '@/hooks/use-color-format';
-import { useGlyph } from '@/hooks/use-glyph';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import {
   CHANNELS,
   channelsOf,
@@ -21,6 +21,7 @@ import {
   type Channel,
   type Hsva,
 } from '@/lib/panel/color';
+import { AT_ONCE, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { ITEM, MENU } from '../row';
@@ -28,6 +29,11 @@ import { ITEM, MENU } from '../row';
 const NAMES = { hex: 'Hex', rgb: 'RGB', hsl: 'HSL', oklch: 'OKLCH' } as const;
 const OPACITY: Channel = { label: 'Opacity', max: 100, step: 1 };
 const COPIED = 1200;
+const SWAP = {
+  here: { opacity: 1, scale: 1, filter: 'blur(0px)' },
+  away: { opacity: 0, scale: 0.5, filter: 'blur(3px)' },
+  transition: { duration: 0.2, ease: EASE },
+} as const;
 const STEPPERS = new Set(['ArrowUp', 'ArrowDown']);
 const INPUT =
   'h-full min-w-0 flex-1 bg-transparent text-center text-foreground tabular-nums outline-none transition-colors duration-150 hover:bg-foreground/[0.04] focus:bg-foreground/[0.08]';
@@ -162,7 +168,7 @@ function HexField({ hsva, onChange }: Omit<FieldsProps, 'alpha'>) {
 }
 
 function Copy({ text }: { text: string }) {
-  const { glyph, play } = useGlyph(Copy01Icon, 14);
+  const still = usePrefersReducedMotion();
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -180,10 +186,21 @@ function Copy({ text }: { text: string }) {
       type="button"
       aria-label={copied ? 'Copied' : `Copy ${text}`}
       onClick={copy}
-      onPointerEnter={play}
       className="grid size-7 shrink-0 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,scale] duration-150 hover:text-foreground focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90"
     >
-      {copied ? <HugeiconsIcon icon={Tick02Icon} size={14} className="text-foreground" /> : glyph}
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={copied ? 'copied' : 'copy'}
+          variants={SWAP}
+          initial="away"
+          animate="here"
+          exit="away"
+          transition={still ? AT_ONCE : SWAP.transition}
+          className={cn('col-start-1 row-start-1', copied && 'text-foreground')}
+        >
+          <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} />
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }

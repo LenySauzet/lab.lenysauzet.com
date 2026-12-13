@@ -1,4 +1,4 @@
-export const LOUPE_CELLS = 11;
+export const LOUPE_CELLS = 9;
 
 const GAP = 18;
 const MARGIN = 8;

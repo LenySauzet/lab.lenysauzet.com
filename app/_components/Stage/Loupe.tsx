@@ -11,13 +11,13 @@ import { cssOf, hsvaOf } from '@/lib/panel/color';
 import { cardAt, LOUPE_CELLS, pixelAt } from '@/lib/stage/loupe';
 
 const CENTER = Math.floor(LOUPE_CELLS / 2);
-const CELL = 7;
+const CELL = 10;
 const SIDE = LOUPE_CELLS * CELL;
 const ICON = ColorPickerIcon.map(([, { d }]) => String(d)).join(' ');
 const CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON}" stroke="white" stroke-width="3.5"/><path d="${ICON}" stroke="black" stroke-width="1.5"/></svg>`,
 )}") 3 21, crosshair`;
-const GRID = `linear-gradient(to right, rgb(0 0 0 / 0.18) 1px, transparent 1px) 0 0 / ${CELL}px ${CELL}px, linear-gradient(to bottom, rgb(0 0 0 / 0.18) 1px, transparent 1px) 0 0 / ${CELL}px ${CELL}px`;
+const GRID = `linear-gradient(to right, rgb(0 0 0 / 0.1) 1px, transparent 1px) -1px 0 / ${CELL}px ${CELL}px, linear-gradient(to bottom, rgb(0 0 0 / 0.1) 1px, transparent 1px) 0 -1px / ${CELL}px ${CELL}px`;
 
 function backdropOf(node: Element | null): string {
   for (let at = node; at; at = at.parentElement) {
@@ -113,13 +113,13 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
         data-shown={hex ? '' : undefined}
         className="glass-surface pointer-events-none fixed top-0 left-0 flex items-center gap-3 rounded-xl p-2 pr-4 text-xs opacity-0 shadow-[0_12px_32px_-16px_rgb(0_0_0/0.5)] transition-opacity duration-150 data-shown:opacity-100"
       >
-        <div className="relative overflow-hidden rounded-md" style={{ width: SIDE, height: SIDE }}>
+        <div className="relative overflow-hidden rounded-lg" style={{ width: SIDE, height: SIDE }}>
           <canvas ref={lens} width={LOUPE_CELLS} height={LOUPE_CELLS} className="size-full [image-rendering:pixelated]" />
           <span aria-hidden className="absolute inset-0" style={{ background: GRID }} />
           <span
             aria-hidden
-            className="absolute rounded-[2px] shadow-[0_0_0_1.5px_white,0_0_0_2.5px_rgb(0_0_0/0.6)]"
-            style={{ left: CENTER * CELL, top: CENTER * CELL, width: CELL, height: CELL }}
+            className="absolute rounded-[3px] border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.75),inset_0_0_0_1px_rgb(0_0_0/0.75)]"
+            style={{ left: CENTER * CELL - 2, top: CENTER * CELL - 2, width: CELL + 4, height: CELL + 4 }}
           />
         </div>
         <div className="flex flex-col gap-2">
