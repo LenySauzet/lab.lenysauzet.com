@@ -23,6 +23,10 @@ paths:
   shell.
 - **The canvas is as wide as the window**, centred in its column, so the info panel's
   slide moves the scene without resizing it.
+- **The canvas is read through `capture`** (`run`, published on `useStage`): a WebGPU
+  canvas is blank outside the frame that drew it, so the read runs right after one, drawn
+  on demand when the scene is paused. The canvas is transparent, so a read composites it over
+  the ground behind it.
 - **A mount receives `pointer`**, where the pointer last was (`lib/stage/pointer.ts`,
   tracked by `Shell`), so a scene that follows it starts in place.
 - **`'theme'` is resolved in CSS** (`[data-tone]` in `globals.css`), never in React: the

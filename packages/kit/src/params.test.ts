@@ -9,6 +9,7 @@ describe('defineParams', () => {
       count: 50,
       speed: 0.6,
       ink: '#f4a261',
+      veil: '#00000080',
       shape: 'sphere',
       trails: true,
       wind: [0.2, 0],
@@ -23,16 +24,20 @@ describe('defineParams', () => {
 
   it('refuses a key declared twice, across groups', () => {
     expect(() =>
-      defineParams({ a: slider({ min: 0, max: 1, default: 0 }), g: { kind: 'group', params: { a: slider({ min: 0, max: 1, default: 0 }) } } }),
+      defineParams({
+        a: slider({ min: 0, max: 1, default: 0 }),
+        g: { kind: 'group', params: { a: slider({ min: 0, max: 1, default: 0 }) } },
+      }),
     ).toThrow(/declared twice/);
   });
 
   it('refuses a default outside its options and a preset naming an unknown param', () => {
     expect(() => defineParams({ s: select({ options: ['a'], default: 'b' as 'a' }) })).toThrow(/does not list/);
     expect(() => defineParams({ c: color({ default: 'red' }) })).toThrow(/invalid value/);
-    expect(() =>
-      defineParams({ x: slider({ min: 0, max: 1, default: 0 }) }, { presets: { P: { y: 1 } as never } }),
-    ).toThrow(/unknown param "y"/);
+    expect(() => defineParams({ c: color({ default: '#7c5cff80' }) })).toThrow(/invalid value/);
+    expect(() => defineParams({ x: slider({ min: 0, max: 1, default: 0 }) }, { presets: { P: { y: 1 } as never } })).toThrow(
+      /unknown param "y"/,
+    );
   });
 });
 
@@ -48,6 +53,13 @@ describe('normalize', () => {
 
   it('snaps without floating point residue', () => {
     expect(normalize(slider({ min: 0, max: 1, step: 0.1, default: 0 }), 0.3)).toBe(0.3);
+  });
+
+  it('takes an opacity on a colour only when it has one, made opaque when missing', () => {
+    expect(normalize(color({ default: '#000000' }), '#7C5CFF')).toBe('#7c5cff');
+    expect(normalize(color({ default: '#000000' }), '#7c5cff80')).toBeUndefined();
+    expect(normalize(color({ default: '#00000000', alpha: true }), '#7C5CFF80')).toBe('#7c5cff80');
+    expect(normalize(color({ default: '#00000000', alpha: true }), '#7c5cff')).toBe('#7c5cffff');
   });
 
   it('clamps each component of a vector', () => {

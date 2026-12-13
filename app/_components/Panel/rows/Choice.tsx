@@ -7,7 +7,7 @@ import { useRef, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { ROW, VALUE } from './row';
+import { ITEM, MENU, ROW, VALUE } from './row';
 
 interface ChoiceProps {
   label: ReactNode;
@@ -48,18 +48,15 @@ export function Choice({ label, value, options, onChange, placeholder }: ChoiceP
       </Select.Trigger>
       <Select.Portal>
         <Select.Content
+          data-panel-popup
           position="popper"
           sideOffset={4}
           onCloseAutoFocus={(event) => pointer.current && event.preventDefault()}
-          className="glass-surface z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg p-1 text-xs text-muted-foreground shadow-[0_12px_32px_-16px_rgb(0_0_0/0.5)] duration-100 data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none"
+          className={cn(MENU, 'w-(--radix-select-trigger-width)')}
         >
           <Select.Viewport>
             {options.map((option) => (
-              <Select.Item
-                key={option}
-                value={option}
-                className="relative flex h-7 cursor-pointer items-center rounded-md pr-7 pl-2.5 outline-none select-none transition-colors duration-150 data-highlighted:bg-foreground/[0.08] data-highlighted:text-foreground data-[state=checked]:text-foreground"
-              >
+              <Select.Item key={option} value={option} className={ITEM}>
                 <Select.ItemText>{option}</Select.ItemText>
                 <Select.ItemIndicator className="absolute right-2 grid place-items-center">
                   <HugeiconsIcon icon={Tick02Icon} size={12} />

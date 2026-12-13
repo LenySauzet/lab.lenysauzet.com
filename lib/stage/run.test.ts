@@ -39,7 +39,7 @@ describe('run', () => {
   it('advances time by the frame delta, capped so a resumed tab does not jump', async () => {
     const frame = vi.fn();
     const { clock, step } = manualClock();
-    const stop = run(() => ({ frame }), {
+    const { stop } = run(() => ({ frame }), {
       canvas: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,
@@ -57,7 +57,7 @@ describe('run', () => {
     const frame = vi.fn();
     const { clock, step } = manualClock();
     const store = createParamStore(params);
-    const stop = run(() => ({ frame }), { canvas: canvasOf(10, 10), params: store, still: () => true, clock });
+    const { stop } = run(() => ({ frame }), { canvas: canvasOf(10, 10), params: store, still: () => true, clock });
     await settle();
     step(0);
     step(16);
@@ -66,6 +66,25 @@ describe('run', () => {
     step(32);
     expect(frame).toHaveBeenCalledTimes(2);
     expect(frame.mock.calls[1][0]).toEqual({ time: 0, delta: 0 });
+    stop();
+  });
+
+  it('reads the canvas right after the frame a capture draws, still or not', async () => {
+    const calls: string[] = [];
+    const { clock, step } = manualClock();
+    const canvas = canvasOf(10, 10);
+    const { stop, capture } = run(() => ({ frame: () => calls.push('frame') }), {
+      canvas,
+      params: createParamStore(params),
+      still: () => true,
+      clock,
+    });
+    await settle();
+    step(0);
+    capture((read) => calls.push(read === canvas ? 'read' : 'wrong canvas'));
+    step(16);
+    step(32);
+    expect(calls).toEqual(['frame', 'frame', 'read']);
     stop();
   });
 
@@ -83,7 +102,7 @@ describe('run', () => {
       },
     );
     const { clock, step } = manualClock();
-    const stop = run(() => ({ resize: () => calls.push('resize'), frame: () => calls.push('frame') }), {
+    const { stop } = run(() => ({ resize: () => calls.push('resize'), frame: () => calls.push('frame') }), {
       canvas: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => true,
@@ -106,7 +125,7 @@ describe('run', () => {
     const frame = vi.fn();
     const dispose = vi.fn();
     const { clock, step } = manualClock();
-    const stop = run(() => ({ frame, dispose }), {
+    const { stop } = run(() => ({ frame, dispose }), {
       canvas: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,
@@ -123,7 +142,7 @@ describe('run', () => {
   it('disposes once stopped, even when the mount resolves after the stop', async () => {
     const dispose = vi.fn();
     let resolve: (mounted: Mounted) => void = () => {};
-    const stop = run(() => new Promise<Mounted>((done) => (resolve = done)), {
+    const { stop } = run(() => new Promise<Mounted>((done) => (resolve = done)), {
       canvas: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,
@@ -138,7 +157,7 @@ describe('run', () => {
 
   it('never mounts once stopped before the mount began', async () => {
     const mount = vi.fn(() => ({}));
-    const stop = run(mount, {
+    const { stop } = run(mount, {
       canvas: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,

@@ -15,15 +15,13 @@ describe('encode', () => {
 
   it('names a preset and writes only what differs from it', () => {
     expect(encode(fixture, fixture.presets.Spire, 'Spire').toString()).toBe('preset=Spire');
-    expect(encode(fixture, { ...fixture.presets.Spire, count: 10 }, 'Spire').toString()).toBe(
-      'preset=Spire&count=10',
-    );
+    expect(encode(fixture, { ...fixture.presets.Spire, count: 10 }, 'Spire').toString()).toBe('preset=Spire&count=10');
   });
 });
 
 describe('decode', () => {
   it('reads back what encode wrote', () => {
-    const values = { ...fixture.presets.Spire, count: 10, wind: [0.5, -0.3] as const };
+    const values = { ...fixture.presets.Spire, count: 10, veil: '#7c5cff33', wind: [0.5, -0.3] as const };
     expect(decode(fixture, encode(fixture, values, 'Spire'))).toEqual({ values, preset: 'Spire' });
   });
 
