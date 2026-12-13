@@ -129,6 +129,37 @@
   @apply glass-rim border border-border/60 bg-card/85 backdrop-blur-[10px] backdrop-saturate-[115%] [--rim-highlight:0.16] [--rim-ink:var(--foreground)] supports-[color:oklch(from_red_l_c_h)]:border-0;
 }
 
+@utility glass-rest {
+  transition-property: background-color, backdrop-filter, box-shadow;
+  transition-duration: 150ms;
+  &::before,
+  & > * {
+    transition: opacity 150ms;
+  }
+  &[data-resting] {
+    background-color: oklch(from var(--card) l c h / 0.34);
+    backdrop-filter: blur(0px) saturate(100%);
+    box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.16);
+  }
+  &[data-resting],
+  &[data-resting]::before,
+  &[data-resting] > * {
+    transition-delay: 500ms;
+    transition-duration: 300ms;
+  }
+  &[data-resting]::before,
+  &[data-resting] > * {
+    opacity: 0.4;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-resting],
+    &[data-resting]::before,
+    &[data-resting] > * {
+      transition-duration: 0ms;
+    }
+  }
+}
+
 @utility glass-button {
   @apply glass-rim relative border border-border bg-card text-foreground shadow-(--shadow-pill) [--rim-highlight:0.16] [--rim-ink:var(--foreground)] supports-[color:oklch(from_red_l_c_h)]:border-0;
 }
