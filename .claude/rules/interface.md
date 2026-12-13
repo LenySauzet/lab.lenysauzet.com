@@ -39,14 +39,14 @@ paths:
   eases its colours with the scene's tone, in the base layer so a component's own
   transition still wins.
 - **The panel** (`Panel/`) renders the scene's schema from `useStage().store`, one row per
-  control in the style of Source. A slider is its row, scrubbed by the distance dragged (a
-  click never jumps it), stepped by the arrow keys, reset by a double click; its feel is the
-  blog's (a press jumps there and the fill follows on a spring, grip clear of the text, detents,
-  a stretch past either end), and
-  its geometry is `lib/panel/track.ts`. A control's `description` shows on its label and in
+  control in the style of Source. A slider is its row: a press jumps it to the pointer
+  and a drag follows, the arrow keys step it, a double click resets it. Its feel is the blog's
+  (the fill follows on a spring, grip clear of the text, detents, a stretch past either end),
+  and its geometry is `lib/panel/track.ts`. A control's `description` shows on its label and in
   About's Controls table, beside its type and default (`typeOf`, `defaultOf`). Every
-  change goes through the store, so the address bar and presets follow. A select is `Choice`, Radix's in the panel's glass, which hands focus back to its row
-  only after the keyboard so a click leaves no ring. An experiment's presets sit in one such
+  change goes through the store, so the address bar and presets follow. A select is
+  `Choice`, Radix's in the panel's glass, which hands focus back to its row only after the
+  keyboard so a click leaves no ring. An experiment's presets sit in one such
   select headed by Default, reading Custom once a value moves; a visitor's
   looks (`lib/panel/presets.ts`) reorder, rename, overwrite and delete. The glass button,
   field and `inline-code` utilities in `globals.css` copy the blog's outline button and inline
