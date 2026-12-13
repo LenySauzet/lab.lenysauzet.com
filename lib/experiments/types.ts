@@ -8,8 +8,8 @@ export interface Loaded {
 export interface Entry {
   slug: string;
   meta: ExperimentMeta<AnyValues>;
+  params: () => Promise<Params>;
   load: () => Promise<Loaded>;
 }
 
-export const loaded = <S extends Schema>(mount: Mount<S>, params: Params<S>) =>
-  ({ mount, params }) as unknown as Loaded;
+export const loaded = <S extends Schema>(mount: Mount<S>, params: Params<S>) => ({ mount, params }) as unknown as Loaded;

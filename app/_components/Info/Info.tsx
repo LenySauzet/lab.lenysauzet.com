@@ -19,10 +19,10 @@ import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useStage } from '@/hooks/use-stage';
 import { useToday } from '@/hooks/use-today';
 import { catalogue } from '@/lib/experiments/catalogue';
+import { dayOf, linksOf } from '@/lib/experiments/describe';
 import { isNew, neighbours } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
 import { EASE, MORPH } from '@/lib/motion';
-import { site, sourceOf } from '@/lib/site';
 
 import { ControlsTable } from './ControlsTable';
 import { NewBadge } from './NewBadge';
@@ -31,9 +31,6 @@ import { ScrambledText } from './ScrambledText';
 const FOCUS = 'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const LINK = 'underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out';
 const SCRAMBLE_DELAY = 0.35;
-
-const dateOf = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const SWAP: Variants = {
   hidden: {},
@@ -128,11 +125,7 @@ function Body({ entry }: { entry: Entry }) {
   const controls = useStage((state) => (state.drawn === entry.slug ? state.store?.params.controls : undefined));
   const today = useToday();
   const { meta } = entry;
-  const links = [
-    meta.links?.post && { label: 'Read the article', href: `${site.blog}/posts/${meta.links.post}` },
-    meta.links?.project && { label: 'See the project', href: `${site.portfolio}/#${meta.links.project}` },
-    { label: 'View the source', href: sourceOf(entry.slug) },
-  ].filter((link) => !!link);
+  const links = linksOf(entry);
 
   return (
     <>
@@ -140,7 +133,7 @@ function Body({ entry }: { entry: Entry }) {
         <h1 className="font-serif text-5xl leading-tight tracking-tight text-balance text-foreground">{meta.title}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <time dateTime={meta.date} className="font-mono text-sm text-subtle-foreground uppercase">
-            <ScrambledText delay={SCRAMBLE_DELAY}>{`${dateOf(meta.date)} · ${meta.collection}`}</ScrambledText>
+            <ScrambledText delay={SCRAMBLE_DELAY}>{`${dayOf(meta.date)} · ${meta.collection}`}</ScrambledText>
           </time>
           {today && isNew(meta.date, today) && <NewBadge />}
         </div>
@@ -162,7 +155,7 @@ function Body({ entry }: { entry: Entry }) {
           <TableBody>
             {meta.updated && (
               <Detail icon={RefreshIcon} label="Updated">
-                {dateOf(meta.updated)}
+                {dayOf(meta.updated)}
               </Detail>
             )}
             <Detail icon={CpuIcon} label="Running on">

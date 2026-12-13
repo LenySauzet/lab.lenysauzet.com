@@ -1,5 +1,6 @@
 export const site = {
   name: 'The Lab of Lény Sauzet',
+  author: 'Lény Sauzet',
   description: 'Experiments in graphics, simulation and interfaces, each one live at its own address.',
   url: 'https://lab.lenysauzet.com',
   blog: 'https://blog.lenysauzet.com',

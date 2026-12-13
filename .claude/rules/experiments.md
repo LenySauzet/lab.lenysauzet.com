@@ -43,8 +43,10 @@ experiment: ESLint enforces it.
 2. `bun add '@lab/<slug>@workspace:*'` at the root, or Bun does not link it.
 3. `scripts/registry.ts` checks the slug, the name, the link and the three exports, then
    writes `lib/experiments/registry.generated.ts` (gitignored): metadata eagerly, the
-   experiment and its params as one lazy pair of chunks.
+   experiment and its params as one lazy pair of chunks, and the params alone for the
+   server, which writes them into the experiment's Markdown at `/<slug>/index.md`.
 
-`draft: true` keeps it out of production; previews and local runs show it. Its media sit on
+`draft: true` keeps it out of production; previews and local runs show it, never indexed:
+out of the sitemap, `llms.txt` and the lab's structured data. Its media sit on
 the CDN at `lab/<slug>/poster.jpg` and `preview.mp4` (`lib/cdn.ts`): the Index's thumbnail
 and the fallback when a browser cannot run it.

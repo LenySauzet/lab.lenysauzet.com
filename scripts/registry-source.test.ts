@@ -19,6 +19,10 @@ describe('registrySource', () => {
     expect(source).toContain("import meta_fluid_sim from '@lab/fluid-sim/meta';");
   });
 
+  it('reads the params alone, so the server can describe the controls without loading the scene', () => {
+    expect(registrySource(['orb'])).toContain("params: async () => (await import('@lab/orb/params')).params,");
+  });
+
   it('fetches the experiment and its params together', () => {
     expect(registrySource(['orb'])).toContain("Promise.all([import('@lab/orb/experiment'), import('@lab/orb/params')])");
   });
