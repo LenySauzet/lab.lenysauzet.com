@@ -1,8 +1,6 @@
 import { defineParams, color, select, slider } from '@lab/kit';
 import { describe, expect, it } from 'vitest';
 
-import type { Entry } from '@/lib/experiments/types';
-
 import { described } from './fixture';
 import { experimentMarkdown, llmsText } from './markdown';
 
@@ -37,7 +35,7 @@ describe('experimentMarkdown', () => {
 });
 
 describe('llmsText', () => {
-  const entry = (slug: string, collection: 'shaders' | 'simulation') => described(slug, { title: slug, collection }) as Entry;
+  const entry = (slug: string, collection: 'shaders' | 'simulation') => described(slug, { title: slug, collection });
 
   it('lists each experiment under its collection, linking its Markdown', () => {
     const text = llmsText([entry('orb', 'shaders'), entry('fluid', 'simulation')]);

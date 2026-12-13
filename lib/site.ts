@@ -10,4 +10,6 @@ export const site = {
 
 export const previewOf = (slug: string, search = '') => `/${slug}/preview${search}`;
 
+export const urlOf = (slug: string) => `${site.url}/${slug}`;
+
 export const sourceOf = (slug: string) => `${site.repository}/tree/main/experiments/${slug}`;

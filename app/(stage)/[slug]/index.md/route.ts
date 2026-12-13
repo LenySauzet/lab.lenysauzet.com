@@ -6,7 +6,7 @@ export const dynamicParams = false;
 
 export const generateStaticParams = () => catalogue.map(({ slug }) => ({ slug }));
 
-export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(_request: Request, { params }: RouteContext<'/[slug]/index.md'>) {
   const entry = findEntry((await params).slug);
   if (!entry) return new Response('Not found.', { status: 404 });
   const { controls } = await entry.params();

@@ -1,13 +1,13 @@
 import type { MetadataRoute } from 'next';
 
-import { catalogue } from '@/lib/experiments/catalogue';
-import { site } from '@/lib/site';
+import { indexed } from '@/lib/experiments/catalogue';
+import { changedOn } from '@/lib/experiments/presentation';
+import { site, urlOf } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const entries = catalogue.filter((entry) => !entry.meta.draft);
-  const changed = entries.map(({ meta }) => meta.updated ?? meta.date).sort();
+  const latest = indexed.map(changedOn).sort().at(-1);
   return [
-    { url: site.url, ...(changed.length && { lastModified: changed.at(-1) }) },
-    ...entries.map(({ slug, meta }) => ({ url: `${site.url}/${slug}`, lastModified: meta.updated ?? meta.date })),
+    { url: site.url, ...(latest && { lastModified: latest }) },
+    ...indexed.map((entry) => ({ url: urlOf(entry.slug), lastModified: changedOn(entry) })),
   ];
 }

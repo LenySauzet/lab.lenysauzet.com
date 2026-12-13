@@ -1,18 +1,16 @@
 import type { Control, Needs } from '@lab/kit';
 
 import { byCollection } from '@/lib/experiments/order';
-import { linksOf } from '@/lib/experiments/describe';
-import type { Entry } from '@/lib/experiments/types';
+import { linksOf } from '@/lib/experiments/presentation';
+import type { Described } from '@/lib/experiments/types';
 import { defaultOf, labelOf, typeOf } from '@/lib/panel/controls';
-import { site } from '@/lib/site';
+import { site, urlOf } from '@/lib/site';
 
-type Described = Pick<Entry, 'slug' | 'meta'>;
-
-const GPU_NAMES: Record<Needs['gpu'], string> = { none: 'no GPU', webgl2: 'WebGL 2', webgpu: 'WebGPU' };
+const GPU_NAMES: Record<Needs['gpu'], string> = { none: 'any browser', webgl2: 'WebGL 2', webgpu: 'WebGPU' };
 
 const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
-export const markdownOf = (slug: string) => `${site.url}/${slug}/index.md`;
+export const markdownOf = (slug: string) => `${urlOf(slug)}/index.md`;
 
 const controlLine = (key: string, control: Control) => {
   const fallback = defaultOf(control);
@@ -29,7 +27,7 @@ export function experimentMarkdown({ slug, meta }: Described, controls: Readonly
     '',
     meta.description,
     '',
-    `- Live: ${site.url}/${slug}`,
+    `- Live: ${urlOf(slug)}`,
     `- Author: [${site.author}](${site.portfolio})`,
     `- Collection: ${meta.collection}`,
     `- Published: ${meta.date}`,
@@ -52,7 +50,7 @@ export function experimentMarkdown({ slug, meta }: Described, controls: Readonly
   ].join('\n');
 }
 
-export const llmsText = (entries: readonly Entry[]) =>
+export const llmsText = (entries: readonly Described[]) =>
   [
     `# ${site.name}`,
     '',

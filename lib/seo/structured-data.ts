@@ -1,16 +1,13 @@
 import { mediaOf } from '@/lib/cdn';
-import type { Entry } from '@/lib/experiments/types';
-import { site, sourceOf } from '@/lib/site';
-
-type Described = Pick<Entry, 'slug' | 'meta'>;
+import { changedOn } from '@/lib/experiments/presentation';
+import type { Described } from '@/lib/experiments/types';
+import { site, sourceOf, urlOf } from '@/lib/site';
 
 export const PERSON_ID = `${site.portfolio}/#person`;
 
 const LAB_ID = `${site.url}/#lab`;
 
 const person = { '@type': 'Person', '@id': PERSON_ID, name: site.author, url: site.portfolio };
-
-const urlOf = (slug: string) => `${site.url}/${slug}`;
 
 const idOf = (slug: string) => `${urlOf(slug)}#experiment`;
 
@@ -36,7 +33,7 @@ export const experimentData = ({ slug, meta }: Described) => ({
   abstract: meta.summary,
   description: meta.description,
   datePublished: meta.date,
-  dateModified: meta.updated ?? meta.date,
+  dateModified: changedOn({ slug, meta }),
   genre: meta.collection,
   keywords: meta.stack.join(', '),
   image: mediaOf(slug).poster,
@@ -44,7 +41,12 @@ export const experimentData = ({ slug, meta }: Described) => ({
   isAccessibleForFree: true,
   author: person,
   isPartOf: { '@id': LAB_ID },
-  subjectOf: { '@type': 'SoftwareSourceCode', codeRepository: sourceOf(slug), programmingLanguage: 'TypeScript' },
+  isBasedOn: {
+    '@type': 'SoftwareSourceCode',
+    codeRepository: site.repository,
+    url: sourceOf(slug),
+    programmingLanguage: 'TypeScript',
+  },
 });
 
 export const serialize = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');

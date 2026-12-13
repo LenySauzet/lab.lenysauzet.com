@@ -1,6 +1,6 @@
 import { COLLECTIONS, type Collection } from '@lab/kit';
 
-import type { Entry } from './types';
+import type { Described, Entry } from './types';
 
 const DAY = 86_400_000;
 
@@ -8,10 +8,10 @@ const NEW_FOR_DAYS = 30;
 
 export const published = (entries: readonly Entry[], drafts: boolean) => entries.filter((entry) => drafts || !entry.meta.draft);
 
-export const byRecent = (entries: readonly Entry[]) =>
+export const byRecent = <E extends Described>(entries: readonly E[]) =>
   [...entries].sort((a, b) => b.meta.date.localeCompare(a.meta.date) || a.meta.title.localeCompare(b.meta.title));
 
-export const byCollection = (entries: readonly Entry[]) =>
+export const byCollection = <E extends Described>(entries: readonly E[]) =>
   COLLECTIONS.map((collection) => ({
     collection,
     entries: byRecent(entries.filter((entry) => entry.meta.collection === collection)),

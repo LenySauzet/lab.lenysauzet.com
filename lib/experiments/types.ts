@@ -12,4 +12,7 @@ export interface Entry {
   load: () => Promise<Loaded>;
 }
 
-export const loaded = <S extends Schema>(mount: Mount<S>, params: Params<S>) => ({ mount, params }) as unknown as Loaded;
+export type Described = Pick<Entry, 'slug' | 'meta'>;
+
+export const loaded = <S extends Schema>(mount: Mount<S>, params: Params<S>) =>
+  ({ mount, params }) as unknown as Loaded;

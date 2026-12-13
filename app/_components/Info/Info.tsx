@@ -19,7 +19,7 @@ import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useStage } from '@/hooks/use-stage';
 import { useToday } from '@/hooks/use-today';
 import { catalogue } from '@/lib/experiments/catalogue';
-import { dayOf, linksOf } from '@/lib/experiments/describe';
+import { dayOf, linksOf } from '@/lib/experiments/presentation';
 import { isNew, neighbours } from '@/lib/experiments/order';
 import type { Entry } from '@/lib/experiments/types';
 import { EASE, MORPH } from '@/lib/motion';
