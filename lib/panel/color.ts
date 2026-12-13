@@ -32,9 +32,9 @@ export const CHANNELS: Record<ChannelFormat, readonly Channel[]> = {
     { label: 'Lightness', max: 100, step: 1 },
   ],
   oklch: [
-    { label: 'Lightness', max: 100, step: 0.1 },
-    { label: 'Chroma', max: 0.4, step: 0.001 },
-    { label: 'Hue', max: 360, step: 0.1 },
+    { label: 'Lightness', max: 100, step: 1 },
+    { label: 'Chroma', max: 0.4, step: 0.01 },
+    { label: 'Hue', max: 360, step: 1 },
   ],
 };
 
@@ -146,9 +146,9 @@ function hsvOfHsl([h, saturation, lightness]: readonly number[]) {
   return { h, s: v ? 2 * (1 - l / v) : 0, v };
 }
 
-export function channelsOf(hsva: Hsva, format: ChannelFormat) {
+export function channelsOf(hsva: Hsva, format: ChannelFormat, finer = 1) {
   const raw = format === 'hsl' ? hslOf(hsva) : format === 'rgb' ? rgbOf(hsva).map((c) => c * 255) : oklchOf(rgbOf(hsva));
-  return raw.map((value, index) => round(value, CHANNELS[format][index].step));
+  return raw.map((value, index) => round(value, CHANNELS[format][index].step / finer));
 }
 
 export function fromChannels(format: ChannelFormat, values: readonly number[], was: Hsva): Hsva {
@@ -160,7 +160,7 @@ export function fromChannels(format: ChannelFormat, values: readonly number[], w
 
 export function cssOf(hsva: Hsva, format: Format, alpha = false) {
   if (format === 'hex') return hexOf(hsva, alpha && hsva.a < 1).toUpperCase();
-  const [x, y, z] = channelsOf(hsva, format);
+  const [x, y, z] = channelsOf(hsva, format, format === 'oklch' ? 10 : 1);
   const body = format === 'rgb' ? `${x} ${y} ${z}` : format === 'hsl' ? `${x} ${y}% ${z}%` : `${x}% ${y} ${z}`;
   return `${format}(${body}${alpha && hsva.a < 1 ? ` / ${Math.round(hsva.a * 100)}%` : ''})`;
 }

@@ -58,7 +58,7 @@ export function ColorPicker({ label, value, alpha = false, onChange }: ColorPick
           onCloseAutoFocus={(event) => pointer.current && event.preventDefault()}
           onInteractOutside={(event) => picking.current && event.preventDefault()}
           onEscapeKeyDown={(event) => picking.current && event.preventDefault()}
-          className="glass-surface z-50 flex w-64 origin-(--radix-popover-content-transform-origin) flex-col gap-3 rounded-lg p-3 text-xs text-muted-foreground shadow-[0_12px_32px_-16px_rgb(0_0_0/0.5)] outline-none duration-100 data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none"
+          className="glass-surface z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-3 rounded-lg p-3 text-xs text-muted-foreground shadow-[0_12px_32px_-16px_rgb(0_0_0/0.5)] outline-none duration-100 data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 motion-reduce:animate-none"
         >
           <Picker value={value} alpha={alpha} onChange={onChange} onPicking={(on) => (picking.current = on)} />
         </Popover.Content>

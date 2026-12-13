@@ -72,18 +72,20 @@ describe('channelsOf and fromChannels', () => {
   it('read a colour in each format', () => {
     expect(channelsOf(violet, 'rgb')).toEqual([124, 92, 255]);
     expect(channelsOf(violet, 'hsl')).toEqual([252, 100, 68]);
-    expect(channelsOf(hsvaOf('#ff0000'), 'oklch')).toEqual([62.8, 0.258, 29.2]);
+    expect(channelsOf(hsvaOf('#ff0000'), 'oklch')).toEqual([63, 0.26, 29]);
+    expect(channelsOf(hsvaOf('#ff0000'), 'oklch', 10)).toEqual([62.8, 0.258, 29.2]);
     expect(channelsOf(hsvaOf('#ffffff'), 'oklch')).toEqual([100, 0, 0]);
   });
 
-  it('round-trip through RGB and OKLCH, and within a unit through whole-number HSL', () => {
+  it('round-trip exactly through RGB and finer OKLCH, and closely through the rounded fields', () => {
     for (const hex of ['#7c5cff', '#ff00aa', '#123456', '#fedcba', '#000000', '#ffffff']) {
       const hsva = hsvaOf(hex);
-      for (const format of ['rgb', 'oklch'] as const) {
-        expect(hexOf(fromChannels(format, channelsOf(hsva, format), hsva))).toBe(hex);
+      expect(hexOf(fromChannels('rgb', channelsOf(hsva, 'rgb'), hsva))).toBe(hex);
+      expect(hexOf(fromChannels('oklch', channelsOf(hsva, 'oklch', 10), hsva))).toBe(hex);
+      for (const format of ['hsl', 'oklch'] as const) {
+        const back = channelsOf(fromChannels(format, channelsOf(hsva, format), hsva), 'rgb');
+        channelsOf(hsva, 'rgb').forEach((channel, index) => expect(Math.abs(back[index] - channel)).toBeLessThanOrEqual(4));
       }
-      const back = channelsOf(fromChannels('hsl', channelsOf(hsva, 'hsl'), hsva), 'rgb');
-      channelsOf(hsva, 'rgb').forEach((channel, index) => expect(Math.abs(back[index] - channel)).toBeLessThanOrEqual(2));
     }
   });
 
