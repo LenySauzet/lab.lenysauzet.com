@@ -9,7 +9,7 @@ import { useState, type ComponentType, type ReactNode, type RefObject } from 're
 import { Hint, useHint } from '@/components/Hint';
 import { ArrowDownDoubleIcon } from '@/components/icons/arrow-down-double';
 import { ArrowUpDoubleIcon } from '@/components/icons/arrow-up-double';
-import { Cancel02Icon } from '@/components/icons/cancel-02';
+import { MinusSignSquareIcon } from '@/components/icons/minus-sign-square';
 import { PauseIcon } from '@/components/icons/pause';
 import { PlayIcon } from '@/components/icons/play';
 import { RefreshIcon } from '@/components/icons/refresh';
@@ -113,7 +113,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
             hint={hint}
             onClick={foldAll}
           />
-          <HeaderButton label="Close" icon={Cancel02Icon} hint={hint} onClick={onClose} />
+          <HeaderButton label="Hide" icon={MinusSignSquareIcon} hint={hint} onClick={onClose} />
           <Hint shown={hint.shown} />
         </div>
       </header>
