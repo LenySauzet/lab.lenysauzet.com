@@ -2,15 +2,13 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 
-import { justOpened } from '@/hooks/use-panel-open';
-
 const IN_USE = 'input, [role=option], :focus-visible';
 const DELAY = 500;
 const RETURN = 150;
 
 export function usePanelRest(panel: RefObject<HTMLElement | null>) {
-  const [resting, setResting] = useState(() => !justOpened());
-  const state = useRef({ near: false, held: false, resting, woke: 0, timer: 0 });
+  const [resting, setResting] = useState(true);
+  const state = useRef({ near: false, held: false, resting: true, woke: 0, timer: 0 });
 
   const rest = (value: boolean) => {
     const now = state.current;
