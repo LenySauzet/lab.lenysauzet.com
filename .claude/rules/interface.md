@@ -45,8 +45,10 @@ paths:
   its geometry is `lib/panel/track.ts`. A control's `description` shows on its label and in
   About's Controls table, beside its type and default (`typeOf`, `defaultOf`). Every
   change goes through the store, so the address bar and presets follow. An experiment's
-  presets only apply; a visitor's looks (`lib/panel/presets.ts`) reorder, rename, overwrite
-  and delete. The toolbar's Controls button and the panel's close share `usePanelOpen`. The panel
+  presets sit in one select headed by Default, reading Custom once a value moves; a visitor's
+  looks (`lib/panel/presets.ts`) reorder, rename, overwrite and delete. The glass button,
+  field and `inline-code` utilities in `globals.css` copy the blog's outline button and inline
+  code. The toolbar's Controls button and the panel's close share `usePanelOpen`. The panel
   drags by its header (`use-panel-drag.ts`): it follows the pointer exactly, resists past its
   bounds (`lib/panel/drag.ts`) and springs back inside on release. Its top bound is its resting
   row, so it never settles over the toolbar and the heading. Dragged down, it shrinks to keep its inset

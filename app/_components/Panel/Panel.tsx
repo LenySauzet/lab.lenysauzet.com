@@ -4,7 +4,7 @@ import { DragDropVerticalIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { ParamStore, Schema } from '@lab/kit';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState, type ComponentType, type ReactNode, type RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 
 import { Hint, useHint } from '@/components/Hint';
 import { ArrowDownDoubleIcon } from '@/components/icons/arrow-down-double';
@@ -13,10 +13,8 @@ import { Cancel01Icon } from '@/components/icons/cancel-01';
 import { PauseIcon } from '@/components/icons/pause';
 import { PlayIcon } from '@/components/icons/play';
 import { RefreshIcon } from '@/components/icons/refresh';
-import { useGlyph } from '@/hooks/use-glyph';
-import type { AnimatedIconProps } from '@/hooks/use-icon-animation';
-import { usePanelOpen } from '@/hooks/use-panel-open';
 import { useEdgeFade } from '@/hooks/use-edge-fade';
+import { usePanelOpen } from '@/hooks/use-panel-open';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useStage } from '@/hooks/use-stage';
 import { labelOf } from '@/lib/panel/controls';
@@ -24,6 +22,7 @@ import { AT_ONCE, EASE } from '@/lib/motion';
 
 import { Presets } from './Presets';
 import { ControlRow } from './rows/ControlRow';
+import { IconButton } from './IconButton';
 import { Section } from './Section';
 import { usePanelDrag } from './use-panel-drag';
 
@@ -100,20 +99,20 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
           <h2 className="text-xs font-medium text-foreground">Controls</h2>
         </div>
         <div className="relative flex items-center">
-          <HeaderButton
+          <IconButton
             label={paused ? 'Play' : 'Pause'}
             icon={paused ? PlayIcon : PauseIcon}
             hint={hint}
             onClick={() => useStage.setState({ paused: !paused })}
           />
-          <HeaderButton label="Reset" icon={RefreshIcon} hint={hint} onClick={() => store.reset()} />
-          <HeaderButton
+          <IconButton label="Reset" icon={RefreshIcon} hint={hint} onClick={() => store.reset()} />
+          <IconButton
             label={folded ? 'Unfold all' : 'Fold all'}
             icon={folded ? ArrowDownDoubleIcon : ArrowUpDoubleIcon}
             hint={hint}
             onClick={foldAll}
           />
-          <HeaderButton label="Close" icon={Cancel01Icon} hint={hint} onClick={onClose} />
+          <IconButton label="Close" icon={Cancel01Icon} hint={hint} onClick={onClose} />
           <Hint shown={hint.shown} />
         </div>
       </header>
@@ -153,27 +152,5 @@ function SchemaRows({ store, schema, open, onToggle }: SchemaRowsProps) {
       {loose.length > 0 && <div className="flex flex-col gap-1 px-2 py-1.5">{loose}</div>}
       {sections}
     </>
-  );
-}
-
-interface HeaderButtonProps {
-  label: string;
-  icon: ComponentType<AnimatedIconProps>;
-  hint: ReturnType<typeof useHint>;
-  onClick: () => void;
-}
-
-function HeaderButton({ label, icon, hint, onClick }: HeaderButtonProps) {
-  const { glyph, play } = useGlyph(icon, 15);
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      {...hint.on(label, label, play)}
-      onClick={onClick}
-      className="grid size-8 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,scale] duration-150 hover:text-foreground focus-visible:text-foreground active:scale-90"
-    >
-      {glyph}
-    </button>
   );
 }

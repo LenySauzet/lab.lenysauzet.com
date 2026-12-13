@@ -1,20 +1,25 @@
 'use client';
 
-import { Delete02Icon, Download04Icon, DragDropVerticalIcon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { ArrowUpDownIcon, DragDropVerticalIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { matchPreset, sameValue, type AnyValues, type ParamStore } from '@lab/kit';
 import { Reorder, useDragControls } from 'motion/react';
 import { useState, useSyncExternalStore, type SubmitEvent } from 'react';
 
 import { Hint, useHint } from '@/components/Hint';
+import { Delete02Icon } from '@/components/icons/delete-02';
+import { Download01Icon } from '@/components/icons/download-01';
+import { FileEditIcon } from '@/components/icons/file-edit';
 import { nextName, parseSaved, savedKey, type Look } from '@/lib/panel/presets';
 import { cn } from '@/lib/utils';
 
-import { ROW } from './rows/row';
+import { IconButton } from './IconButton';
+import { ROW, VALUE } from './rows/row';
 
 const FIELD =
-  'h-8 min-w-0 rounded-md border border-foreground/10 bg-transparent px-3 text-xs text-foreground outline-none transition-colors duration-200 placeholder:text-subtle-foreground hover:border-foreground/15 focus:border-foreground/25';
-const LIFT = { scale: 1.02, boxShadow: '0 12px 24px -12px rgb(0 0 0 / 0.5)' };
+  'glass-field h-8 min-w-0 rounded-md px-3 text-xs text-foreground outline-none transition-[background-color] duration-200 placeholder:text-subtle-foreground hover:bg-foreground/[0.08] focus:bg-foreground/[0.09]';
+const DEFAULT = 'Default';
+const CUSTOM = 'Custom';
 
 const same = (a: AnyValues, b: AnyValues) => Object.keys(a).every((key) => sameValue(a[key], b[key]));
 
@@ -32,14 +37,13 @@ export function Presets({ store, slug }: PresetsProps) {
   const [looks, setLooks] = useState<Look[]>(() => parseSaved(store.params, localStorage.getItem(savedKey(slug))));
   const [name, setName] = useState('');
   const placeholder = nextName([...Object.keys(store.params.presets), ...looks.map((look) => look.name)]);
-  const built = matchPreset(store.params, values);
+  const built = same(store.params.defaults as AnyValues, values) ? DEFAULT : matchPreset(store.params, values);
 
   const keep = (next: Look[]) => {
     setLooks(next);
     localStorage.setItem(savedKey(slug), JSON.stringify(next));
   };
-  const change = (id: string, patch: Partial<Look>) =>
-    keep(looks.map((look) => (look.id === id ? { ...look, ...patch } : look)));
+  const change = (id: string, patch: Partial<Look>) => keep(looks.map((look) => (look.id === id ? { ...look, ...patch } : look)));
   const save = (event: SubmitEvent) => {
     event.preventDefault();
     keep([...looks, { id: crypto.randomUUID(), name: name.trim() || placeholder, values }]);
@@ -48,6 +52,23 @@ export function Presets({ store, slug }: PresetsProps) {
 
   return (
     <div className="flex flex-col gap-1">
+      <label className={cn(ROW, 'cursor-pointer has-focus-visible:ring-1 has-focus-visible:ring-foreground/30')}>
+        <span>Preset</span>
+        <span className="flex items-center gap-1">
+          <span className={VALUE}>{built ?? CUSTOM}</span>
+          <HugeiconsIcon icon={ArrowUpDownIcon} size={12} className="text-subtle-foreground" />
+        </span>
+        <select
+          value={built ?? CUSTOM}
+          onChange={(event) => (event.target.value === DEFAULT ? store.reset() : store.applyPreset(event.target.value))}
+          className="absolute inset-0 cursor-pointer opacity-0 outline-none"
+        >
+          {!built && <option disabled>{CUSTOM}</option>}
+          {[DEFAULT, ...Object.keys(store.params.presets)].map((preset) => (
+            <option key={preset}>{preset}</option>
+          ))}
+        </select>
+      </label>
       <form onSubmit={save} className="flex gap-1">
         <input
           value={name}
@@ -58,22 +79,17 @@ export function Presets({ store, slug }: PresetsProps) {
         />
         <button
           type="submit"
-          className="h-8 shrink-0 rounded-md border border-foreground/10 bg-foreground/[0.04] px-3 text-xs text-foreground outline-none transition-[background-color,border-color,scale] duration-200 hover:border-foreground/15 hover:bg-foreground/[0.08] focus-visible:border-foreground/30 active:scale-[0.97]"
+          className="glass-button h-8 shrink-0 rounded-md px-3 text-xs outline-none transition-[scale] duration-200 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.95]"
         >
           Save
         </button>
       </form>
-      {Object.keys(store.params.presets).map((preset) => (
-        <div key={preset} className={ROW}>
-          <Apply name={preset} active={built === preset} onApply={() => store.applyPreset(preset)} />
-        </div>
-      ))}
       <Reorder.Group axis="y" values={looks} onReorder={keep} className="flex flex-col gap-1">
         {looks.map((look) => (
           <Saved
             key={look.id}
             look={look}
-            active={!built && same(look.values, values)}
+            active={built !== DEFAULT && same(look.values, values)}
             onApply={() => store.set(look.values as never)}
             onRename={(next) => change(look.id, { name: next })}
             onOverwrite={() => change(look.id, { values })}
@@ -82,25 +98,6 @@ export function Presets({ store, slug }: PresetsProps) {
         ))}
       </Reorder.Group>
     </div>
-  );
-}
-
-function Apply({ name, active, onApply }: { name: string; active: boolean; onApply: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onApply}
-      className={cn(
-        'flex h-full min-w-0 flex-1 items-center gap-2 text-left outline-none',
-        active && 'text-foreground',
-      )}
-    >
-      <span
-        aria-hidden
-        className={cn('size-1.5 shrink-0 rounded-full transition-colors', active ? 'bg-primary' : 'bg-foreground/15')}
-      />
-      <span className="truncate">{name}</span>
-    </button>
   );
 }
 
@@ -117,6 +114,7 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
   const drag = useDragControls();
   const hint = useHint();
   const [editing, setEditing] = useState(false);
+  const [lifted, setLifted] = useState(false);
 
   const commit = (text: string) => {
     setEditing(false);
@@ -128,8 +126,14 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
       value={look}
       dragListener={false}
       dragControls={drag}
-      whileDrag={LIFT}
-      className={cn(ROW, 'gap-1 overflow-visible pl-1')}
+      onDragStart={() => setLifted(true)}
+      onDragEnd={() => setLifted(false)}
+      className={cn(
+        ROW,
+        'gap-1 overflow-visible pl-1',
+        active && 'bg-foreground/[0.1] text-foreground hover:bg-foreground/[0.1]',
+        lifted && 'z-10 border border-foreground/10 bg-card shadow-[0_12px_24px_-12px_rgb(0_0_0/0.5)] hover:bg-card',
+      )}
     >
       <span
         aria-hidden
@@ -152,35 +156,23 @@ function Saved({ look, active, onApply, onRename, onOverwrite, onDelete }: Saved
           className={cn(FIELD, 'h-6 flex-1 px-2')}
         />
       ) : (
-        <Apply name={look.name} active={active} onApply={onApply} />
+        <button type="button" onClick={onApply} className="flex h-full min-w-0 flex-1 items-center text-left outline-none">
+          <span className="truncate">{look.name}</span>
+        </button>
       )}
       <div className="relative flex shrink-0 items-center">
-        <Action icon={PencilEdit02Icon} label="Rename" hint={hint} onClick={() => setEditing(true)} />
-        <Action icon={Download04Icon} label="Overwrite with current settings" hint={hint} onClick={onOverwrite} />
-        <Action icon={Delete02Icon} label="Delete" hint={hint} onClick={onDelete} />
-        <Hint shown={hint.shown} side="above" />
+        <IconButton
+          label="Rename"
+          icon={FileEditIcon}
+          glyph={13}
+          hint={hint}
+          onClick={() => setEditing(true)}
+          className="size-6"
+        />
+        <IconButton label="Overwrite" icon={Download01Icon} glyph={13} hint={hint} onClick={onOverwrite} className="size-6" />
+        <IconButton label="Delete" icon={Delete02Icon} glyph={13} hint={hint} onClick={onDelete} className="size-6" />
+        <Hint shown={hint.shown} />
       </div>
     </Reorder.Item>
-  );
-}
-
-interface ActionProps {
-  icon: IconSvgElement;
-  label: string;
-  hint: ReturnType<typeof useHint>;
-  onClick: () => void;
-}
-
-function Action({ icon, label, hint, onClick }: ActionProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      {...hint.on(label, label)}
-      onClick={onClick}
-      className="grid size-6 place-items-center rounded text-subtle-foreground outline-none transition-[color,scale] duration-150 hover:text-foreground focus-visible:text-foreground active:scale-90"
-    >
-      <HugeiconsIcon icon={icon} size={13} />
-    </button>
   );
 }

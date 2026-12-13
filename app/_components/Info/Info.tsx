@@ -20,11 +20,11 @@ import { useStage } from '@/hooks/use-stage';
 import { useToday } from '@/hooks/use-today';
 import { catalogue } from '@/lib/experiments/catalogue';
 import { isNew, neighbours } from '@/lib/experiments/order';
-import { defaultOf, labelOf, typeOf } from '@/lib/panel/controls';
 import type { Entry } from '@/lib/experiments/types';
 import { EASE, MORPH } from '@/lib/motion';
 import { site, sourceOf } from '@/lib/site';
 
+import { ControlsTable } from './ControlsTable';
 import { NewBadge } from './NewBadge';
 import { ScrambledText } from './ScrambledText';
 
@@ -177,34 +177,7 @@ function Body({ entry }: { entry: Entry }) {
 
       {controls?.size ? (
         <Section label="Controls" aside={`${controls.size} ${controls.size === 1 ? 'control' : 'controls'}`}>
-          <Table>
-            <TableBody>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="font-normal text-subtle-foreground">Control</TableHead>
-                <TableHead className="font-normal text-subtle-foreground">Default</TableHead>
-                <TableHead className="font-normal text-subtle-foreground">Description</TableHead>
-              </TableRow>
-              {[...controls].map(([key, control]) => {
-                const fallback = defaultOf(control);
-                return (
-                  <TableRow key={key}>
-                    <TableCell className="align-middle">
-                      <span className="block font-mono text-sm text-primary">{labelOf(key, control)}</span>
-                      <span className="block font-mono text-xs whitespace-nowrap text-subtle-foreground">{typeOf(control)}</span>
-                    </TableCell>
-                    <TableCell className="align-middle">
-                      {fallback && (
-                        <code className="rounded-md border bg-foreground/5 px-1.5 py-0.5 font-mono text-xs whitespace-nowrap text-foreground">
-                          {fallback}
-                        </code>
-                      )}
-                    </TableCell>
-                    <TableCell className="align-middle">{control.description}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          <ControlsTable controls={controls} />
         </Section>
       ) : null}
 
