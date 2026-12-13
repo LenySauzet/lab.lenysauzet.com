@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { mediaOf } from '@/lib/cdn';
 import { INFO_SCRIPT } from '@/lib/info';
 import { site } from '@/lib/site';
 
@@ -14,7 +15,11 @@ export const metadata: Metadata = {
   description: site.description,
   metadataBase: new URL(site.url),
   authors: [{ name: site.author, url: site.portfolio }],
-  openGraph: { siteName: site.name, type: 'website' },
+  openGraph: {
+    siteName: site.name,
+    type: 'website',
+    images: [{ url: mediaOf('home').poster, width: 1200, height: 630, alt: site.name }],
+  },
   twitter: { card: 'summary_large_image' },
 };
 

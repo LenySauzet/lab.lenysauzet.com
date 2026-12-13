@@ -33,7 +33,7 @@ interface Card {
   title: string;
   byline: string;
   tone: Tone;
-  backdrop?: string;
+  backdrop: string;
 }
 
 function Guides({ color }: { color: string }) {
@@ -68,9 +68,7 @@ export async function shareCard({ title, byline, tone, backdrop }: Card) {
 
   return new ImageResponse(
     <div style={{ display: 'flex', width: '100%', height: '100%', position: 'relative', background: ink.ground }}>
-      {backdrop && (
-        <img src={backdrop} alt="" width={WIDTH} height={HEIGHT} style={{ position: 'absolute', objectFit: 'cover' }} />
-      )}
+      <img src={backdrop} alt="" width={WIDTH} height={HEIGHT} style={{ position: 'absolute', objectFit: 'cover' }} />
       <Guides color={ink.line} />
       <svg
         width={MARK_SIZE}
