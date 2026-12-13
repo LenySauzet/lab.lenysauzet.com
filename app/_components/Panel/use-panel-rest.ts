@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
+
+import { justOpened } from '@/hooks/use-panel-open';
 
 const IN_USE = 'input, [role=option], :focus-visible';
 const DELAY = 500;
 const RETURN = 150;
 
 export function usePanelRest(panel: RefObject<HTMLElement | null>) {
-  const [resting, setResting] = useState(false);
-  const state = useRef({ near: true, held: false, resting: false, woke: 0, timer: 0 });
-
-  useEffect(() => () => window.clearTimeout(state.current.timer), []);
+  const [resting, setResting] = useState(() => !justOpened());
+  const state = useRef({ near: false, held: false, resting, woke: 0, timer: 0 });
 
   const rest = (value: boolean) => {
     const now = state.current;
@@ -27,6 +27,20 @@ export function usePanelRest(panel: RefObject<HTMLElement | null>) {
     if (performance.now() - now.woke < RETURN) return rest(true);
     now.timer = window.setTimeout(() => rest(true), DELAY);
   };
+
+  const settle = useEffectEvent(() => {
+    state.current.near = !!panel.current?.matches(':hover');
+    update();
+  });
+
+  useEffect(() => {
+    const now = state.current;
+    const frame = requestAnimationFrame(settle);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(now.timer);
+    };
+  }, []);
 
   const recheck = () =>
     requestAnimationFrame(() => {

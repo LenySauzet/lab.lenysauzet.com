@@ -51,7 +51,9 @@ paths:
   looks (`lib/panel/presets.ts`) reorder, rename, overwrite and delete. Once the pointer leaves, the panel rests after half
   a second (`use-panel-rest.ts`, `glass-rest`): its content and rim fade to 40% and its glass
   thins, never its own opacity, which Chromium leaves without its blur when interrupted. A pass
-  too quick for the panel to wake rests it again at once, never held halfway, unless a field, an open select or keyboard
+  too quick for the panel to wake rests it again at once, never held halfway. It appears
+  resting on load and on a new experiment, whole when just opened (`justOpened`) or under the
+  pointer, unless a field, an open select or keyboard
   focus holds it, and never on touch. The header's search
   filters the rows through `searchSchema` (`lib/panel/search.ts`): labels, keys and
   descriptions, accents ignored, a group kept whole when its name matches. The glass button,
