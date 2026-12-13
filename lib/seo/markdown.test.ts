@@ -1,7 +1,7 @@
 import { defineParams, color, select, slider } from '@lab/kit';
 import { describe, expect, it } from 'vitest';
 
-import { described } from './fixture';
+import { described } from '@/lib/experiments/fixture';
 import { experimentMarkdown, llmsText } from './markdown';
 
 const { controls } = defineParams({

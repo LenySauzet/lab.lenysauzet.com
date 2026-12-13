@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { described } from './fixture';
+import { described } from '@/lib/experiments/fixture';
 import { experimentData, labData, PERSON_ID, serialize } from './structured-data';
 
 describe('structured data', () => {

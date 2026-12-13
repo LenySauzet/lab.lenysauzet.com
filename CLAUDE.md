@@ -48,7 +48,7 @@ before using an API.
 
 | Path | What it holds |
 |---|---|
-| `app/(stage)/` | `/` and every `/<slug>`, under one `Shell` mounted once |
+| `app/(stage)/` | `/` and every `/<slug>`, under one `Shell` mounted once, with each one's Markdown and share card |
 | `app/(preview)/` | `/<slug>/preview`, the experiment alone |
 | `app/_components/` | The shell's parts: `Shell`, `Stage`, `IndexRail`, `Info`, `Toolbar`, `Palette`, `Home` (the home scene), `ThemeProvider`, `document.ts` (fonts and body classes) |
 | `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/`, `Hint/` (the one moving tooltip of a row of buttons) |

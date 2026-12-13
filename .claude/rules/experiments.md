@@ -48,5 +48,6 @@ experiment: ESLint enforces it.
 
 `draft: true` keeps it out of production; previews and local runs show it, never indexed:
 out of the sitemap, `llms.txt` and the lab's structured data (`indexed`). Its media sit on
-the CDN at `lab/<slug>/poster.jpg` and `preview.mp4` (`lib/cdn.ts`): the Index's thumbnail
-and the fallback when a browser cannot run it.
+the CDN at `lab/<slug>/poster.jpg` and `preview.mp4` (`lib/cdn.ts`): the Index's thumbnail,
+the fallback when a browser cannot run it, and the backdrop of its share card,
+`[slug]/opengraph-image.tsx`. The home shares its scene alone, `lab/home/poster.jpg`.
