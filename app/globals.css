@@ -144,7 +144,6 @@
   &[data-resting],
   &[data-resting]::before,
   &[data-resting] > * {
-    transition-delay: 500ms;
     transition-duration: 300ms;
   }
   &[data-resting]::before,
