@@ -16,6 +16,7 @@ import { RefreshIcon } from '@/components/icons/refresh';
 import { useGlyph } from '@/hooks/use-glyph';
 import type { AnimatedIconProps } from '@/hooks/use-icon-animation';
 import { usePanelOpen } from '@/hooks/use-panel-open';
+import { useEdgeFade } from '@/hooks/use-edge-fade';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useStage } from '@/hooks/use-stage';
 import { labelOf } from '@/lib/panel/controls';
@@ -68,6 +69,7 @@ interface ControlsProps {
 
 function Controls({ slug, store, bounds, onClose }: ControlsProps) {
   const { panel, dragging, start, end } = usePanelDrag(bounds);
+  const { watch } = useEdgeFade(40);
   const hint = useHint();
   const paused = useStage((state) => !!state.paused);
   const groups = Object.entries(store.params.schema).filter(([, entry]) => entry.kind === 'group');
@@ -115,7 +117,7 @@ function Controls({ slug, store, bounds, onClose }: ControlsProps) {
           <Hint shown={hint.shown} />
         </div>
       </header>
-      <div className="divide-y divide-foreground/[0.05] overflow-y-auto rounded-b-[calc(var(--radius-xl)-var(--rim-width))] overscroll-contain py-1 [scrollbar-width:none]">
+      <div ref={watch} className="divide-y divide-foreground/[0.05] overflow-y-auto rounded-b-[calc(var(--radius-xl)-var(--rim-width))] overscroll-contain py-1 [scrollbar-width:none]">
         <Section title="Presets" open={open[PRESETS]} onToggle={() => toggle(PRESETS)}>
           <Presets store={store} slug={slug} />
         </Section>
