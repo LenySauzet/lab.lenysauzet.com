@@ -124,7 +124,7 @@ function Picking({ settle }: { settle: (hex: string | undefined) => void }) {
           />
         </div>
         <div className="flex flex-col gap-[3px]">
-          <span className="flex h-4 items-center gap-1.5 text-muted-foreground tabular-nums">
+          <span className="flex h-4 items-center gap-1.5 font-mono text-muted-foreground">
             <span
               aria-hidden
               className="size-3 rounded-[3px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"

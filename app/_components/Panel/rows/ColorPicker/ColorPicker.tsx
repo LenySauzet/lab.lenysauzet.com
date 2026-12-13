@@ -39,7 +39,7 @@ export function ColorPicker({ label, value, alpha = false, onChange }: ColorPick
         >
           {label}
           <span className="flex items-center gap-2">
-            <span className={VALUE}>{value.toUpperCase()}</span>
+            <span className={cn(VALUE, 'font-mono')}>{value.toUpperCase()}</span>
             <span
               aria-hidden
               className="size-3.5 rounded-sm shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"

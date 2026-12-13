@@ -36,7 +36,7 @@ const SWAP = {
 } as const;
 const STEPPERS = new Set(['ArrowUp', 'ArrowDown']);
 const INPUT =
-  'h-full min-w-0 flex-1 bg-transparent text-center text-foreground tabular-nums outline-none transition-colors duration-150 hover:bg-foreground/[0.04] focus:bg-foreground/[0.08]';
+  'h-full min-w-0 flex-1 bg-transparent text-center font-mono text-foreground outline-none transition-colors duration-150 hover:bg-foreground/[0.04] focus:bg-foreground/[0.08]';
 
 interface FieldsProps {
   hsva: Hsva;
