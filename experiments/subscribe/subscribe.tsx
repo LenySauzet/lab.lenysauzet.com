@@ -2,7 +2,7 @@ import { Loading03Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from 'cn';
 import { AnimatePresence, motion, useAnimate } from 'motion/react';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 
 export interface SubscribeProps {
   onSubscribe?: (email: string) => Promise<void>;
@@ -15,6 +15,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const HIDDEN = { opacity: 0, filter: 'blur(4px)', y: 6 };
 const SHOWN = { opacity: 1, filter: 'blur(0px)', y: 0 };
 const SPRING = { type: 'spring', duration: 0.45, bounce: 0.15 } as const;
+const WIDTH = { type: 'spring', duration: 0.5, bounce: 0.1 } as const;
+const FADE = { duration: 0.2 };
 
 export function Subscribe({ onSubscribe, className }: SubscribeProps) {
   const [status, setStatus] = useState<Status>('idle');
@@ -22,6 +24,12 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
   const [problem, setProblem] = useState<string>();
   const [scope, animate] = useAnimate<HTMLFormElement>();
   const problemId = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const sizer = useRef<HTMLSpanElement>(null);
+
+  const resize = (width: number | undefined) => {
+    if (button.current && width !== undefined) void animate(button.current, { width }, WIDTH);
+  };
 
   const refuse = (message: string) => {
     setProblem(message);
@@ -34,11 +42,13 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
     if (!EMAIL.test(email)) return refuse('That address looks incomplete.');
     setProblem(undefined);
     setStatus('sending');
+    resize(button.current?.offsetHeight);
     try {
       await onSubscribe?.(email);
       setStatus('done');
     } catch {
       setStatus('idle');
+      resize(sizer.current?.offsetWidth);
       refuse('Something went wrong. Try again.');
     }
   };
@@ -100,27 +110,37 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60 disabled:opacity-60"
             />
             <motion.button
+              ref={button}
               type="submit"
               data-demo="submit"
               disabled={status === 'sending'}
-              animate={{ width: status === 'sending' ? 40 : 'auto' }}
-              transition={SPRING}
-              className="relative flex h-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-foreground text-sm font-medium text-background outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none"
+              className="relative flex h-10 shrink-0 overflow-hidden rounded-full bg-foreground text-sm font-medium text-background outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none"
             >
-              <AnimatePresence mode="popLayout" initial={false}>
+              <span ref={sizer} aria-hidden className="invisible shrink-0 px-4 whitespace-nowrap">
+                Subscribe
+              </span>
+              <AnimatePresence initial={false}>
                 {status === 'sending' ? (
                   <motion.span
                     key="sending"
                     initial={HIDDEN}
                     animate={SHOWN}
                     exit={HIDDEN}
+                    transition={FADE}
                     aria-label="Sending"
-                    className="grid size-10 place-items-center"
+                    className="absolute inset-0 grid place-items-center"
                   >
                     <HugeiconsIcon icon={Loading03Icon} size={16} className="animate-spin" />
                   </motion.span>
                 ) : (
-                  <motion.span key="label" initial={HIDDEN} animate={SHOWN} exit={HIDDEN} className="px-4 whitespace-nowrap">
+                  <motion.span
+                    key="label"
+                    initial={HIDDEN}
+                    animate={SHOWN}
+                    exit={HIDDEN}
+                    transition={FADE}
+                    className="absolute inset-0 grid place-items-center whitespace-nowrap"
+                  >
                     Subscribe
                   </motion.span>
                 )}
