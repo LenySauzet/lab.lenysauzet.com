@@ -1,11 +1,11 @@
 import { Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from 'cn';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
-import { AnimatePresence, motion, useAnimate } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { OTPInputContext, REGEXP_ONLY_DIGITS, type SlotProps } from 'input-otp';
+import { AnimatePresence, LayoutGroup, motion, useAnimate } from 'motion/react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '#components/ui/input-otp';
+import { InputOTP } from '#components/ui/input-otp';
 
 export interface OneTimeCodeProps {
   length?: number;
@@ -16,6 +16,9 @@ export interface OneTimeCodeProps {
 
 type Status = 'typing' | 'checking' | 'wrong' | 'right';
 
+const SLOT = 48;
+const GAP = 8;
+const SQUEEZE = 0.72;
 const HIDDEN = { opacity: 0, filter: 'blur(6px)', scale: 0.9 };
 const SHOWN = { opacity: 1, filter: 'blur(0px)', scale: 1 };
 const SPRING = { type: 'spring', duration: 0.45, bounce: 0.2 } as const;
@@ -26,6 +29,7 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
   const [restarted, setRestarted] = useState(false);
   const [left, setLeft] = useState(wait);
   const [scope, animate] = useAnimate<HTMLDivElement>();
+  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (left <= 0 || status === 'right') return;
@@ -40,6 +44,7 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
     setStatus('wrong');
     await animate(scope.current, { x: [0, -8, 8, -5, 5, 0] }, { duration: 0.4 });
     setCode('');
+    input.current?.focus();
   };
 
   const restart = () => {
@@ -49,6 +54,8 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
     setRestarted(true);
   };
 
+  const squeezed = length * SLOT + (length - 1) * GAP - (length - 1) * (SLOT + GAP) * SQUEEZE;
+
   return (
     <div className={cn('flex flex-col items-center gap-5', className)}>
       <div className="grid h-14 place-items-center">
@@ -56,19 +63,27 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
           {status === 'right' ? (
             <motion.div
               key="right"
-              initial={HIDDEN}
-              animate={SHOWN}
+              role="status"
+              initial={{ width: squeezed, opacity: 0 }}
+              animate={{ width: 'auto', opacity: 1 }}
               exit={HIDDEN}
               transition={SPRING}
-              role="status"
-              className="flex h-12 items-center gap-2 rounded-full bg-foreground/[0.07] px-5 text-sm text-foreground"
+              className="flex h-12 items-center justify-center overflow-hidden rounded-full bg-foreground/[0.07] text-sm text-foreground"
             >
-              <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2} />
-              Verified
+              <motion.span
+                initial={HIDDEN}
+                animate={SHOWN}
+                transition={{ ...SPRING, delay: 0.1 }}
+                className="flex items-center gap-2 px-5 whitespace-nowrap"
+              >
+                <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2} />
+                Verified
+              </motion.span>
             </motion.div>
           ) : (
-            <motion.div key="code" ref={scope} initial={HIDDEN} animate={SHOWN} exit={HIDDEN} transition={SPRING}>
+            <motion.div key="code" ref={scope} initial={HIDDEN} animate={SHOWN} exit={{ opacity: 0 }} transition={SPRING}>
               <InputOTP
+                ref={input}
                 data-demo="code"
                 autoFocus={restarted}
                 maxLength={length}
@@ -83,19 +98,7 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
                 aria-label="One-time code"
                 containerClassName="has-disabled:opacity-100"
               >
-                <InputOTPGroup className="gap-2">
-                  {Array.from({ length }, (_, index) => (
-                    <InputOTPSlot
-                      key={index}
-                      index={index}
-                      aria-invalid={status === 'wrong' || undefined}
-                      className={cn(
-                        'size-12 rounded-xl border-0 bg-foreground/[0.07] text-lg shadow-none transition-[background-color,color,box-shadow,opacity] duration-200 first:rounded-xl last:rounded-xl dark:bg-foreground/[0.07] data-[active=true]:ring-1 data-[active=true]:ring-foreground/25 aria-invalid:text-destructive data-[active=true]:aria-invalid:ring-destructive/40',
-                        status === 'checking' && 'animate-pulse',
-                      )}
-                    />
-                  ))}
-                </InputOTPGroup>
+                <Slots status={status} />
               </InputOTP>
             </motion.div>
           )}
@@ -123,6 +126,72 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
           )}
         </AnimatePresence>
       </div>
+    </div>
+  );
+}
+
+function Slots({ status }: { status: Status }) {
+  const { slots } = useContext(OTPInputContext);
+  const group = useId();
+  const middle = (slots.length - 1) / 2;
+  const squeezing = status === 'checking';
+  return (
+    <LayoutGroup id={group}>
+      <div className="flex" style={{ gap: GAP }}>
+        {slots.map((slot, index) => (
+          <motion.div key={index} animate={{ x: squeezing ? (middle - index) * (SLOT + GAP) * SQUEEZE : 0 }} transition={SPRING}>
+            <Slot {...slot} hidden={squeezing} wrong={status === 'wrong'} />
+          </motion.div>
+        ))}
+      </div>
+    </LayoutGroup>
+  );
+}
+
+interface SlotViewProps extends SlotProps {
+  hidden: boolean;
+  wrong: boolean;
+}
+
+function Slot({ char, hasFakeCaret, isActive, hidden, wrong }: SlotViewProps) {
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+
+  useEffect(() => {
+    if (char) void animate(scope.current, { scale: [1, 1.08, 1] }, { duration: 0.28, ease: 'easeOut' });
+  }, [char, animate, scope]);
+
+  return (
+    <div
+      ref={scope}
+      data-active={isActive || undefined}
+      style={{ width: SLOT, height: SLOT }}
+      className="relative grid place-items-center rounded-xl bg-[color-mix(in_oklab,var(--color-foreground)_7%,var(--color-background))] text-lg text-foreground transition-shadow duration-200 data-active:shadow-[inset_0_0_0_1px] data-active:shadow-foreground/20"
+    >
+      <AnimatePresence initial={false}>
+        {char && !hidden && (
+          <motion.span
+            key={char}
+            initial={{ opacity: 0, filter: 'blur(6px)', y: 6 }}
+            animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+            exit={{ opacity: 0, filter: 'blur(6px)' }}
+            transition={{ duration: 0.22 }}
+            className={cn('absolute transition-colors', wrong && 'text-destructive')}
+          >
+            {char}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {hasFakeCaret && (
+        <motion.span
+          layoutId="caret"
+          initial={{ scaleX: 6 }}
+          animate={{ scaleX: 1 }}
+          transition={{ type: 'spring', stiffness: 700, damping: 45 }}
+          className="h-5 w-0.5"
+        >
+          <span className="block size-full animate-caret-blink rounded-full bg-foreground" />
+        </motion.span>
+      )}
     </div>
   );
 }

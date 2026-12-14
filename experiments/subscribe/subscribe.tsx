@@ -100,20 +100,27 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60 disabled:opacity-60"
             />
             <motion.button
-              layout
               type="submit"
               data-demo="submit"
               disabled={status === 'sending'}
+              animate={{ width: status === 'sending' ? 40 : 'auto' }}
               transition={SPRING}
-              className="relative grid h-10 shrink-0 place-items-center overflow-hidden rounded-full bg-foreground px-4 text-sm font-medium text-background outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none"
+              className="relative flex h-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-foreground text-sm font-medium text-background outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {status === 'sending' ? (
-                  <motion.span key="sending" initial={HIDDEN} animate={SHOWN} exit={HIDDEN} aria-label="Sending">
+                  <motion.span
+                    key="sending"
+                    initial={HIDDEN}
+                    animate={SHOWN}
+                    exit={HIDDEN}
+                    aria-label="Sending"
+                    className="grid size-10 place-items-center"
+                  >
                     <HugeiconsIcon icon={Loading03Icon} size={16} className="animate-spin" />
                   </motion.span>
                 ) : (
-                  <motion.span key="label" initial={HIDDEN} animate={SHOWN} exit={HIDDEN}>
+                  <motion.span key="label" initial={HIDDEN} animate={SHOWN} exit={HIDDEN} className="px-4 whitespace-nowrap">
                     Subscribe
                   </motion.span>
                 )}

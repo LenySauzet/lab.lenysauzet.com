@@ -174,9 +174,11 @@ function Row({ file, placement, onChange, onDuplicate, onDelete }: RowProps) {
           data-demo="trigger"
           onPointerDown={() => (pointer.current = true)}
           onKeyDown={() => (pointer.current = false)}
-          className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground outline-none transition-[color,background-color,scale] hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-90 data-[state=open]:bg-foreground/[0.08] data-[state=open]:text-foreground"
+          className="group/trigger size-8 shrink-0 rounded-lg outline-none"
         >
-          <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
+          <span className="grid size-full place-items-center rounded-lg text-muted-foreground transition-[color,background-color,scale] group-hover/trigger:bg-foreground/[0.06] group-hover/trigger:text-foreground group-focus-visible/trigger:ring-2 group-focus-visible/trigger:ring-ring group-active/trigger:scale-90 group-data-[state=open]/trigger:bg-foreground/[0.08] group-data-[state=open]/trigger:text-foreground">
+            <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
+          </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           {...placement}

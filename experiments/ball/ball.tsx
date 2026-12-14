@@ -47,7 +47,9 @@ export function Ball({ size = 56, stretch = 0.5, give = 0.2, grip = 0.5, classNa
         style={{ x, y, width: size, height: size }}
         className="cursor-grab touch-none active:cursor-grabbing"
       >
-        <motion.div style={{ rotate: angle, scaleX, scaleY }} className="size-full rounded-full bg-foreground/10" />
+        <motion.div style={{ rotate: angle }} className="size-full">
+          <motion.div style={{ scaleX, scaleY }} className="size-full rounded-full bg-foreground/10" />
+        </motion.div>
       </motion.div>
     </div>
   );
