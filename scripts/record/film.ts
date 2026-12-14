@@ -44,7 +44,8 @@ export async function film(browser: Browser, url: string, shot: Shot, dir: strin
     encoder.stdin.end();
     await encoded;
   } catch (error) {
-    encoder.kill();
+    encoder.stdin.destroy();
+    encoder.kill('SIGKILL');
     await encoded.catch(() => undefined);
     throw error;
   }

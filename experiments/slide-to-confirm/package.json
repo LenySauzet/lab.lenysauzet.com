@@ -5,7 +5,8 @@
   "exports": {
     "./meta": "./meta.ts",
     "./params": "./params.ts",
-    "./experiment": "./experiment.tsx"
+    "./experiment": "./experiment.tsx",
+    "./demo": "./demo.ts"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "4.5.0",

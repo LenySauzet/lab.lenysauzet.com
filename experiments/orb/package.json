@@ -5,7 +5,8 @@
   "exports": {
     "./meta": "./meta.ts",
     "./params": "./params.ts",
-    "./experiment": "./experiment.ts"
+    "./experiment": "./experiment.ts",
+    "./demo": "./demo.ts"
   },
   "dependencies": {
     "@lab/kit": "workspace:*",

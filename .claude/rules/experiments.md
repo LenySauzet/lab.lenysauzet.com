@@ -20,6 +20,7 @@ experiment: ESLint enforces it.
 | `meta.ts` | `defineExperiment`: title, summary, description, `date` and optional `updated` (it throws on a malformed date or an `updated` before `date`), collection, stack, `needs`, `controls`, `stage.tone`, links, credits, `draft` |
 | `params.ts` | `export const params = defineParams(...)`: `slider`, `color`, `select`, `toggle`, `vector2`, `button`, `group`, presets |
 | `experiment.ts(x)` | `export default defineMount(...)`: renders into a canvas, returns `frame`, `resize`, `dispose` and the `engine` it runs on. An interface draws with the DOM instead: `defineView` hands it a `root` element, and `defineComponent` from `@lab/react` renders a React component there, given `values` |
+| `demo.ts` (optional) | `export default defineDemo([...])`: the steps a visitor's hand would take (`move`, `click`, `drag`, `type`, `wait`), played by the toolbar's Demo button and filmed by `bun run record` |
 
 - **`defineParams` throws** on a bad default or preset and on a key declared twice: values
   are one flat object the URL writes by name, so a mistake shows at the first render.
@@ -44,6 +45,11 @@ experiment: ESLint enforces it.
   `cn` package. `bunx shadcn@latest add <item>` run in the folder then writes into it. The
   theme carries shadcn's standard tokens (`popover`, `accent`, `muted`, `destructive`,
   `input`) and its `caret-blink` animation, so its components need nothing more.
+- **A demo finds its targets as a screen reader does**, by role and accessible name
+  (`{ role: 'button', name: 'Subscribe' }`), or at a spot given as a fraction of the stage:
+  a control a demo cannot find is a control a screen reader cannot name. A drag can end at
+  an offset from where it took hold (`{ dx, dy }`), for what moves. It plays in a loop, so
+  it ends where it began, and the recording films it rather than sweeping the pointer.
 - **`stage.tone`** themes the page while the experiment is shown: fixed, `'theme'` for the
   visitor's choice, or read from the values. A specimen on a pale ground takes
   `paleStage` from `@lab/specimen/stage` in both `meta.ts` and `experiment.ts`, so the two

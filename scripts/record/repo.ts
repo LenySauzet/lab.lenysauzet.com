@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,8 +15,11 @@ export interface Scene {
   name: string;
   path: string;
   alone?: boolean;
+  demo?: boolean;
   sources: string[];
 }
+
+const DEMO_SOURCES = ['lib/demo', 'app/_components/Demo'];
 
 const SETTINGS = {
   RECORDING,
@@ -32,7 +35,13 @@ const slugs = readdirSync(join(ROOT, 'experiments'), { withFileTypes: true })
 
 export const scenes: Scene[] = [
   { name: 'home', path: '/', alone: true, sources: ['app/_components/Home', ...workspaceOf(ROOT, 'packages/specimen')] },
-  ...slugs.map((slug) => ({ name: slug, path: `/${slug}/preview`, sources: workspaceOf(ROOT, `experiments/${slug}`) })),
+  ...slugs.map((slug) => {
+    const demo = existsSync(join(ROOT, 'experiments', slug, 'demo.ts'));
+    const sources = workspaceOf(ROOT, `experiments/${slug}`);
+    return demo
+      ? { name: slug, path: `/${slug}/preview?demo`, demo, sources: [...sources, ...DEMO_SOURCES] }
+      : { name: slug, path: `/${slug}/preview`, sources };
+  }),
 ];
 
 export async function fingerprints() {

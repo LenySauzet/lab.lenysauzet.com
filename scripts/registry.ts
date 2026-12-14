@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { ExperimentMeta } from '@lab/kit';
 
-import { isSlug, loadersSource, redirectsOf, registrySource } from './registry-source';
+import { isSlug, loadersSource, redirectsOf, registrySource, type Source } from './registry-source';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXPERIMENTS = join(ROOT, 'experiments');
@@ -21,7 +21,7 @@ const slugs = existsSync(EXPERIMENTS)
       .sort()
   : [];
 
-for (const slug of slugs) {
+const sources: Source[] = slugs.map((slug) => {
   if (!isSlug(slug)) throw new Error(`experiments/${slug}: a slug is kebab-case and starts with a letter`);
   const path = join(EXPERIMENTS, slug, 'package.json');
   if (!existsSync(path)) throw new Error(`experiments/${slug}: package.json is missing`);
@@ -31,10 +31,11 @@ for (const slug of slugs) {
   for (const entry of ENTRIES) {
     if (!manifest.exports?.[`./${entry}`]) throw new Error(`experiments/${slug}: exports "./${entry}" is missing`);
   }
-}
+  return { slug, demo: !!manifest.exports['./demo'] };
+});
 
-writeFileSync(join(GENERATED, 'registry.generated.ts'), registrySource(slugs));
-writeFileSync(join(GENERATED, 'loaders.generated.ts'), loadersSource(slugs));
+writeFileSync(join(GENERATED, 'registry.generated.ts'), registrySource(sources));
+writeFileSync(join(GENERATED, 'loaders.generated.ts'), loadersSource(sources));
 
 const metas = await Promise.all(
   slugs.map(async (slug) => [slug, ((await import(`@lab/${slug}/meta`)).default as ExperimentMeta).formerly] as const),

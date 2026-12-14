@@ -23,6 +23,7 @@ const LIMIT = 180_000;
 export interface Shot {
   path: string;
   alone?: boolean;
+  demo?: boolean;
 }
 
 export async function capture(
@@ -51,7 +52,7 @@ export async function capture(
     if (await page.locator('[data-fallback]').count()) throw new Error('the stage fell back');
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
     const start = pointerAt(-FADE_FRAMES);
-    await page.mouse.move(start.x, start.y);
+    if (!shot.demo) await page.mouse.move(start.x, start.y);
     await page.clock.runFor(RECORDING.warmup * 1000);
 
     const cdp = await context.newCDPSession(page);
@@ -59,8 +60,10 @@ export async function capture(
     const clip = { x: 0, y: 0, ...RECORDING.viewport, scale: RECORDING.scale };
     for (let index = 0; index < frames; index++) {
       if (performance.now() > deadline) throw new Error('it took too long');
-      const { x, y } = pointerAt(index - FADE_FRAMES);
-      await page.mouse.move(x, y);
+      if (!shot.demo) {
+        const { x, y } = pointerAt(index - FADE_FRAMES);
+        await page.mouse.move(x, y);
+      }
       await page.clock.runFor(step);
       await page.evaluate(stepAnimations, step);
       const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip, optimizeForSpeed: true });
