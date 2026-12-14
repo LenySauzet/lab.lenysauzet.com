@@ -166,11 +166,10 @@ function Caret({ at }: { at: number }) {
     <motion.span
       aria-hidden
       style={{ x, scaleX }}
-      className={cn(
-        'pointer-events-none absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 animate-caret-blink rounded-full bg-foreground',
-        at < 0 && 'invisible',
-      )}
-    />
+      className={cn('pointer-events-none absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2', at < 0 && 'invisible')}
+    >
+      <span key={at} className="block size-full animate-caret-blink rounded-full bg-foreground [animation-delay:0.4s]" />
+    </motion.span>
   );
 }
 
