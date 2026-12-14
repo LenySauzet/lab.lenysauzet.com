@@ -314,6 +314,7 @@
         "@lab/kit": "workspace:*",
       },
       "peerDependencies": {
+        "motion": "*",
         "react": "*",
         "react-dom": "*",
       },

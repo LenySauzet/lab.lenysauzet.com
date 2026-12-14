@@ -99,6 +99,7 @@ export function run(
       }
       mounted = result;
       onMounted?.(result);
+      if (isView(mount)) return;
       resized.observe(surface);
       handle = clock.request(tick);
     })

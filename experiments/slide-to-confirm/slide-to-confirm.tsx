@@ -77,7 +77,6 @@ export function SlideToConfirm({
         <motion.button
           ref={handle}
           type="button"
-          data-demo="handle"
           aria-label={done ? confirmed : label}
           disabled={done}
           drag={done ? false : 'x'}

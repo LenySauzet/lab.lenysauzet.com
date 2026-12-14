@@ -35,6 +35,14 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
   const [left, setLeft] = useState(wait);
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const input = useRef<HTMLInputElement>(null);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (left <= 0 || status === 'right') return;
@@ -45,13 +53,16 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
   const verify = async (value: string) => {
     setStatus('checking');
     const right = (await onVerify?.(value)) ?? true;
+    if (!mounted.current) return;
     if (right) {
       setStatus('merging');
       await squeezed();
-      return setStatus('right');
+      if (mounted.current) setStatus('right');
+      return;
     }
     setStatus('wrong');
     await animate(scope.current, { x: [0, -8, 8, -5, 5, 0] }, { duration: 0.4 });
+    if (!mounted.current) return;
     setCode('');
     input.current?.focus();
   };
@@ -67,12 +78,14 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
 
   return (
     <div className={cn('flex flex-col items-center gap-5', className)}>
+      <p role="status" className="sr-only">
+        {status === 'right' ? 'Verified' : ''}
+      </p>
       <div className="grid h-14 place-items-center">
         <AnimatePresence mode="popLayout" initial={false}>
           {status === 'right' ? (
             <motion.div
               key="right"
-              role="status"
               initial={{ width: narrowest }}
               animate={{ width: 'auto' }}
               exit={HIDDEN}
@@ -93,7 +106,6 @@ export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneT
             <motion.div key="code" ref={scope} initial={HIDDEN} animate={SHOWN} exit={{ opacity: 0 }} transition={SPRING}>
               <InputOTP
                 ref={input}
-                data-demo="code"
                 autoFocus={restarted}
                 maxLength={length}
                 pattern={REGEXP_ONLY_DIGITS}
@@ -168,7 +180,10 @@ function Caret({ at }: { at: number }) {
       style={{ x, scaleX }}
       className={cn('pointer-events-none absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2', at < 0 && 'invisible')}
     >
-      <span key={at} className="block size-full animate-caret-blink rounded-full bg-foreground [animation-delay:0.4s]" />
+      <span
+        key={at}
+        className="block size-full animate-caret-blink rounded-full bg-foreground [animation-delay:0.4s] motion-reduce:animate-none"
+      />
     </motion.span>
   );
 }

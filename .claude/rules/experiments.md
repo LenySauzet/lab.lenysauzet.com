@@ -19,7 +19,7 @@ experiment: ESLint enforces it.
 |---|---|
 | `meta.ts` | `defineExperiment`: title, summary, description, `date` and optional `updated` (it throws on a malformed date or an `updated` before `date`), collection, stack, `needs`, `controls`, `stage.tone`, links, credits, `draft` |
 | `params.ts` | `export const params = defineParams(...)`: `slider`, `color`, `select`, `toggle`, `vector2`, `button`, `group`, presets |
-| `experiment.ts` | `export default defineMount(...)`: renders into a canvas, returns `frame`, `resize`, `dispose` and the `engine` it runs on. An interface draws with the DOM instead: `defineView` hands it a `root` element, and `defineComponent` from `@lab/react` renders a React component there, given `values` |
+| `experiment.ts(x)` | `export default defineMount(...)`: renders into a canvas, returns `frame`, `resize`, `dispose` and the `engine` it runs on. An interface draws with the DOM instead: `defineView` hands it a `root` element, and `defineComponent` from `@lab/react` renders a React component there, given `values` |
 
 - **`defineParams` throws** on a bad default or preset and on a key declared twice: values
   are one flat object the URL writes by name, so a mistake shows at the first render.

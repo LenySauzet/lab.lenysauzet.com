@@ -4,7 +4,7 @@ import { FADE_FRAMES, pointerAt, RECORDING, SCENE_ONLY } from './plan';
 
 const READY = 30_000;
 
-export function stepAnimations(ms: number) {
+function stepAnimations(ms: number) {
   for (const animation of document.getAnimations() as (Animation & { held?: boolean })[]) {
     if (animation.playState === 'finished') continue;
     if (!animation.held) {

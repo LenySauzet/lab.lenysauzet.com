@@ -171,7 +171,6 @@ function Row({ file, placement, onChange, onDuplicate, onDelete }: RowProps) {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Actions for ${file.name}`}
-          data-demo="trigger"
           onPointerDown={() => (pointer.current = true)}
           onKeyDown={() => (pointer.current = false)}
           className="group/trigger size-8 shrink-0 rounded-lg outline-none"
@@ -188,7 +187,7 @@ function Row({ file, placement, onChange, onDuplicate, onDelete }: RowProps) {
             if (input.current || pointer.current) event.preventDefault();
           }}
         >
-          <DropdownMenuItem data-demo="rename" onSelect={() => setRenaming(true)}>
+          <DropdownMenuItem onSelect={() => setRenaming(true)}>
             <HugeiconsIcon icon={PencilEdit02Icon} />
             Rename
           </DropdownMenuItem>

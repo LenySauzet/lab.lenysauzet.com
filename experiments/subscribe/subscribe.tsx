@@ -55,6 +55,9 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
 
   return (
     <div className={cn('flex w-full max-w-80 flex-col gap-2', className)}>
+      <p role="status" className="sr-only">
+        {status === 'done' ? 'You are on the list' : ''}
+      </p>
       <AnimatePresence mode="popLayout" initial={false}>
         {status === 'done' ? (
           <motion.div
@@ -96,7 +99,6 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
           >
             <input
               type="email"
-              data-demo="email"
               aria-label="Email"
               aria-invalid={!!problem || undefined}
               aria-describedby={problemId}
@@ -112,7 +114,6 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
             <motion.button
               ref={button}
               type="submit"
-              data-demo="submit"
               disabled={status === 'sending'}
               className="relative flex h-10 shrink-0 overflow-hidden rounded-full bg-foreground text-sm font-medium text-background outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none"
             >
@@ -127,10 +128,10 @@ export function Subscribe({ onSubscribe, className }: SubscribeProps) {
                     animate={SHOWN}
                     exit={HIDDEN}
                     transition={FADE}
-                    aria-label="Sending"
                     className="absolute inset-0 grid place-items-center"
                   >
                     <HugeiconsIcon icon={Loading03Icon} size={16} className="animate-spin" />
+                    <span className="sr-only">Sending</span>
                   </motion.span>
                 ) : (
                   <motion.span

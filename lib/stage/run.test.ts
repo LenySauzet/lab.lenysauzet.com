@@ -180,6 +180,24 @@ describe('run', () => {
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'no gpu' }));
   });
 
+  it('never asks a view for a frame', async () => {
+    const { clock } = manualClock();
+    const request = vi.spyOn(clock, 'request');
+    const { stop } = run(
+      defineView(() => ({})),
+      {
+        surface: document.createElement('div'),
+        params: createParamStore(params),
+        still: () => false,
+        clock,
+      },
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(request).not.toHaveBeenCalled();
+    stop();
+  });
+
   it('hands a view its element, leaves its size alone and offers no pixels to read', async () => {
     const root = document.createElement('div');
     Object.defineProperties(root, { clientWidth: { value: 300 }, clientHeight: { value: 200 } });

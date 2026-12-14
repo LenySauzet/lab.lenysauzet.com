@@ -1,10 +1,10 @@
 import { defineView, type ParamStore, type Schema, type Values } from '@lab/kit';
+import { MotionConfig } from 'motion/react';
 import { useSyncExternalStore, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 
 export interface ComponentProps<S extends Schema> {
   values: Values<S>;
-  params: ParamStore<S>;
   surface: HTMLElement;
 }
 
@@ -16,7 +16,11 @@ interface BoundProps<S extends Schema> {
 
 function Bound<S extends Schema>({ params, surface, Component }: BoundProps<S>) {
   const values = useSyncExternalStore(params.subscribe, () => params.get());
-  return <Component values={values} params={params} surface={surface} />;
+  return (
+    <MotionConfig reducedMotion="user">
+      <Component values={values} surface={surface} />
+    </MotionConfig>
+  );
 }
 
 export const defineComponent = <S extends Schema>(Component: ComponentType<ComponentProps<S>>) =>
