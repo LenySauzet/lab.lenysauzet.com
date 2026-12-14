@@ -1,4 +1,4 @@
-import { createParamStore, defineParams, slider, type Mounted } from '@lab/kit';
+import { createParamStore, defineParams, defineView, slider, type Mounted } from '@lab/kit';
 import { describe, expect, it, vi } from 'vitest';
 
 import { measure, run, type Clock } from './run';
@@ -40,7 +40,7 @@ describe('run', () => {
     const frame = vi.fn();
     const { clock, step } = manualClock();
     const { stop } = run(() => ({ frame }), {
-      canvas: canvasOf(10, 10),
+      surface: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,
       clock,
@@ -57,7 +57,7 @@ describe('run', () => {
     const frame = vi.fn();
     const { clock, step } = manualClock();
     const store = createParamStore(params);
-    const { stop } = run(() => ({ frame }), { canvas: canvasOf(10, 10), params: store, still: () => true, clock });
+    const { stop } = run(() => ({ frame }), { surface: canvasOf(10, 10), params: store, still: () => true, clock });
     await settle();
     step(0);
     step(16);
@@ -74,14 +74,14 @@ describe('run', () => {
     const { clock, step } = manualClock();
     const canvas = canvasOf(10, 10);
     const { stop, capture } = run(() => ({ frame: () => calls.push('frame') }), {
-      canvas,
+      surface: canvas,
       params: createParamStore(params),
       still: () => true,
       clock,
     });
     await settle();
     step(0);
-    capture((read) => calls.push(read === canvas ? 'read' : 'wrong canvas'));
+    capture?.((read) => calls.push(read === canvas ? 'read' : 'wrong canvas'));
     step(16);
     step(32);
     expect(calls).toEqual(['frame', 'frame', 'read']);
@@ -103,7 +103,7 @@ describe('run', () => {
     );
     const { clock, step } = manualClock();
     const { stop } = run(() => ({ resize: () => calls.push('resize'), frame: () => calls.push('frame') }), {
-      canvas: canvasOf(10, 10),
+      surface: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => true,
       clock,
@@ -126,7 +126,7 @@ describe('run', () => {
     const dispose = vi.fn();
     const { clock, step } = manualClock();
     const { stop } = run(() => ({ frame, dispose }), {
-      canvas: canvasOf(10, 10),
+      surface: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,
       clock,
@@ -143,7 +143,7 @@ describe('run', () => {
     const dispose = vi.fn();
     let resolve: (mounted: Mounted) => void = () => {};
     const { stop } = run(() => new Promise<Mounted>((done) => (resolve = done)), {
-      canvas: canvasOf(10, 10),
+      surface: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,
       clock: manualClock().clock,
@@ -158,7 +158,7 @@ describe('run', () => {
   it('never mounts once stopped before the mount began', async () => {
     const mount = vi.fn(() => ({}));
     const { stop } = run(mount, {
-      canvas: canvasOf(10, 10),
+      surface: canvasOf(10, 10),
       params: createParamStore(params),
       still: () => false,
       clock: manualClock().clock,
@@ -174,9 +174,59 @@ describe('run', () => {
       () => {
         throw new Error('no gpu');
       },
-      { canvas: canvasOf(10, 10), params: createParamStore(params), still: () => false, onError, clock: manualClock().clock },
+      { surface: canvasOf(10, 10), params: createParamStore(params), still: () => false, onError, clock: manualClock().clock },
     );
     await settle();
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'no gpu' }));
+  });
+
+  it('never asks a view for a frame', async () => {
+    const { clock } = manualClock();
+    const request = vi.spyOn(clock, 'request');
+    const { stop } = run(
+      defineView(() => ({})),
+      {
+        surface: document.createElement('div'),
+        params: createParamStore(params),
+        still: () => false,
+        clock,
+      },
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(request).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('hands a view its element, leaves its size alone and offers no pixels to read', async () => {
+    const root = document.createElement('div');
+    Object.defineProperties(root, { clientWidth: { value: 300 }, clientHeight: { value: 200 } });
+    const view = vi.fn(() => ({}));
+    const { stop, capture } = run(defineView(view), {
+      surface: root,
+      params: createParamStore(params),
+      still: () => false,
+      clock: manualClock().clock,
+    });
+    await settle();
+    expect(view).toHaveBeenCalledWith(
+      expect.objectContaining({ root, size: { width: 300, height: 200, dpr: expect.any(Number) } }),
+    );
+    expect(view.mock.calls[0]).not.toHaveProperty('0.canvas');
+    expect(capture).toBeUndefined();
+    stop();
+  });
+
+  it('refuses a canvas experiment given anything but a canvas', async () => {
+    const onError = vi.fn();
+    run(() => ({}), {
+      surface: document.createElement('div'),
+      params: createParamStore(params),
+      still: () => false,
+      onError,
+      clock: manualClock().clock,
+    });
+    await settle();
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'A canvas experiment needs a canvas' }));
   });
 });

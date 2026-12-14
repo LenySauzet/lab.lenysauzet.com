@@ -6,7 +6,9 @@ import { Popover } from 'radix-ui';
 import { useRef, useState, type ReactNode } from 'react';
 
 import { pickFromStage } from '@/hooks/use-loupe';
+import { useStage } from '@/hooks/use-stage';
 import { hexOf, hsvaOf, hsvFor, parseHex, type Hsva } from '@/lib/panel/color';
+import { canPickFromScreen, pickFromScreen } from '@/lib/panel/eyedropper';
 import { cn } from '@/lib/utils';
 
 import { ROW, VALUE } from '../row';
@@ -82,11 +84,12 @@ function Picker({ value, alpha, onChange, onPicking }: PickerProps) {
     onChange(hexOf(next, alpha));
   };
 
+  const pickFrom = useStage((state) => (state.capture ? pickFromStage : canPickFromScreen() ? pickFromScreen : undefined));
   const [picking, setPicking] = useState(false);
-  const sample = () => {
+  const sample = (from: () => Promise<string | undefined>) => {
     onPicking(true);
     setPicking(true);
-    void pickFromStage()
+    void from()
       .then((hex) => hex && pick({ ...hsvFor(hex, shown), a: shown.a }))
       .finally(() => {
         onPicking(false);
@@ -98,15 +101,17 @@ function Picker({ value, alpha, onChange, onPicking }: PickerProps) {
     <>
       <Plane hsva={shown} onChange={pick} />
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label="Pick a colour from the scene"
-          aria-pressed={picking}
-          onClick={sample}
-          className="grid size-7 shrink-0 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,background-color,scale] duration-150 hover:text-foreground aria-pressed:bg-foreground/[0.08] aria-pressed:text-foreground focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90"
-        >
-          <HugeiconsIcon icon={PipetteIcon} size={13} />
-        </button>
+        {pickFrom && (
+          <button
+            type="button"
+            aria-label="Pick a colour"
+            aria-pressed={picking}
+            onClick={() => sample(pickFrom)}
+            className="grid size-7 shrink-0 place-items-center rounded-md text-subtle-foreground outline-none transition-[color,background-color,scale] duration-150 hover:text-foreground aria-pressed:bg-foreground/[0.08] aria-pressed:text-foreground focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-foreground/30 active:scale-90"
+          >
+            <HugeiconsIcon icon={PipetteIcon} size={13} />
+          </button>
+        )}
         <div className="flex flex-1 flex-col gap-3 py-1">
           <Hue hsva={shown} onChange={pick} />
           {alpha && <Opacity hsva={shown} onChange={pick} />}

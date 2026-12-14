@@ -1,0 +1,19 @@
+{
+  "name": "@lab/ball",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./meta": "./meta.ts",
+    "./params": "./params.ts",
+    "./experiment": "./experiment.tsx"
+  },
+  "dependencies": {
+    "@lab/kit": "workspace:*",
+    "@lab/react": "workspace:*",
+    "cn": "0.5.2",
+    "motion": "15.0.2"
+  },
+  "peerDependencies": {
+    "react": "*"
+  }
+}

@@ -15,7 +15,7 @@ bun lint             # ESLint (eslint-config-next)
 bun run type-check   # Route types (next typegen), then tsc --noEmit
 bun run test         # Vitest, single run
 bun run test:watch
-bun run registry     # Regenerate lib/experiments/registry.generated.ts
+bun run registry     # Regenerate the registry, loaders and redirects in lib/experiments
 bun run record       # Film what changed onto the CDN (--check, --all, <name>)
 ```
 
@@ -54,8 +54,9 @@ before using an API.
 | `app/_components/` | The shell's parts: `Shell`, `Stage`, `IndexRail`, `Info`, `Toolbar`, `Palette`, `Home` (the home scene), `ThemeProvider`, `document.ts` (fonts and body classes) |
 | `components/` | What more than one place uses: `ui/` (shadcn primitives), `prose/`, `icons/`, `Hint/` (the one moving tooltip of a row of buttons) |
 | `hooks/` | Zustand stores and React hooks: `use-stage` (what the stage shows), `use-tone`, `use-palette`, `use-index-shown`, … |
-| `lib/` | Logic by domain: `experiments/` (catalogue, order, metadata, presentation), `seo/` (structured data crediting the portfolio's person, the Markdown of each experiment and `llms.txt`), `stage/` (the loop, the address bar, capabilities, the pointer, the loupe), `panel/` (row values, saved looks, colour), `motion.ts`, `keys.ts`, `info.ts`, `site.ts`, `cdn.ts` |
+| `lib/` | Logic by domain: `experiments/` (catalogue, order, metadata, presentation), `seo/` (structured data crediting the portfolio's person, the Markdown of each experiment and `llms.txt`), `stage/` (the loop, the address bar, capabilities, the pointer, the loupe), `panel/` (row values, saved looks, colour, the browser's eyedropper), `motion.ts`, `keys.ts`, `info.ts`, `site.ts`, `cdn.ts` |
 | `packages/kit` | `@lab/kit`, the contract every experiment is written against |
+| `packages/react` | `@lab/react`, `defineComponent`: a React component as an interface experiment |
 | `packages/specimen` | `@lab/specimen`, the placeholder scene the stand-in experiments and the home share |
 | `experiments/<slug>/` | One workspace package per experiment |
 | `scripts/` | The registry, generated from `experiments/` before every run, with the former names' redirects; `record`, the media; `sweep`, which CI runs to delete media nothing shows |

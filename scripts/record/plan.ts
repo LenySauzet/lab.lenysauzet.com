@@ -13,7 +13,8 @@ export const RECORDING = {
   sway: { x: 0.3, y: 0.18 },
 } as const;
 
-export const SCENE_ONLY = 'body *:not(canvas) { visibility: hidden !important; } canvas { visibility: visible !important; }';
+export const SCENE_ONLY =
+  'body * { visibility: hidden !important; } [data-surface], [data-surface] * { visibility: visible !important; }';
 
 export const FRAMES = Math.round((RECORDING.seconds + RECORDING.fade) * RECORDING.fps);
 export const FADE_FRAMES = Math.round(RECORDING.fade * RECORDING.fps);

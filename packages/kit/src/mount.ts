@@ -17,12 +17,19 @@ export interface Pointer {
   y: number;
 }
 
-export interface MountContext<S extends Schema = Schema> {
-  canvas: HTMLCanvasElement;
+interface Context<S extends Schema> {
   size: Size;
   params: ParamStore<S>;
   pointer?: Pointer;
   signal: AbortSignal;
+}
+
+export interface MountContext<S extends Schema = Schema> extends Context<S> {
+  canvas: HTMLCanvasElement;
+}
+
+export interface ViewContext<S extends Schema = Schema> extends Context<S> {
+  root: HTMLElement;
 }
 
 export interface Mounted {
@@ -34,4 +41,13 @@ export interface Mounted {
 
 export type Mount<S extends Schema = Schema> = (context: MountContext<S>) => Mounted | Promise<Mounted>;
 
+export type View<S extends Schema = Schema> = ((context: ViewContext<S>) => Mounted | Promise<Mounted>) & {
+  readonly surface: 'dom';
+};
+
 export const defineMount = <S extends Schema>(mount: Mount<S>): Mount<S> => mount;
+
+export const defineView = <S extends Schema>(view: (context: ViewContext<S>) => Mounted | Promise<Mounted>): View<S> =>
+  Object.assign(view, { surface: 'dom' as const });
+
+export const isView = <S extends Schema>(mount: Mount<S> | View<S>): mount is View<S> => 'surface' in mount;
