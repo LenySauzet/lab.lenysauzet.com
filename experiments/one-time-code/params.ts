@@ -1,7 +1,6 @@
-import { color, defineParams, slider } from '@lab/kit';
+import { defineParams, slider } from '@lab/kit';
 
 export const params = defineParams({
-  color: color({ default: '#5b7cfa', description: 'The colour of the slot being typed in, and of a verified code.' }),
   delay: slider({
     min: 200,
     max: 3000,

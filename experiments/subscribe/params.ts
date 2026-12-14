@@ -1,8 +1,7 @@
-import { color, defineParams, slider, toggle } from '@lab/kit';
+import { defineParams, slider, toggle } from '@lab/kit';
 
 export const params = defineParams(
   {
-    color: color({ default: '#5b7cfa', description: 'The colour of the button and of the field in focus.' }),
     delay: slider({
       min: 200,
       max: 4000,

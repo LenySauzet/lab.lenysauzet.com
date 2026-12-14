@@ -55,7 +55,11 @@ function InputOTPSlot({
       )}
       {...props}
     >
-      {char}
+      {char && (
+        <span key={char} className="animate-in fade-in-0 blur-in-xs zoom-in-90 duration-200">
+          {char}
+        </span>
+      )}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000" />

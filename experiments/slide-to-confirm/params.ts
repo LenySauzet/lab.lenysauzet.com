@@ -1,7 +1,6 @@
-import { color, defineParams, slider } from '@lab/kit';
+import { defineParams, slider } from '@lab/kit';
 
 export const params = defineParams({
-  color: color({ default: '#5b7cfa', description: 'The colour of the handle and of the trail it leaves.' }),
   threshold: slider({
     min: 0.5,
     max: 0.98,

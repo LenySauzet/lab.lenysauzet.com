@@ -2,10 +2,9 @@ import { Loading03Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from 'cn';
 import { AnimatePresence, motion, useAnimate } from 'motion/react';
-import { useId, useState, type CSSProperties, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 
 export interface SubscribeProps {
-  color?: string;
   onSubscribe?: (email: string) => Promise<void>;
   className?: string;
 }
@@ -17,7 +16,7 @@ const HIDDEN = { opacity: 0, filter: 'blur(4px)', y: 6 };
 const SHOWN = { opacity: 1, filter: 'blur(0px)', y: 0 };
 const SPRING = { type: 'spring', duration: 0.45, bounce: 0.15 } as const;
 
-export function Subscribe({ color = '#5b7cfa', onSubscribe, className }: SubscribeProps) {
+export function Subscribe({ onSubscribe, className }: SubscribeProps) {
   const [status, setStatus] = useState<Status>('idle');
   const [email, setEmail] = useState('');
   const [problem, setProblem] = useState<string>();
@@ -45,7 +44,7 @@ export function Subscribe({ color = '#5b7cfa', onSubscribe, className }: Subscri
   };
 
   return (
-    <div style={{ '--subscribe': color } as CSSProperties} className={cn('flex w-full max-w-80 flex-col gap-2', className)}>
+    <div className={cn('flex w-full max-w-80 flex-col gap-2', className)}>
       <AnimatePresence mode="popLayout" initial={false}>
         {status === 'done' ? (
           <motion.div
@@ -54,10 +53,10 @@ export function Subscribe({ color = '#5b7cfa', onSubscribe, className }: Subscri
             animate={SHOWN}
             exit={HIDDEN}
             transition={SPRING}
-            className="flex h-12 items-center justify-between gap-3 rounded-full bg-foreground/[0.06] pr-2 pl-4 text-sm"
+            className="flex h-12 items-center justify-between gap-3 rounded-full bg-foreground/[0.07] pr-2 pl-4 text-sm"
           >
             <span className="flex min-w-0 items-center gap-2 text-foreground">
-              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--subscribe)] text-white">
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-background">
                 <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={2.5} />
               </span>
               <span className="truncate">You are on the list</span>
@@ -83,7 +82,7 @@ export function Subscribe({ color = '#5b7cfa', onSubscribe, className }: Subscri
             animate={SHOWN}
             exit={HIDDEN}
             transition={SPRING}
-            className="flex h-12 items-center gap-1 rounded-full bg-foreground/[0.06] p-1 pl-4 ring-1 ring-transparent transition-shadow focus-within:ring-[var(--subscribe)]/60 has-aria-invalid:ring-destructive/60"
+            className="flex h-12 items-center gap-1 rounded-full bg-foreground/[0.07] p-1 pl-4 ring-1 ring-transparent transition-shadow focus-within:ring-foreground/15 has-aria-invalid:ring-destructive/50"
           >
             <input
               type="email"
@@ -106,7 +105,7 @@ export function Subscribe({ color = '#5b7cfa', onSubscribe, className }: Subscri
               data-demo="submit"
               disabled={status === 'sending'}
               transition={SPRING}
-              className="relative grid h-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--subscribe)] px-4 text-sm font-medium text-white outline-none transition-[scale,filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none"
+              className="relative grid h-10 shrink-0 place-items-center overflow-hidden rounded-full bg-foreground px-4 text-sm font-medium text-background outline-none transition-[scale,opacity] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {status === 'sending' ? (

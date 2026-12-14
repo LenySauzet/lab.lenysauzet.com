@@ -11,7 +11,7 @@ const answer = (delay: number, fail: boolean) =>
 function Experiment({ values }: ComponentProps<Schema>) {
   return (
     <div className="grid size-full place-items-center p-6">
-      <Subscribe color={values.color} onSubscribe={() => answer(values.delay, values.fail)} />
+      <Subscribe onSubscribe={() => answer(values.delay, values.fail)} />
     </div>
   );
 }

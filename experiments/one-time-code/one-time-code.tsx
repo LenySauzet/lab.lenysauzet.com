@@ -3,12 +3,12 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from 'cn';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { AnimatePresence, motion, useAnimate } from 'motion/react';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '#components/ui/input-otp';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '#components/ui/input-otp';
 
 export interface OneTimeCodeProps {
-  color?: string;
+  length?: number;
   wait?: number;
   onVerify?: (code: string) => Promise<boolean>;
   className?: string;
@@ -16,23 +16,16 @@ export interface OneTimeCodeProps {
 
 type Status = 'typing' | 'checking' | 'wrong' | 'right';
 
-const LENGTH = 6;
-const HIDDEN = { opacity: 0, filter: 'blur(4px)', y: 4 };
-const SHOWN = { opacity: 1, filter: 'blur(0px)', y: 0 };
+const HIDDEN = { opacity: 0, filter: 'blur(6px)', scale: 0.9 };
+const SHOWN = { opacity: 1, filter: 'blur(0px)', scale: 1 };
+const SPRING = { type: 'spring', duration: 0.45, bounce: 0.2 } as const;
 
-const NOTES: Record<Status, string> = {
-  typing: 'Enter the code we sent you.',
-  checking: 'Checking…',
-  wrong: 'That code is not right.',
-  right: 'Verified',
-};
-
-export function OneTimeCode({ color = '#5b7cfa', wait = 30, onVerify, className }: OneTimeCodeProps) {
+export function OneTimeCode({ length = 4, wait = 30, onVerify, className }: OneTimeCodeProps) {
   const [code, setCode] = useState('');
   const [status, setStatus] = useState<Status>('typing');
+  const [restarted, setRestarted] = useState(false);
   const [left, setLeft] = useState(wait);
   const [scope, animate] = useAnimate<HTMLDivElement>();
-  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (left <= 0 || status === 'right') return;
@@ -47,78 +40,89 @@ export function OneTimeCode({ color = '#5b7cfa', wait = 30, onVerify, className 
     setStatus('wrong');
     await animate(scope.current, { x: [0, -8, 8, -5, 5, 0] }, { duration: 0.4 });
     setCode('');
-    input.current?.focus();
   };
 
   const restart = () => {
     setCode('');
     setStatus('typing');
     setLeft(wait);
-    input.current?.focus();
+    setRestarted(true);
   };
 
-  const slot = (index: number) => (
-    <InputOTPSlot
-      key={index}
-      index={index}
-      aria-invalid={status === 'wrong' || undefined}
-      className={cn(
-        'size-12 text-lg transition-[border-color,background-color,color,box-shadow] duration-300 data-[active=true]:border-[var(--code)] data-[active=true]:ring-[var(--code)]/30',
-        status === 'checking' && 'animate-pulse',
-        status === 'right' && 'border-[var(--code)]/50 bg-[var(--code)]/10 text-[var(--code)]',
-      )}
-    />
-  );
-
   return (
-    <div style={{ '--code': color } as CSSProperties} className={cn('flex flex-col items-center gap-4', className)}>
-      <div ref={scope}>
-        <InputOTP
-          ref={input}
-          data-demo="code"
-          maxLength={LENGTH}
-          pattern={REGEXP_ONLY_DIGITS}
-          value={code}
-          disabled={status === 'checking'}
-          readOnly={status === 'right'}
-          onChange={(value) => {
-            setCode(value);
-            if (status === 'wrong') setStatus('typing');
-          }}
-          onComplete={verify}
-          aria-label="One-time code"
-        >
-          <InputOTPGroup>{[0, 1, 2].map(slot)}</InputOTPGroup>
-          <InputOTPSeparator className="px-1 text-muted-foreground" />
-          <InputOTPGroup>{[3, 4, 5].map(slot)}</InputOTPGroup>
-        </InputOTP>
-      </div>
-      <div className="flex h-5 items-center text-sm">
+    <div className={cn('flex flex-col items-center gap-5', className)}>
+      <div className="grid h-14 place-items-center">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.p
-            key={status}
-            aria-live="polite"
-            initial={HIDDEN}
-            animate={SHOWN}
-            exit={HIDDEN}
-            className={cn(
-              'flex items-center gap-1.5',
-              status === 'wrong' ? 'text-destructive' : status === 'right' ? 'text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {status === 'right' && <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.5} className="text-[var(--code)]" />}
-            {NOTES[status]}
-          </motion.p>
+          {status === 'right' ? (
+            <motion.div
+              key="right"
+              initial={HIDDEN}
+              animate={SHOWN}
+              exit={HIDDEN}
+              transition={SPRING}
+              role="status"
+              className="flex h-12 items-center gap-2 rounded-full bg-foreground/[0.07] px-5 text-sm text-foreground"
+            >
+              <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2} />
+              Verified
+            </motion.div>
+          ) : (
+            <motion.div key="code" ref={scope} initial={HIDDEN} animate={SHOWN} exit={HIDDEN} transition={SPRING}>
+              <InputOTP
+                data-demo="code"
+                autoFocus={restarted}
+                maxLength={length}
+                pattern={REGEXP_ONLY_DIGITS}
+                value={code}
+                disabled={status === 'checking'}
+                onChange={(value) => {
+                  setCode(value);
+                  if (status === 'wrong') setStatus('typing');
+                }}
+                onComplete={verify}
+                aria-label="One-time code"
+                containerClassName="has-disabled:opacity-100"
+              >
+                <InputOTPGroup className="gap-2">
+                  {Array.from({ length }, (_, index) => (
+                    <InputOTPSlot
+                      key={index}
+                      index={index}
+                      aria-invalid={status === 'wrong' || undefined}
+                      className={cn(
+                        'size-12 rounded-xl border-0 bg-foreground/[0.07] text-lg shadow-none transition-[background-color,color,box-shadow,opacity] duration-200 first:rounded-xl last:rounded-xl dark:bg-foreground/[0.07] data-[active=true]:ring-1 data-[active=true]:ring-foreground/25 aria-invalid:text-destructive data-[active=true]:aria-invalid:ring-destructive/40',
+                        status === 'checking' && 'animate-pulse',
+                      )}
+                    />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
-      <button
-        type="button"
-        disabled={status !== 'right' && left > 0}
-        onClick={restart}
-        className="h-8 rounded-full px-3 text-xs text-muted-foreground tabular-nums outline-none transition-[color,scale,opacity] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-95 disabled:pointer-events-none disabled:opacity-60"
-      >
-        {status === 'right' ? 'Start over' : left > 0 ? `Resend in 0:${String(left).padStart(2, '0')}` : 'Resend code'}
-      </button>
+      <div className="flex h-8 items-center text-xs text-muted-foreground">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {status === 'wrong' ? (
+            <motion.p key="wrong" aria-live="polite" initial={HIDDEN} animate={SHOWN} exit={HIDDEN} className="text-destructive">
+              That code is not right
+            </motion.p>
+          ) : (
+            <motion.button
+              key="again"
+              type="button"
+              disabled={status !== 'right' && left > 0}
+              onClick={restart}
+              initial={HIDDEN}
+              animate={SHOWN}
+              exit={HIDDEN}
+              className="h-8 rounded-full px-3 tabular-nums outline-none transition-[color,scale] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-95 disabled:pointer-events-none disabled:opacity-60"
+            >
+              {status === 'right' ? 'Start over' : left > 0 ? `Resend in 0:${String(left).padStart(2, '0')}` : 'Resend code'}
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
