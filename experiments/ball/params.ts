@@ -15,7 +15,7 @@ export const params = defineParams(
       max: 1,
       step: 0.01,
       default: 0.2,
-      description: 'How far it follows past the edge of the stage before springing back.',
+      description: 'How far it follows past the edge of the stage, resisting, before springing back.',
     }),
     grip: slider({
       min: 0,
