@@ -1,0 +1,25 @@
+{
+  "name": "@lab/menu",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#components/*": "./components/*.tsx"
+  },
+  "exports": {
+    "./meta": "./meta.ts",
+    "./params": "./params.ts",
+    "./experiment": "./experiment.tsx"
+  },
+  "dependencies": {
+    "@hugeicons/core-free-icons": "4.5.0",
+    "@hugeicons/react": "1.1.11",
+    "@lab/kit": "workspace:*",
+    "@lab/react": "workspace:*",
+    "cn": "0.5.2",
+    "motion": "15.0.2",
+    "radix-ui": "1.8.4"
+  },
+  "peerDependencies": {
+    "react": "*"
+  }
+}

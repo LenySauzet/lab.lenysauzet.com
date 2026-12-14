@@ -32,8 +32,18 @@ experiment: ESLint enforces it.
   node runs on `performance.now()`): only the contract's time holds under reduced motion
   and skips the gap of a hidden tab.
 - **An interface is its own React root**, sharing the page's React but not its context:
-  it styles itself with Tailwind and the page's tokens, so `'theme'` suits it. It shows no
-  pipette, having no pixels to read, and declares `react` as a peer, never a version.
+  it styles itself with Tailwind and the page's tokens, so `'theme'` suits it. Its pipette
+  is the browser's, having no pixels of its own to read, and it declares `react` as a peer,
+  never a version.
+- **An interface is two files**: the component itself, which takes props and knows nothing
+  of the Lab, and `experiment.tsx`, which hands it the values. `defineComponent` also gives
+  the `surface` element: pass it as the `container` of anything that portals (a menu, a
+  popover), or it lands on `body`, outside the stage and its recordings.
+- **shadcn in an experiment** is set up there: a `components.json` whose aliases are the
+  package's own `#components` imports (`package.json#imports`), with `utils` pointing at the
+  `cn` package. `bunx shadcn@latest add <item>` run in the folder then writes into it. The
+  theme carries shadcn's standard tokens (`popover`, `accent`, `muted`, `destructive`,
+  `input`) and its `caret-blink` animation, so its components need nothing more.
 - **`stage.tone`** themes the page while the experiment is shown: fixed, `'theme'` for the
   visitor's choice, or read from the values. A specimen on a pale ground takes
   `paleStage` from `@lab/specimen/stage` in both `meta.ts` and `experiment.ts`, so the two

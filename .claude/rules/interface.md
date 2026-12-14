@@ -49,9 +49,11 @@ paths:
   - `Choice` and `ColorPicker` press inside an unscaled trigger: the popover measures the
     trigger as it opens. Their popovers carry `data-panel-popup`, which keeps the panel awake.
   - `ColorPicker` holds hue and saturation in HSV, so a grey or black hex keeps them. Its
-    eyedropper is the stage's `Loupe`, not the browser's `EyeDropper`, whose macOS sampler
-    can hold every click on the screen. While it picks, the popover ignores outside presses,
-    and the loupe stops its own clicks before Radix reads them on the document.
+    eyedropper reads a canvas through the stage's `Loupe`. A DOM surface has no pixels to
+    read, so there it is the browser's `EyeDropper`, where one exists (Chromium), and hidden
+    elsewhere. Never open that one from an automated browser: its macOS sampler holds every
+    click on the screen until a person closes it. While either picks, the popover ignores
+    outside presses, and the loupe stops its own clicks before Radix reads them.
   - Its height is capped by the room below it (`--panel-y`), so opening sections scrolls it.
 - **The toolbar has one hint**, not a tooltip per button (`components/Hint`), sized by its
   label in CSS. Its position, width and the arriving label's offset run on one spring, so

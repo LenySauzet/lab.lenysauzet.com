@@ -118,11 +118,39 @@
     "video": "video-275b3ea3d3.mp4",
     "preview": "preview-2f6387fe74.mp4"
   },
-  "controls": {
-    "fingerprint": "ebe5d8b41e888273",
-    "poster": "poster-47a99890e8.jpg",
-    "thumbnail": "thumbnail-ba500d200f.jpg",
-    "video": "video-105a7dc2b7.mp4",
-    "preview": "preview-10f229df6c.mp4"
+  "ball": {
+    "fingerprint": "cccb9f29e7629cea",
+    "poster": "poster-1da580aad7.jpg",
+    "thumbnail": "thumbnail-b76792047b.jpg",
+    "video": "video-e6e26528c4.mp4",
+    "preview": "preview-d9cf3c7f09.mp4"
+  },
+  "menu": {
+    "fingerprint": "742756539ab9a5c7",
+    "poster": "poster-e2b6a3e82f.jpg",
+    "thumbnail": "thumbnail-01f3f63ad2.jpg",
+    "video": "video-dca140f987.mp4",
+    "preview": "preview-3ee37182f8.mp4"
+  },
+  "one-time-code": {
+    "fingerprint": "8a70e154e17228fe",
+    "poster": "poster-98de7788bd.jpg",
+    "thumbnail": "thumbnail-6a56c55f56.jpg",
+    "video": "video-ff30c36816.mp4",
+    "preview": "preview-ce5998e30e.mp4"
+  },
+  "slide-to-confirm": {
+    "fingerprint": "9f491c99611bf90e",
+    "poster": "poster-c63734d709.jpg",
+    "thumbnail": "thumbnail-0ab695fde5.jpg",
+    "video": "video-8d41d55a59.mp4",
+    "preview": "preview-4713170883.mp4"
+  },
+  "subscribe": {
+    "fingerprint": "8deda4b0828630c8",
+    "poster": "poster-3ceba58e47.jpg",
+    "thumbnail": "thumbnail-882e5d8433.jpg",
+    "video": "video-aa4306d8ac.mp4",
+    "preview": "preview-3f244b0eab.mp4"
   }
 }

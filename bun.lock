@@ -7,10 +7,10 @@
       "dependencies": {
         "@hugeicons/core-free-icons": "^4.5.0",
         "@hugeicons/react": "^1.1.11",
+        "@lab/ball": "workspace:*",
         "@lab/capsule": "workspace:*",
         "@lab/chalk": "workspace:*",
         "@lab/cone": "workspace:*",
-        "@lab/controls": "workspace:*",
         "@lab/cube": "workspace:*",
         "@lab/dodecahedron": "workspace:*",
         "@lab/garnet": "workspace:*",
@@ -18,12 +18,16 @@
         "@lab/jade": "workspace:*",
         "@lab/kit": "workspace:*",
         "@lab/knot": "workspace:*",
+        "@lab/menu": "workspace:*",
         "@lab/monolith": "workspace:*",
         "@lab/octahedron": "workspace:*",
+        "@lab/one-time-code": "workspace:*",
         "@lab/orb": "workspace:*",
         "@lab/paper": "workspace:*",
         "@lab/porcelain": "workspace:*",
+        "@lab/slide-to-confirm": "workspace:*",
         "@lab/specimen": "workspace:*",
+        "@lab/subscribe": "workspace:*",
         "@lab/tetrahedron": "workspace:*",
         "@lab/torus": "workspace:*",
         "clsx": "^2.1.1",
@@ -51,6 +55,18 @@
         "tailwindcss": "^4.3.5",
         "typescript": "^5",
         "vitest": "^5.1.2",
+      },
+    },
+    "experiments/ball": {
+      "name": "@lab/ball",
+      "dependencies": {
+        "@lab/kit": "workspace:*",
+        "@lab/react": "workspace:*",
+        "cn": "0.5.2",
+        "motion": "15.0.2",
+      },
+      "peerDependencies": {
+        "react": "*",
       },
     },
     "experiments/capsule": {
@@ -84,17 +100,6 @@
       },
       "devDependencies": {
         "@types/three": "0.187.0",
-      },
-    },
-    "experiments/controls": {
-      "name": "@lab/controls",
-      "dependencies": {
-        "@lab/kit": "workspace:*",
-        "@lab/react": "workspace:*",
-        "motion": "15.0.2",
-      },
-      "peerDependencies": {
-        "react": "*",
       },
     },
     "experiments/cube": {
@@ -163,6 +168,21 @@
         "@types/three": "0.187.0",
       },
     },
+    "experiments/menu": {
+      "name": "@lab/menu",
+      "dependencies": {
+        "@hugeicons/core-free-icons": "4.5.0",
+        "@hugeicons/react": "1.1.11",
+        "@lab/kit": "workspace:*",
+        "@lab/react": "workspace:*",
+        "cn": "0.5.2",
+        "motion": "15.0.2",
+        "radix-ui": "1.8.4",
+      },
+      "peerDependencies": {
+        "react": "*",
+      },
+    },
     "experiments/monolith": {
       "name": "@lab/monolith",
       "dependencies": {
@@ -183,6 +203,21 @@
       },
       "devDependencies": {
         "@types/three": "0.187.0",
+      },
+    },
+    "experiments/one-time-code": {
+      "name": "@lab/one-time-code",
+      "dependencies": {
+        "@hugeicons/core-free-icons": "4.5.0",
+        "@hugeicons/react": "1.1.11",
+        "@lab/kit": "workspace:*",
+        "@lab/react": "workspace:*",
+        "cn": "0.5.2",
+        "input-otp": "1.5.0",
+        "motion": "15.0.2",
+      },
+      "peerDependencies": {
+        "react": "*",
       },
     },
     "experiments/orb": {
@@ -216,6 +251,34 @@
       },
       "devDependencies": {
         "@types/three": "0.187.0",
+      },
+    },
+    "experiments/slide-to-confirm": {
+      "name": "@lab/slide-to-confirm",
+      "dependencies": {
+        "@hugeicons/core-free-icons": "4.5.0",
+        "@hugeicons/react": "1.1.11",
+        "@lab/kit": "workspace:*",
+        "@lab/react": "workspace:*",
+        "cn": "0.5.2",
+        "motion": "15.0.2",
+      },
+      "peerDependencies": {
+        "react": "*",
+      },
+    },
+    "experiments/subscribe": {
+      "name": "@lab/subscribe",
+      "dependencies": {
+        "@hugeicons/core-free-icons": "4.5.0",
+        "@hugeicons/react": "1.1.11",
+        "@lab/kit": "workspace:*",
+        "@lab/react": "workspace:*",
+        "cn": "0.5.2",
+        "motion": "15.0.2",
+      },
+      "peerDependencies": {
+        "react": "*",
       },
     },
     "experiments/tetrahedron": {
@@ -468,13 +531,13 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
+    "@lab/ball": ["@lab/ball@workspace:experiments/ball"],
+
     "@lab/capsule": ["@lab/capsule@workspace:experiments/capsule"],
 
     "@lab/chalk": ["@lab/chalk@workspace:experiments/chalk"],
 
     "@lab/cone": ["@lab/cone@workspace:experiments/cone"],
-
-    "@lab/controls": ["@lab/controls@workspace:experiments/controls"],
 
     "@lab/cube": ["@lab/cube@workspace:experiments/cube"],
 
@@ -490,9 +553,13 @@
 
     "@lab/knot": ["@lab/knot@workspace:experiments/knot"],
 
+    "@lab/menu": ["@lab/menu@workspace:experiments/menu"],
+
     "@lab/monolith": ["@lab/monolith@workspace:experiments/monolith"],
 
     "@lab/octahedron": ["@lab/octahedron@workspace:experiments/octahedron"],
+
+    "@lab/one-time-code": ["@lab/one-time-code@workspace:experiments/one-time-code"],
 
     "@lab/orb": ["@lab/orb@workspace:experiments/orb"],
 
@@ -502,7 +569,11 @@
 
     "@lab/react": ["@lab/react@workspace:packages/react"],
 
+    "@lab/slide-to-confirm": ["@lab/slide-to-confirm@workspace:experiments/slide-to-confirm"],
+
     "@lab/specimen": ["@lab/specimen@workspace:packages/specimen"],
+
+    "@lab/subscribe": ["@lab/subscribe@workspace:experiments/subscribe"],
 
     "@lab/tetrahedron": ["@lab/tetrahedron@workspace:experiments/tetrahedron"],
 
@@ -920,6 +991,8 @@
 
     "cmdk": ["cmdk@1.1.1", "", { "dependencies": { "@radix-ui/react-compose-refs": "^1.1.1", "@radix-ui/react-dialog": "^1.1.6", "@radix-ui/react-id": "^1.1.0", "@radix-ui/react-primitive": "^2.0.2" }, "peerDependencies": { "react": "^18 || ^19 || ^19.0.0-rc", "react-dom": "^18 || ^19 || ^19.0.0-rc" } }, "sha512-Vsv7kFaXm+ptHDMZ7izaRsP70GgrW9NBNGswt9OZaVBLlE0SNpDq8eu/VGXyF9r7M0azK3Wy7OlYXsuyYLFzHg=="],
 
+    "cn": ["cn@0.5.2", "", { "bin": { "cn": "bin/cn.mjs" } }, "sha512-wm10E6iuJ37rALOw3D+3cfaXXZSLNMh2uxpQn3dNICqfJM59yXqgbA9/9Iiz155j5kYNLdK6WreNdW3NQtx3OQ=="],
+
     "color-convert": ["color-convert@2.0.1", "", { "dependencies": { "color-name": "~1.1.4" } }, "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ=="],
 
     "color-name": ["color-name@1.1.4", "", {}, "sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA=="],
@@ -1115,6 +1188,8 @@
     "import-fresh": ["import-fresh@3.3.1", "", { "dependencies": { "parent-module": "^1.0.0", "resolve-from": "^4.0.0" } }, "sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ=="],
 
     "imurmurhash": ["imurmurhash@0.1.4", "", {}, "sha512-JmXMZ6wuvDmLiHEml9ykzqO6lwFbof0GG4IkcGaENdCRDDmMVnny7s5HsIgHCbaq0w2MyPhDqkhTUgS2LU2PHA=="],
+
+    "input-otp": ["input-otp@1.5.0", "", { "peerDependencies": { "react": "^16.8 || ^17.0 || ^18.0 || ^19.0.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0.0 || ^19.0.0-rc" } }, "sha512-3AcfdW1sNG0FmSA5hHMBXG7jNW5CdcdKs8ln8JOmn6S2SRkoXoJx+2UwC+ZvjflfnOdHJx0SfQ9/YjlxVYLtGQ=="],
 
     "internal-slot": ["internal-slot@1.1.0", "", { "dependencies": { "es-errors": "^1.3.0", "hasown": "^2.0.2", "side-channel": "^1.1.0" } }, "sha512-4gd7VpWNQNB4UKKCFFVcp1AVv+FMOgs9NKzjHKusc8jTMhd5eL1NqQqOpE0KzMds804/yHlglp3uxgluOqAPLw=="],
 

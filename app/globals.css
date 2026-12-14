@@ -5,7 +5,20 @@
 @custom-variant data-selected (&:where([data-selected='true']));
 
 @theme {
+  --animate-caret-blink: caret-blink 1.25s ease-out infinite;
   --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.08);
+
+  @keyframes caret-blink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
 @theme inline {
@@ -16,6 +29,13 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
   --color-primary: var(--primary);
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle-foreground: var(--subtle-foreground);
@@ -43,6 +63,13 @@
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 var(--base-hue));
   --card: oklch(0.98 0.004 var(--base-hue));
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 var(--base-hue));
+  --accent: oklch(0.955 0.006 var(--base-hue));
+  --accent-foreground: oklch(0.141 0.005 var(--base-hue));
+  --muted: oklch(0.955 0.006 var(--base-hue));
+  --destructive: oklch(0.577 0.245 27.325);
+  --input: oklch(0.9 0.005 var(--base-hue));
   --primary: oklch(0.615 0.168 var(--base-hue));
   --muted-foreground: oklch(0.4047 0.038 var(--base-hue));
   --subtle-foreground: oklch(0.5013 0.047 var(--base-hue));
@@ -57,6 +84,13 @@
   --background: oklch(14.68% 0.01 var(--base-hue));
   --foreground: oklch(93.66% 0.027 var(--base-hue));
   --card: oklch(0.1675 0.011 var(--base-hue));
+  --popover: oklch(0.19 0.012 var(--base-hue));
+  --popover-foreground: oklch(93.66% 0.027 var(--base-hue));
+  --accent: oklch(0.26 0.018 var(--base-hue));
+  --accent-foreground: oklch(93.66% 0.027 var(--base-hue));
+  --muted: oklch(0.23 0.016 var(--base-hue));
+  --destructive: oklch(0.704 0.191 22.216);
+  --input: oklch(0.28 0.018 var(--base-hue));
   --muted-foreground: oklch(77.16% 0.028 var(--base-hue));
   --subtle-foreground: oklch(66.65% 0.04 var(--base-hue));
   --border: oklch(24.84% 0.018 var(--base-hue));
