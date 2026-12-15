@@ -8,10 +8,11 @@ import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import type { Loaded } from '@/lib/experiments/types';
 import { read, write } from '@/lib/stage/address';
 import { shortfallOf, type Shortfall } from '@/lib/stage/capabilities';
-import { lastPointer } from '@/lib/stage/pointer';
+import { stagePointer } from '@/lib/stage/pointer';
 import { run } from '@/lib/stage/run';
 import { cn } from '@/lib/utils';
 
+import { Demo } from '../Demo';
 import { Fallback } from './Fallback';
 
 interface StageProps {
@@ -23,6 +24,7 @@ interface StageProps {
 
 export function Stage({ load, needs, id, media }: StageProps) {
   const [surface, setSurface] = useState<HTMLElement | null>(null);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   const [loaded, setLoaded] = useState<Loaded>();
   const reduced = usePrefersReducedMotion();
   const still = useRef(reduced);
@@ -68,7 +70,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
       surface,
       params: store,
       still: () => still.current || !!useStage.getState().paused,
-      pointer: lastPointer(),
+      pointer: stagePointer,
       onMounted: ({ engine }) => {
         if (wanted()) useStage.setState({ store, engine, capture, drawn: id });
         setShown(true);
@@ -88,7 +90,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
     shown && 'opacity-100',
   );
   return (
-    <div className="absolute inset-0">
+    <div ref={setRoot} className="absolute inset-0">
       {loaded && isView(loaded.mount) ? (
         <div ref={setSurface} data-surface="dom" data-ready={shown || undefined} className={cn('absolute inset-0', reveal)} />
       ) : (
@@ -103,6 +105,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
         />
       )}
       {failure && <Fallback media={media} reason={failure} />}
+      {shown && loaded?.demo && root && <Demo demo={loaded.demo} root={root} />}
     </div>
   );
 }

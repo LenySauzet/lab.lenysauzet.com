@@ -81,6 +81,8 @@ export function Ball({ size = 56, stretch = 0.5, give = 0.2, grip = 0.5, classNa
   return (
     <div ref={bounds} className={cn('grid size-full place-items-center', className)}>
       <motion.div
+        role="img"
+        aria-label="Ball"
         onPointerDown={hold}
         onPointerMove={move}
         onPointerUp={release}

@@ -4,29 +4,39 @@ export const isSlug = (slug: string) => SLUG.test(slug);
 
 const identifier = (slug: string) => `meta_${slug.replaceAll('-', '_')}`;
 
+export interface Source {
+  slug: string;
+  demo: boolean;
+}
+
 const params = (slug: string) => `async () => (await import('@lab/${slug}/params')).params`;
 
-const load = (slug: string) =>
-  `async () => { const [{ default: mount }, { params }] = await Promise.all([import('@lab/${slug}/experiment'), import('@lab/${slug}/params')]); return loaded(mount, params); }`;
+const load = ({ slug, demo }: Source) =>
+  demo
+    ? `async () => { const [{ default: mount }, { params }, { default: demo }] = await Promise.all([import('@lab/${slug}/experiment'), import('@lab/${slug}/params'), import('@lab/${slug}/demo')]); return loaded(mount, params, demo); }`
+    : `async () => { const [{ default: mount }, { params }] = await Promise.all([import('@lab/${slug}/experiment'), import('@lab/${slug}/params')]); return loaded(mount, params); }`;
 
-export const registrySource = (slugs: readonly string[]) =>
+export const registrySource = (sources: readonly Source[]) =>
   [
     "import type { Entry } from './types';",
     '',
-    ...slugs.map((slug) => `import ${identifier(slug)} from '@lab/${slug}/meta';`),
+    ...sources.map(({ slug }) => `import ${identifier(slug)} from '@lab/${slug}/meta';`),
     '',
     'export const registry: readonly Entry[] = [',
-    ...slugs.map((slug) => `  { slug: '${slug}', meta: ${identifier(slug)}, params: ${params(slug)} },`),
+    ...sources.map(
+      ({ slug, demo }) =>
+        `  { slug: '${slug}', meta: ${identifier(slug)}, params: ${params(slug)}${demo ? ', demo: true' : ''} },`,
+    ),
     '];',
     '',
   ].join('\n');
 
-export const loadersSource = (slugs: readonly string[]) =>
+export const loadersSource = (sources: readonly Source[]) =>
   [
     "import { loaded, type Loaded } from './types';",
     '',
     'export const loaders: Readonly<Record<string, () => Promise<Loaded>>> = {',
-    ...slugs.map((slug) => `  '${slug}': ${load(slug)},`),
+    ...sources.map((source) => `  '${source.slug}': ${load(source)},`),
     '};',
     '',
   ].join('\n');

@@ -5,14 +5,17 @@ import { useRouter } from 'next/navigation';
 
 import { Hint, useHint } from '@/components/Hint';
 import { CommandIcon } from '@/components/icons/command';
+import { CursorPointer01Icon } from '@/components/icons/cursor-pointer-01';
 import { FullScreenIcon } from '@/components/icons/full-screen';
 import { GithubIcon } from '@/components/icons/github';
 import { InformationCircleIcon } from '@/components/icons/information-circle';
 import { SlidersHorizontalIcon } from '@/components/icons/sliders-horizontal';
+import { useDemo } from '@/hooks/use-demo';
 import { useGlyph } from '@/hooks/use-glyph';
 import { usePalette } from '@/hooks/use-palette';
 import { usePanelOpen } from '@/hooks/use-panel-open';
 import { keyLabel, modifierLabel, platformOf, TOGGLE_KEY } from '@/lib/keys';
+import { findEntry } from '@/lib/experiments/catalogue';
 import { previewOf, site, sourceOf } from '@/lib/site';
 
 const BUTTON =
@@ -42,6 +45,10 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
   const preview = useGlyph(FullScreenIcon);
   const source = useGlyph(GithubIcon);
   const commands = useGlyph(CommandIcon);
+  const demo = useGlyph(CursorPointer01Icon);
+  const playing = useDemo((state) => state.playing);
+  const setPlaying = useDemo((state) => state.setPlaying);
+  const demoed = slug !== undefined && findEntry(slug)?.demo;
   const hint = useHint();
 
   return (
@@ -56,6 +63,18 @@ export function Toolbar({ slug, info, onInfo }: ToolbarProps) {
           className={BUTTON}
         >
           {about.glyph}
+        </button>
+      )}
+      {demoed && (
+        <button
+          type="button"
+          aria-label="Play the demo"
+          aria-pressed={playing}
+          {...hint.on('demo', playing ? 'Stop the demo' : 'Demo', demo.play)}
+          onClick={() => setPlaying(!playing)}
+          className={BUTTON}
+        >
+          {demo.glyph}
         </button>
       )}
       {slug && (

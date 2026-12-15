@@ -165,7 +165,7 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
       setPointed(undefined);
     };
     const follow = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
+      if (!event.isTrusted || event.pointerType === 'touch') return;
       const left = nav.current?.getBoundingClientRect().left ?? 0;
       const x = event.clientX - left;
       if (!inside && x >= 0 && x < EDGE) {
@@ -174,12 +174,12 @@ export function IndexRail({ current, pinned = false }: IndexRailProps) {
         timer.current = window.setTimeout(() => setNear(true), OPEN_DELAY);
       } else if (inside && (x < 0 || x > reach.current)) leave();
     };
-    const out = (event: PointerEvent) => !event.relatedTarget && inside && leave();
-    window.addEventListener('pointermove', follow, { passive: true });
-    document.addEventListener('pointerout', out);
+    const out = (event: PointerEvent) => event.isTrusted && !event.relatedTarget && inside && leave();
+    window.addEventListener('pointermove', follow, { capture: true, passive: true });
+    window.addEventListener('pointerout', out, { capture: true });
     return () => {
-      window.removeEventListener('pointermove', follow);
-      document.removeEventListener('pointerout', out);
+      window.removeEventListener('pointermove', follow, { capture: true });
+      window.removeEventListener('pointerout', out, { capture: true });
     };
   }, []);
 
