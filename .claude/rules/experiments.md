@@ -48,8 +48,12 @@ experiment: ESLint enforces it.
 - **A demo finds its targets as a screen reader does**, by role and accessible name
   (`{ role: 'button', name: 'Subscribe' }`), or at a spot given as a fraction of the stage:
   a control a demo cannot find is a control a screen reader cannot name. A drag can end at
-  an offset from where it took hold (`{ dx, dy }`), for what moves. It plays in a loop, so
-  it ends where it began, and the recording films it rather than sweeping the pointer.
+  an offset from where it took hold (`{ dx, dy }`), for what moves, and never closer than
+  24 px to the stage's edge. It plays in laps: each starts with a rest at home and ends
+  walking back there, so a demo that also puts its component back films as a seamless loop.
+  `color` gives its cursor the experiment's own colour; the Lab's accent otherwise.
+- **A scene reads the pointer from `context.pointer.at`**, never from `window`: the stage
+  feeds it the visitor's pointer, or the demo cursor while a demo plays.
 - **`stage.tone`** themes the page while the experiment is shown: fixed, `'theme'` for the
   visitor's choice, or read from the values. A specimen on a pale ground takes
   `paleStage` from `@lab/specimen/stage` in both `meta.ts` and `experiment.ts`, so the two
@@ -94,7 +98,9 @@ Commit it with the change.
   when a manifest or GitHub cannot be read. Nothing else may write to `lab/`.
 - `record` drops the entry of an experiment that no longer exists; `--stale` warns of it.
 - Playwright's clock drives time, one frame per step, so a slow machine films the same
-  clip; the pointer traces a slow loop and the clip's last half second fades into its
-  first. A scene that fails (an error, the fallback, a blank frame, three minutes) keeps
+  clip. A scene without a demo films eight seconds while the pointer traces a slow loop,
+  and its last half second fades into its first. A demo films exactly one lap; a DOM scene
+  whose last frame differs from its first dips through the stage background instead, so two
+  layouts never overlap. A scene that fails (an error, the fallback, a blank frame, three minutes) keeps
   its media, uploads nothing and lets the rest finish.
 - An experiment that is not recorded yet has no media: its thumbnail is its title.

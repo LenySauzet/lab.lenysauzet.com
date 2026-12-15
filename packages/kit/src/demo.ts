@@ -17,9 +17,12 @@ export interface Offset {
 
 export type Step = { move: Place } | { click: Place } | { drag: Place; to: Place | Offset } | { type: string } | { wait: number };
 
-export type Demo = readonly Step[];
+export interface Demo {
+  color?: string;
+  steps: readonly Step[];
+}
 
-export const defineDemo = (steps: Demo): Demo => steps;
+export const defineDemo = (demo: Demo): Demo => demo;
 
 export const isSpot = (place: Place | Offset): place is Spot => 'x' in place;
 

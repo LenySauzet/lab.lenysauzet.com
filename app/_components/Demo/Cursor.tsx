@@ -1,6 +1,6 @@
 'use client';
 
-import { useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import type { Cursor as CursorState } from '@/lib/demo/play';
@@ -20,39 +20,35 @@ export interface CursorHandle {
 }
 
 function Marks({ shape: current, fresh }: { shape: Shape; fresh?: boolean }) {
-  return (Object.entries(MARKS) as [Shape, (typeof MARKS)[Shape]][]).map(([shape, { box, hotspot, scale = 1, layers }]) => (
+  return (Object.entries(MARKS) as [Shape, (typeof MARKS)[Shape]][]).map(([shape, { box, hotspot, layers }]) => (
     <svg
       key={shape}
       data-active={shape === current || undefined}
-      width={box.width * scale}
-      height={box.height * scale}
+      width={box.width}
+      height={box.height}
       viewBox={`0 0 ${box.width} ${box.height}`}
       overflow="visible"
-      style={{
-        translate: `${-hotspot.x * scale}px ${-hotspot.y * scale}px`,
-        transformOrigin: `${hotspot.x * scale}px ${hotspot.y * scale}px`,
-      }}
+      style={{ translate: `${-hotspot.x}px ${-hotspot.y}px`, transformOrigin: `${hotspot.x}px ${hotspot.y}px` }}
       className={cn(
         'absolute top-0 left-0 opacity-0 data-active:opacity-100',
         fresh &&
           'scale-50 blur-[2px] transition-[opacity,scale,filter] duration-150 ease-out data-active:scale-100 data-active:blur-none motion-reduce:transition-none',
       )}
     >
-      {layers.map(({ tone, d, rim }, index) => (
-        <path
-          key={index}
-          d={d}
-          fillRule="evenodd"
-          strokeWidth={rim}
-          strokeLinejoin="round"
-          className={tone === 'paper' ? cn('fill-white', rim && 'stroke-white') : cn('fill-primary', rim && 'stroke-primary')}
-        />
+      {layers.map(({ tone, d }, index) => (
+        <path key={index} d={d} fillRule="evenodd" className={tone === 'paper' ? 'fill-white' : 'fill-(--cursor)'} />
       ))}
     </svg>
   ));
 }
 
-export function Cursor({ shown, ref }: { shown: boolean; ref: Ref<CursorHandle> }) {
+interface CursorProps {
+  shown: boolean;
+  color?: string;
+  ref: Ref<CursorHandle>;
+}
+
+export function Cursor({ shown, color = 'var(--primary)', ref }: CursorProps) {
   const still = usePrefersReducedMotion();
   const ink = useRef<HTMLDivElement>(null);
   const pose = useRef<HTMLDivElement>(null);
@@ -92,6 +88,7 @@ export function Cursor({ shown, ref }: { shown: boolean; ref: Ref<CursorHandle> 
   return (
     <div
       aria-hidden
+      style={{ '--cursor': color } as CSSProperties}
       className={cn(
         'pointer-events-none fixed inset-0 z-50 opacity-0 transition-opacity duration-300 motion-reduce:transition-none',
         shown && 'opacity-100',

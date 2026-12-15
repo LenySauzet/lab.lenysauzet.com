@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { Recordings } from '@/lib/cdn';
 
 import { fingerprintOf, workspaceOf } from './manifest';
-import { encodeArgs, RECORDING, SCENE_ONLY, stillArgs } from './plan';
+import { CROSSFADE, encodeArgs, LOOP_FRAMES, masterArgs, RECORDING, SCENE_ONLY, stillArgs } from './plan';
 import { run } from './shell';
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -24,7 +24,10 @@ const DEMO_SOURCES = ['lib/demo', 'app/_components/Demo'];
 const SETTINGS = {
   RECORDING,
   SCENE_ONLY,
-  encode: encodeArgs({ video: 'video', preview: 'preview' }),
+  master: masterArgs('master'),
+  encode: [CROSSFADE, { kind: 'dip', background: 'background' } as const].map((seam) =>
+    encodeArgs('master', { video: 'video', preview: 'preview' }, LOOP_FRAMES, seam),
+  ),
   still: stillArgs('still', { poster: 'poster', thumbnail: 'thumbnail' }),
 };
 

@@ -16,13 +16,16 @@ export interface PlayOptions {
   draw: (cursor: Cursor) => void;
   signal: AbortSignal;
   loop?: boolean;
+  onLap?: (lap: number) => void;
   pick?: (spot: Spot) => Element | null;
 }
 
 const HOME = { x: 0.64, y: 0.8 };
+const MARGIN = 24;
 const FIND = 2000;
 const ROOM = 5000;
 const SETTLE = 120;
+const REST = 700;
 const HOLD = 90;
 const DRAG = 1.5;
 const KEY = 70;
@@ -39,9 +42,19 @@ function roleAround(element: Element, root: Element) {
   return null;
 }
 
+export const within = (value: number, start: number, end: number) =>
+  end - start < 2 * MARGIN ? (start + end) / 2 : Math.min(end - MARGIN, Math.max(start + MARGIN, value));
+
 export async function play(
-  demo: Demo,
-  { root, draw, signal, loop = false, pick = (spot) => document.elementFromPoint(spot.x, spot.y) }: PlayOptions,
+  { steps }: Demo,
+  {
+    root,
+    draw,
+    signal,
+    loop = false,
+    onLap,
+    pick = (spot) => document.elementsFromPoint(spot.x, spot.y).find((element) => root.contains(element)) ?? null,
+  }: PlayOptions,
 ) {
   const stop = aborted(signal);
   stop.catch(() => undefined);
@@ -117,9 +130,14 @@ export async function play(
     }
   };
 
+  const inside = ({ x, y }: Spot): Spot => {
+    const box = root.getBoundingClientRect();
+    return { x: within(x, box.left, box.right), y: within(y, box.top, box.bottom) };
+  };
+
   const find = async (place: Place | Offset) => {
-    if (isOffset(place)) return { x: at.x + place.dx, y: at.y + place.dy };
-    if (isSpot(place)) return spotOf(place);
+    if (isOffset(place)) return inside({ x: at.x + place.dx, y: at.y + place.dy });
+    if (isSpot(place)) return inside(spotOf(place));
     const until = performance.now() + FIND;
     for (;;) {
       const element = findTarget(root, place);
@@ -215,9 +233,14 @@ export async function play(
 
   render();
   try {
-    do {
-      for (const step of demo) await run(step);
-    } while (loop);
+    for (let lap = 1; ; lap++) {
+      onLap?.(lap);
+      if (loop) await sleep(REST);
+      for (const step of steps) await run(step);
+      if (!loop) break;
+      await travel(spotOf(HOME));
+      await sleep(SETTLE);
+    }
   } catch (error) {
     if (!signal.aborted) throw error;
   } finally {

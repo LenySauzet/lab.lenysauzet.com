@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import type { Loaded } from '@/lib/experiments/types';
 import { read, write } from '@/lib/stage/address';
 import { shortfallOf, type Shortfall } from '@/lib/stage/capabilities';
-import { lastPointer } from '@/lib/stage/pointer';
+import { stagePointer } from '@/lib/stage/pointer';
 import { run } from '@/lib/stage/run';
 import { cn } from '@/lib/utils';
 
@@ -70,7 +70,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
       surface,
       params: store,
       still: () => still.current || !!useStage.getState().paused,
-      pointer: lastPointer(),
+      pointer: stagePointer,
       onMounted: ({ engine }) => {
         if (wanted()) useStage.setState({ store, engine, capture, drawn: id });
         setShown(true);
@@ -105,7 +105,7 @@ export function Stage({ load, needs, id, media }: StageProps) {
         />
       )}
       {failure && <Fallback media={media} reason={failure} />}
-      {shown && loaded?.demo && root && <Demo steps={loaded.demo} root={root} />}
+      {shown && loaded?.demo && root && <Demo demo={loaded.demo} root={root} />}
     </div>
   );
 }

@@ -20,7 +20,13 @@ describe('defineComponent', () => {
 
     let mounted: ReturnType<typeof view> | undefined;
     await act(async () => {
-      mounted = view({ root, params: store, size: { width: 1, height: 1, dpr: 1 }, signal: new AbortController().signal });
+      mounted = view({
+        root,
+        params: store,
+        size: { width: 1, height: 1, dpr: 1 },
+        pointer: { at: undefined },
+        signal: new AbortController().signal,
+      });
     });
     expect(view.surface).toBe('dom');
     expect(root.querySelector('output')?.textContent).toBe('3');

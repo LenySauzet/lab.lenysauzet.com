@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { encodeArgs, FADE_FRAMES, FRAMES, isBlank, pointerAt, RECORDING, stillArgs } from './plan';
+import {
+  CROSSFADE,
+  encodeArgs,
+  FADE_FRAMES,
+  FRAMES,
+  isBlank,
+  pointerAt,
+  readSimilarity,
+  RECORDING,
+  seamFor,
+  stillArgs,
+} from './plan';
 
 describe('pointerAt', () => {
   it('comes back to where it started once the loop is over, so the motion has no seam', () => {
@@ -23,19 +34,46 @@ describe('pointerAt', () => {
 });
 
 describe('encodeArgs', () => {
-  const args = encodeArgs({ video: 'video.mp4', preview: 'preview.mp4' });
-  const graph = args[args.indexOf('-filter_complex') + 1];
+  const out = { video: 'video.mp4', preview: 'preview.mp4' };
+  const graphOf = (args: string[]) => args[args.indexOf('-filter_complex') + 1];
 
-  it('records the fade on top of the loop, and folds it back over its start', () => {
+  it('folds the frames past the loop back over its start, so a loop that comes home has no seam', () => {
+    const graph = graphOf(encodeArgs('master.mkv', out, 240, CROSSFADE));
     expect(graph).toContain(`trim=end_frame=${FADE_FRAMES}`);
-    expect(graph).toContain(`trim=start_frame=${FADE_FRAMES}`);
-    expect(graph).toContain(`xfade=transition=fade:duration=${RECORDING.fade}:offset=${RECORDING.seconds - RECORDING.fade}`);
+    expect(graph).toContain(`trim=start_frame=${FADE_FRAMES}:end_frame=${240 + FADE_FRAMES}`);
+    expect(graph).toContain(
+      `xfade=transition=fade:duration=${RECORDING.fade}:offset=${(240 / RECORDING.fps - RECORDING.fade).toFixed(3)}`,
+    );
   });
 
-  it('writes the full video and its small preview from the one capture', () => {
+  it('dips through the stage background instead when the loop ends somewhere else, so two layouts never overlap', () => {
+    const graph = graphOf(encodeArgs('master.mkv', out, 300, { kind: 'dip', background: '0x0b0d10' }));
+    expect(graph).toContain('trim=end_frame=300');
+    expect(graph).toContain(`fade=t=in:d=${RECORDING.dip}:color=0x0b0d10`);
+    expect(graph).toContain(`fade=t=out:st=${(10 - RECORDING.dip).toFixed(3)}:d=${RECORDING.dip}:color=0x0b0d10`);
+    expect(graph).not.toContain('xfade');
+  });
+
+  it('writes the full video and its small preview from the master', () => {
+    const args = encodeArgs('master.mkv', out, 240, CROSSFADE);
+    expect(args.slice(args.indexOf('-i'), args.indexOf('-i') + 2)).toEqual(['-i', 'master.mkv']);
     expect(args.slice(-1)).toEqual(['preview.mp4']);
     expect(args).toContain('video.mp4');
-    expect(graph).toContain(`scale=${RECORDING.thumbnail}:-2`);
+    expect(graphOf(args)).toContain(`scale=${RECORDING.thumbnail}:-2`);
+  });
+});
+
+describe('seamFor', () => {
+  it('crossfades a loop that comes back to its first frame, and dips one that does not', () => {
+    expect(seamFor(0.999, '0x000000')).toBe(CROSSFADE);
+    expect(seamFor(0.9, '0x000000')).toEqual({ kind: 'dip', background: '0x000000' });
+  });
+});
+
+describe('readSimilarity', () => {
+  it('reads the overall score from ffmpeg ssim stats, and treats a missing one as unlike', () => {
+    expect(readSimilarity('n:1 Y:0.991 U:0.998 V:0.997 All:0.993412 (21.8)')).toBe(0.993412);
+    expect(readSimilarity('')).toBe(0);
   });
 });
 
