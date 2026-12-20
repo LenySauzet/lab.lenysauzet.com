@@ -5,6 +5,8 @@ import { shapeFor, type Shape } from './shape';
 import { describeTarget, findTarget } from './target';
 import { along, travelTime } from './travel';
 
+type Aim = () => Spot;
+
 export interface Cursor {
   at: Spot;
   shape: Shape;
@@ -23,6 +25,7 @@ export interface PlayOptions {
 const HOME = { x: 0.64, y: 0.8 };
 const MARGIN = 24;
 const FIND = 2000;
+const FRAME_LIMIT = 100;
 const ROOM = 5000;
 const SETTLE = 120;
 const REST = 700;
@@ -62,6 +65,16 @@ export async function play(
 
   const frame = () => race(new Promise<number>((resolve) => requestAnimationFrame(resolve)));
   const sleep = (ms: number) => race(new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const until = async <T>(look: () => T, budget: number) => {
+    let found = look();
+    for (let waited = 0, last = performance.now(); !found && waited <= budget; found = look()) {
+      await frame();
+      const now = performance.now();
+      waited += Math.min(now - last, FRAME_LIMIT);
+      last = now;
+    }
+    return found;
+  };
 
   const spotOf = ({ x, y }: Spot): Spot => {
     const box = root.getBoundingClientRect();
@@ -135,31 +148,37 @@ export async function play(
     return { x: within(x, box.left, box.right), y: within(y, box.top, box.bottom) };
   };
 
-  const find = async (place: Place | Offset) => {
-    if (isOffset(place)) return inside({ x: at.x + place.dx, y: at.y + place.dy });
-    if (isSpot(place)) return inside(spotOf(place));
-    const until = performance.now() + FIND;
-    for (;;) {
-      const element = findTarget(root, place);
-      if (element) {
-        const box = element.getBoundingClientRect();
-        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-      }
-      if (performance.now() > until) throw new Error(`The demo found no ${describeTarget(place)}`);
-      await frame();
+  const find = async (place: Place | Offset): Promise<Aim> => {
+    if (isOffset(place)) {
+      const spot = inside({ x: at.x + place.dx, y: at.y + place.dy });
+      return () => spot;
     }
+    if (isSpot(place)) return () => inside(spotOf(place));
+    const element = await until(() => findTarget(root, place), FIND);
+    if (!element) throw new Error(`The demo found no ${describeTarget(place)}`);
+    return () => {
+      const box = element.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    };
   };
 
-  const travel = async (to: Spot, slower = 1) => {
+  const travel = async (aim: Aim, slower = 1) => {
     const from = at;
-    const duration = travelTime(from, to) * slower;
+    const duration = travelTime(from, aim()) * slower;
     const start = await frame();
     for (let now = start; now - start < duration; now = await frame()) {
-      at = along(from, to, (now - start) / duration);
+      at = along(from, aim(), (now - start) / duration);
       hover();
       render();
     }
-    at = to;
+    at = aim();
+    hover();
+    render();
+  };
+
+  const settle = async (aim: Aim) => {
+    await sleep(SETTLE);
+    at = aim();
     hover();
     render();
   };
@@ -191,8 +210,7 @@ export async function play(
   const room = async (field: Element | null) => {
     if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
     const full = () => field.disabled || (field.maxLength > 0 && field.value.length >= field.maxLength);
-    const until = performance.now() + ROOM;
-    while (full() && performance.now() < until) await frame();
+    await until(() => !full(), ROOM);
   };
 
   const type = async (text: string) => {
@@ -216,17 +234,20 @@ export async function play(
     if ('type' in step) return type(step.type);
     if ('move' in step) return travel(await find(step.move));
     if ('click' in step) {
-      await travel(await find(step.click));
-      await sleep(SETTLE);
+      const aim = await find(step.click);
+      await travel(aim);
+      await settle(aim);
       await press();
       release(true);
       return sleep(SETTLE);
     }
-    await travel(await find(step.drag));
-    await sleep(SETTLE);
+    const grip = await find(step.drag);
+    await travel(grip);
+    await settle(grip);
     await press();
-    await travel(await find(step.to), DRAG);
-    await sleep(SETTLE);
+    const drop = await find(step.to);
+    await travel(drop, DRAG);
+    await settle(drop);
     release(false);
     return sleep(SETTLE);
   };
@@ -238,7 +259,7 @@ export async function play(
       if (loop) await sleep(REST);
       for (const step of steps) await run(step);
       if (!loop) break;
-      await travel(spotOf(HOME));
+      await travel(() => spotOf(HOME));
       await sleep(SETTLE);
     }
   } catch (error) {

@@ -28,6 +28,7 @@ const playing = (root: HTMLElement, steps: readonly Step[], pick: () => Element 
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'requestAnimationFrame', 'performance'] }));
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   document.body.replaceChildren();
 });
@@ -128,6 +129,35 @@ describe('play', () => {
     controller.abort();
     await done;
     expect(seen).toEqual(['pointerdown', 'pointerup']);
+  });
+
+  it('counts only the time the page is shown while it looks for a target', async () => {
+    const root = surfaceWith('');
+    const native = globalThis.requestAnimationFrame;
+    const shownAt = performance.now() + 5000;
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) =>
+      performance.now() < shownAt
+        ? window.setTimeout(() => callback(performance.now()), shownAt - performance.now())
+        : native(callback),
+    );
+    setTimeout(() => root.append(Object.assign(document.createElement('button'), { textContent: 'Subscribe' })), 5100);
+    const { done } = playing(root, [{ click: { role: 'button', name: 'Subscribe' } }], () => root.firstElementChild);
+    await vi.advanceTimersByTimeAsync(8000);
+    await expect(done).resolves.toBeUndefined();
+  });
+
+  it('follows a target that moves while it travels to it', async () => {
+    const root = surfaceWith('<button>Subscribe</button>');
+    const button = root.querySelector('button')!;
+    let left = 40;
+    button.getBoundingClientRect = () => DOMRect.fromRect({ x: left, y: 40, width: 40, height: 20 });
+    setTimeout(() => (left = 300), 100);
+    const pressedAt: number[] = [];
+    button.addEventListener('pointerdown', (event) => pressedAt.push(event.clientX));
+    const { done } = playing(root, [{ click: { role: 'button', name: 'Subscribe' } }], () => button);
+    await vi.advanceTimersByTimeAsync(3000);
+    await done;
+    expect(pressedAt).toEqual([320]);
   });
 
   it('names what it could not find', async () => {

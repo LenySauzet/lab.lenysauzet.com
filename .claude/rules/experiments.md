@@ -40,6 +40,8 @@ experiment: ESLint enforces it.
   of the Lab, and `experiment.tsx`, which hands it the values. `defineComponent` also gives
   the `surface` element: pass it as the `container` of anything that portals (a menu, a
   popover), or it lands on `body`, outside the stage and its recordings.
+  Keep it non-modal (`modal={false}`): a modal one turns off the pointer on the whole page,
+  the Lab's buttons included.
 - **shadcn in an experiment** is set up there: a `components.json` whose aliases are the
   package's own `#components` imports (`package.json#imports`), with `utils` pointing at the
   `cn` package. `bunx shadcn@latest add <item>` run in the folder then writes into it. The

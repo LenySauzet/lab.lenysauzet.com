@@ -168,7 +168,7 @@ function Row({ file, placement, onChange, onDuplicate, onDelete }: RowProps) {
           </AnimatePresence>
         </span>
       </div>
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           aria-label={`Actions for ${file.name}`}
           onPointerDown={() => (pointer.current = true)}
