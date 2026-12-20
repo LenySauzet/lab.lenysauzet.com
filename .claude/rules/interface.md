@@ -5,6 +5,8 @@ paths:
   - "app/_components/Palette/**"
   - "app/_components/Panel/**"
   - "app/_components/Toolbar/**"
+  - "app/_components/Demo/**"
+  - "lib/demo/**"
   - "components/**"
   - "hooks/**"
   - "lib/panel/**"
@@ -61,3 +63,14 @@ paths:
   every resize. A leaving label keeps the direction it left in (`usePresenceData`). Once
   closed it reopens in place. Focus opens it only when visible, or returning to the tab
   reopens the last button clicked.
+- **The Demo button** shows only for an experiment with a `demo.ts`, and `?demo` starts it
+  on arrival. Its events are synthetic, so a click, a wheel or a key inside the stage,
+  being trusted, stops it, while moving the mouse does not: the hand has to reach Stop.
+  It focuses only a field it types into, since a script's focus shows the ring.
+- **During a demo the stage hears only the demo, the shell only the visitor.** The demo
+  acts on what lies in the stage under its cursor, never on the shell above it; the
+  stage drops the visitor's hover and moves; and the shell's window listeners (the Index,
+  `trackPointer`) listen in capture and skip untrusted events.
+- **The demo's cursor** draws each frame imperatively and holds React state only for its
+  shape and press. Its shape follows the page's own `cursor`, then the role under it, and
+  its trail of three ghosts and its tilt follow its speed, both off under reduced motion.

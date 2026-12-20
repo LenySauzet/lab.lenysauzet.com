@@ -1,3 +1,4 @@
+export * from './demo';
 export * from './experiment';
 export * from './mount';
 export * from './params';

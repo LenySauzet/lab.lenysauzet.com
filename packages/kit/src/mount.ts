@@ -17,10 +17,14 @@ export interface Pointer {
   y: number;
 }
 
+export interface PointerFeed {
+  readonly at: Pointer | undefined;
+}
+
 interface Context<S extends Schema> {
   size: Size;
   params: ParamStore<S>;
-  pointer?: Pointer;
+  pointer: PointerFeed;
   signal: AbortSignal;
 }
 

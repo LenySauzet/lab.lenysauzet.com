@@ -1,8 +1,10 @@
-import { isView, type Mount, type Mounted, type ParamStore, type Pointer, type Size, type View } from '@lab/kit';
+import { isView, type Mount, type Mounted, type ParamStore, type PointerFeed, type Size, type View } from '@lab/kit';
 
 const MAX_DPR = 2;
 const MAX_DELTA = 0.1;
 const SETTLE = 120;
+
+const NOWHERE: PointerFeed = { at: undefined };
 
 export type Read = (canvas: HTMLCanvasElement) => void;
 
@@ -17,7 +19,7 @@ export interface RunOptions {
   still: () => boolean;
   onMounted?: (mounted: Mounted) => void;
   onError?: (error: unknown) => void;
-  pointer?: Pointer;
+  pointer?: PointerFeed;
   clock?: Clock;
 }
 
@@ -39,7 +41,7 @@ export function measure(surface: HTMLElement, ratio: number): Size {
 
 export function run(
   mount: Mount | View,
-  { surface, params, still, pointer, onMounted, onError, clock = browserClock }: RunOptions,
+  { surface, params, still, pointer = NOWHERE, onMounted, onError, clock = browserClock }: RunOptions,
 ) {
   const canvas = surface instanceof HTMLCanvasElement ? surface : undefined;
   const controller = new AbortController();

@@ -5,9 +5,20 @@ import { join } from 'node:path';
 
 import type { Browser } from 'playwright';
 
-import { capture, type Shot } from './capture';
+import { capture, type Captured, type Shot } from './capture';
 import { ASSET_NAMES, ASSETS, type Asset } from './manifest';
-import { encodeArgs, FADE_FRAMES, FRAMES, isBlank, stillArgs } from './plan';
+import {
+  CROSSFADE,
+  encodeArgs,
+  FADE_FRAMES,
+  FRAMES,
+  isBlank,
+  masterArgs,
+  readSimilarity,
+  seamFor,
+  similarityArgs,
+  stillArgs,
+} from './plan';
 import { finished, run } from './shell';
 
 async function luma(dir: string, png: string) {
@@ -33,22 +44,37 @@ export async function film(browser: Browser, url: string, shot: Shot, dir: strin
     string
   >;
   const still = join(dir, 'still.png');
-  const encoder = spawn('ffmpeg', encodeArgs(files), { cwd: dir });
+  const first = join(dir, 'first.png');
+  const seam = join(dir, 'seam.png');
+  const master = join(dir, 'master.mkv');
+  const encoder = spawn('ffmpeg', masterArgs(master), { cwd: dir });
   const encoded = finished(encoder);
   encoder.stdin.on('error', () => undefined);
+  const recent: Buffer[] = [];
+  let captured: Captured;
   try {
-    await capture(browser, url, shot, FRAMES, async (png, index) => {
+    captured = await capture(browser, url, shot, shot.demo ? 'lap' : FRAMES, async (png, index) => {
+      if (index === 0) writeFileSync(first, png);
       if (index === FADE_FRAMES) writeFileSync(still, png);
+      recent.push(png);
+      if (recent.length > FADE_FRAMES) recent.shift();
       if (!encoder.stdin.write(png)) await once(encoder.stdin, 'drain');
     });
     encoder.stdin.end();
     await encoded;
   } catch (error) {
-    encoder.kill();
+    encoder.stdin.destroy();
+    encoder.kill('SIGKILL');
     await encoded.catch(() => undefined);
     throw error;
   }
   await lit(dir, still);
+  const { loop, background, layout } = captured;
+  writeFileSync(seam, recent[0]);
+  const joined = layout
+    ? seamFor(readSimilarity(await run(dir, 'ffmpeg', ...similarityArgs(first, seam))), background)
+    : CROSSFADE;
+  await run(dir, 'ffmpeg', ...encodeArgs(master, files, loop, joined));
   await run(dir, 'ffmpeg', ...stillArgs(still, files));
   return files;
 }

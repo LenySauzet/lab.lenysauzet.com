@@ -87,7 +87,7 @@ const GROUNDS = {
 const STILL = { x: 0, y: 0 };
 
 export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], stage = { tone: 'dark' } }: Staging = {}) =>
-  defineMount<SpecimenSchema>(async ({ canvas, size, params, pointer: start, signal }) => {
+  defineMount<SpecimenSchema>(async ({ canvas, size, params, pointer }) => {
     const ground = GROUNDS[stage.tone];
     const edgeInk = new Color(ground.edge);
     const renderer = new WebGPURenderer({ canvas, antialias: true });
@@ -185,8 +185,8 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], stag
     };
     resize(size);
 
-    const pointer = start ? pointerAt(start.x, start.y, innerWidth, innerHeight) : { x: 0, y: 0 };
-    const view = params.get().parallax ? { ...pointer } : { ...STILL };
+    const aim = () => (pointer.at ? pointerAt(pointer.at.x, pointer.at.y, innerWidth, innerHeight) : STILL);
+    const view = params.get().parallax ? aim() : { ...STILL };
     const place = () => {
       const reach = params.get().sway / params.params.defaults.sway;
       const x = view.x * reach;
@@ -201,18 +201,13 @@ export const specimen = (shape: () => BufferGeometry, { pose = [0.45, 0.7], stag
       camera.lookAt(x * SWAY.x * AIM, -y * SWAY.y * AIM, 0);
     };
     place();
-    window.addEventListener(
-      'pointermove',
-      (event) => Object.assign(pointer, pointerAt(event.clientX, event.clientY, innerWidth, innerHeight)),
-      { signal },
-    );
 
     return {
       engine: (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'WebGPU' : 'WebGL 2',
       resize,
       frame: ({ time, delta }) => {
         clock.value = time;
-        const target = params.get().parallax ? pointer : STILL;
+        const target = params.get().parallax ? aim() : STILL;
         view.x = approach(view.x, target.x, FOLLOW, delta);
         view.y = approach(view.y, target.y, FOLLOW, delta);
         place();
