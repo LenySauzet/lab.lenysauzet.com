@@ -100,7 +100,7 @@ export async function capture(
       }
       if (index || !laps) await advance();
       if (loop === undefined && (await page.evaluate(lapShown)) !== lap) loop = index;
-      const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip, optimizeForSpeed: true });
+      const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip });
       await onFrame(Buffer.from(data, 'base64'), index);
     }
     if (errors.length) throw new Error(errors.join('\n'));

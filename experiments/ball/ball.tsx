@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 import { motion, useMotionValue, useSpring, useTransform, useVelocity, type MotionValue } from 'motion/react';
-import { useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 
 export interface BallProps {
   size?: number;
@@ -52,6 +52,18 @@ export function Ball({ size = 56, stretch = 0.5, give = 0.2, grip = 0.5, classNa
   const scaleX = useTransform(pull, (amount) => 1 + amount * 0.45);
   const scaleY = useTransform(pull, (amount) => 1 - amount * 0.25);
 
+  useEffect(() => {
+    const area = bounds.current;
+    if (!area) return;
+    const observer = new ResizeObserver(() => {
+      if (grab.current) return;
+      targetX.set(clamp(targetX.get(), (area.clientWidth - size) / 2));
+      targetY.set(clamp(targetY.get(), (area.clientHeight - size) / 2));
+    });
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [size, targetX, targetY]);
+
   const hold = (event: PointerEvent<HTMLDivElement>) => {
     const area = bounds.current?.getBoundingClientRect();
     if (!area) return;
@@ -87,14 +99,18 @@ export function Ball({ size = 56, stretch = 0.5, give = 0.2, grip = 0.5, classNa
         onPointerMove={move}
         onPointerUp={release}
         onPointerCancel={release}
-        whileHover={{ scale: 1 + 0.06 * grip }}
-        whileTap={{ scale: 1 - 0.08 * grip }}
-        transition={{ type: 'spring', stiffness: 500, damping: 18, mass: 0.6 }}
         style={{ x, y, width: size, height: size }}
         className="cursor-grab touch-none active:cursor-grabbing"
       >
-        <motion.div style={{ rotate: angle }} className="size-full">
-          <motion.div style={{ scaleX, scaleY }} className="size-full rounded-full bg-foreground/10" />
+        <motion.div
+          whileHover={{ scale: 1 + 0.06 * grip }}
+          whileTap={{ scale: 1 - 0.08 * grip }}
+          transition={{ type: 'spring', stiffness: 500, damping: 18, mass: 0.6 }}
+          className="size-full"
+        >
+          <motion.div style={{ rotate: angle }} className="size-full">
+            <motion.div style={{ scaleX, scaleY }} className="size-full rounded-full bg-foreground/10" />
+          </motion.div>
         </motion.div>
       </motion.div>
     </div>
